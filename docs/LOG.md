@@ -69,6 +69,7 @@
 | 2026-11-29 | CI `45980552818` (real OpenSSL 3.5 build) **failed only at the shim check**: OpenSSL 3.5 itself built and installed. `openssl10-compat` was missing `SSLv3_method`/`SSLv3_server_method` (ssl3-method is off by default in 3.x). **Commit `16f7201223`** maps them to the TLS methods. CI run `46179228879` |
 
 | 2026-11-29 | User asked to keep SSH on (and the key) for now, but move it off 22. EBG15 → Administration → System → SSH Port = **2022** → Apply. AiMesh pushed it to the node within seconds: both answer on 2022, 22 is closed, key login works. Note: the EBG15 **reboot scheduler is on (Sat 03:00)**, which matches the node's boot time on 2026-11-28, so that reboot may have come from the schedule rather than a manual power cycle. Either way the fallback to bank B happened |
+| 2026-11-29 | CI `46179228879`: OpenSSL 3.5.9 built and the shim check passed (**all 151 required symbols resolvable**). Then `rc` failed to link: the prebuilt `obd_monitor.o` and the blobs `libvpn`/`libamas-utils`/`libletsencrypt` need 1.0-only symbols (`EVP_CIPHER_CTX_block_size`, `SSLeay`, `EVP_PKEY_bits`, `EVP_PKEY_id`, `OPENSSL_add_all_algorithms_noconf`) but consumers link plain `-lcrypto -lssl`. **Commit `8b067b68ad`**: `openssl-3.5/libcrypto.so` and `libssl.so` are now linker scripts that add the shim `AS_NEEDED`. CI run `46180434217` |
 ## Changes made outside this repo
 
 | Where | Change | How to undo |
