@@ -37,9 +37,9 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 | What | How |
 |---|---|
 | Real IPs, hostnames, MACs, admin user | `private/NETWORK.md` (gitignored, local only) |
-| Node SSH | Key `~/.ssh/bluecave_rsa` (RSA; in the EBG15 *Authorized Keys*). `ssh -i ~/.ssh/bluecave_rsa -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa <admin-user>@<bluecave-ip>` |
+| Node SSH | Key `~/.ssh/bluecave_rsa` (RSA; in the EBG15 *Authorized Keys*). `ssh -p 2022 -i ~/.ssh/bluecave_rsa -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa <admin-user>@<bluecave-ip>` |
 | Main router web UI | User signs in (Claude can't enter passwords). Session auto-logs out after 30 min |
-| Main router SSH | Enabled LAN-only, port 22 (**remember to turn it off**, see LOG.md "Changes made outside this repo") |
+| Main router SSH | Enabled LAN-only, **port 2022** since 2026-11-29 (AiMesh syncs it, so the node is on 2022 too). Kept on with the key until the firmware work is done, then turn it off |
 | Browser | Claude in Chrome. The file upload tool is capped at 10 MB, so the 34.7 MB `.trx` must be selected by the user |
 
 ## Artifacts on disk (gitignored)

@@ -68,12 +68,13 @@
 | 2026-11-29 | **Trial-boot rehearsal, second half verified:** node on **bank B** (`rootfsB`, `active_bank=B`), official `384_46630-g3e43ad7`, `update_chk=2`, `re_mode=1`, `sw_mode=3`, `cfg_client`/`amas_wlcconnect` running, reachable over the wireless backhaul (`wlc0_ssid` set). `wlc*_state` reads 0 after a day of uptime (it read 2 right after step 0), so don't use it alone as the backhaul check. **The one-shot fallback works as documented** |
 | 2026-11-29 | CI `45980552818` (real OpenSSL 3.5 build) **failed only at the shim check**: OpenSSL 3.5 itself built and installed. `openssl10-compat` was missing `SSLv3_method`/`SSLv3_server_method` (ssl3-method is off by default in 3.x). **Commit `16f7201223`** maps them to the TLS methods. CI run `46179228879` |
 
+| 2026-11-29 | User asked to keep SSH on (and the key) for now, but move it off 22. EBG15 → Administration → System → SSH Port = **2022** → Apply. AiMesh pushed it to the node within seconds: both answer on 2022, 22 is closed, key login works. Note: the EBG15 **reboot scheduler is on (Sat 03:00)**, which matches the node's boot time on 2026-11-28, so that reboot may have come from the schedule rather than a manual power cycle. Either way the fallback to bank B happened |
 ## Changes made outside this repo
 
 | Where | Change | How to undo |
 |---|---|---|
 | GitHub `mbshin` | Fork `bluecave-asuswrt` created | Delete the repo on GitHub |
-| Main router | SSH: LAN only, port 22, password login allowed | Settings → Administration → System → Enable SSH = No |
+| Main router | SSH: LAN only, port 2022 (was 22), password login allowed. Synced to the node | Settings → Administration → System → Enable SSH = No |
 | Main router | Authorized Keys = `bluecave-backup` RSA public key | Clear the Authorized Keys field → Apply |
 | This Mac | `~/.ssh/bluecave_rsa{,.pub}`, and `<bluecave-ip>` added to `~/.ssh/known_hosts` | Delete the files and the known_hosts line |
 | Docker | Image `bluecave-build`, volume `bluecave-src` (~5 GB+) | `docker rmi bluecave-build; docker volume rm bluecave-src` |
