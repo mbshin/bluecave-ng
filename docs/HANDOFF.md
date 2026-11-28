@@ -6,7 +6,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 - **Device:** one ASUS Blue Cave, a **wireless leaf AiMesh node** under an ExpertWiFi EBG15. Running **official `3.0.0.4.384_46630-g3e43ad7` from bank B** (`update_chk=2`). **Bank A holds our trial image** (`9cf827a`), bootable once with `update_chk=3`.
 - **Trial boot 1 (2026-11-29 05:27):** our OpenSSL 3.5 image booted in 113 s, rejoined AiMesh over the 2.4 GHz backhaul, and ran dropbear 2026.94 (port 2022, existing key), OpenSSL 3.5.9, `httpd`, `cfg_client`, `hostapd`/`wpa_supplicant`, with no crashes. **5 GHz failed**: SWRT's prebuilt `lantiq-wave.o` passed a fixed DFS channel 60 (with 802.11h off) instead of `acs_sta_mode`. 0 clients; web UI showed *AiMesh router detect*. Reverted by `reboot`. Log `out/trial-ossl35-*.log`, diagnostics `out/trial-ossl35-diag/` (local; contains the Wi-Fi config).
-- **5 GHz fix committed:** `9168c9d4e7` makes `fapi_wlan_wave_radio_set` use `channel=acs_sta_mode` on RE/repeater, as the official firmware does. **Not built yet**: the zeus01 rebuild was stopped for a planned zeus01 kernel upgrade/reboot. Rerun it when zeus01 is back.
+- **5 GHz fix committed:** `9168c9d4e7` makes `fapi_wlan_wave_radio_set` use `channel=acs_sta_mode` on RE/repeater, as the official firmware does. **Built and checked** (2026-11-29 05:51): `out/zeus01/bluecave-ng-ossl35-9168c9d.trx` (sha256 `3603aa2e…f2f50b`), fullimage `out/zeus01/fullimage-9168c9d.img` (sha256 `e7a8627d…a28d85a`). elfcheck and QEMU smoke pass. **Ready for trial 2** with the user's OK.
 - **Firmware source:** `mbshin/bluecave-asuswrt`, branch **`bluecave-ng-ossl35`** (head `9168c9d4e7`): SWRT 5.2.9 + dropbear 2026.94 + new `rc/ssh.c` + OpenSSL 3.5.9 + 1.0 shim + libatomic + 5 GHz fix. Branch `bluecave-ng` is the same without OpenSSL 3.5.
 - **Builds:** GitHub Actions (~40 min; clean build of `83a70cb3e0` green, run `46183756730`) and zeus01 (15 min full, 4–5 min incremental). Check every image with `scripts/elfcheck.py` (diff against `out/zeus01/base-check.txt`) and `scripts/qemu-smoke/`.
 - **The user wants a public GitHub release once a build passes a full trial.** Both repos are already public. Before releasing: ask about removing the LAN IP from old commits (history rewrite + force-push), and mark the release experimental (one unit tested).
@@ -16,11 +16,11 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 | Workstream | State | Next action |
 |---|---|---|
 | Device | Official 384_46630 on bank B. Trial image on bank A | Trial 2 after the 5 GHz fix is built and checked (ask the user first) |
-| 5 GHz on RE node | ✅ Fix committed `9168c9d4e7`, ⏳ not built | Rebuild on zeus01, check `wave.tgz` has the patched `fapi_wlan_wave_radio_set`, elfcheck + QEMU, then trial 2 |
+| 5 GHz on RE node | ✅ Fix `9168c9d4e7` built and checked (in `wave.tgz`, elfcheck, QEMU) | Trial 2 (ask first); verify `hostapd_wlan2.conf` gets `channel=acs_sta_mode` and `wlan3` backhaul connects |
 | OpenSSL 3.5 | ✅ On in `bluecave-ng-ossl35`, booted on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.94 + `rc/ssh.c` | ✅ Ran on the device (trial 1) | none |
 | Web UI on the node | ⚠️ Showed *AiMesh router detect* in trial 1 | Compare with the official firmware's node UI during trial 2 |
-| Builds (CI + zeus01) | ✅ Green | zeus01: rerun after its reboot (command below) |
+| Builds (CI + zeus01) | ✅ Green | none |
 | Release | ⏳ Not yet | After a trial with both bands, clients and a soak |
 | dnsmasq / curl / miniupnpd / zlib / openvpn | ⏳ Planned | [PACKAGES.md](PACKAGES.md) |
 | Merlin `384.14_x` rc/httpd port, WireGuard | ⏳ Planned | [PLAN.md](PLAN.md) Phase 4 |
