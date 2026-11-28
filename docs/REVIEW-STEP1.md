@@ -55,3 +55,18 @@ Question: is it safe to flash the CI image `R5.2.9_30001-gf543003` on the only, 
 2. **UNVERIFIED:** Test Rescue Mode with the verified stock image and a directly connected PC; establish how to recover if rescue fails. Copy and verify the sensitive NAND/NVRAM backup off the Mac. Do not blindly restore raw NAND or NVRAM across firmware versions.
 3. **UNVERIFIED:** Establish ASUS 384 → SWRT NVRAM compatibility, including mesh credentials, SSH settings, JFFS mounting and downgrade behavior. Save the current configuration and document a factory-reset, re-pair and stock rollback procedure. A reset can erase mesh settings; preserving them can carry incompatible values.
 4. **CONFIRMED:** The documented staged plan calls for a known SWRT build and then the unmodified CI baseline before the modified image; neither has been flashed. **UNVERIFIED:** Even those stages would prove this image safe, but they would isolate failures. Resolve the recovery and connectivity conditions first, then test in stages with explicit acceptance of downtime.
+
+## Status of the conditions (2026-11-29)
+
+| Condition | Status |
+|---|---|
+| Inspect the upgrade path end to end (validation, targets, bank selection, fallback) | ✅ Done: `update_trx()` → `upgrade` → `vol_mgmt`, writes the inactive bank; U-Boot `update_chk` 0–3, no automatic fallback but a one-shot trial (FLASHING.md) |
+| Full SHA-256 after transfer, exact image identity | ✅ Done in trial 1 (`openssl dgst -sha256` on the node) |
+| RAM and `/tmp` space | ✅ 210 MB free in `/tmp`, 367 MB RAM |
+| Fallback that doesn't depend on the new image | ✅ One-shot `update_chk=3`, rehearsed with official images, then used with our image |
+| `sshd_port` / host-key / SSH start-up findings | ✅ Fixed in `f7b396110d`; SSH worked on the device with the existing key |
+| Test Rescue Mode | ❌ Not done |
+| Copy the NAND/nvram backup off the Mac | ❌ Not done |
+| ASUS 384 → SWRT nvram compatibility | ⚠️ Partly: mesh, SSH and 2.4 GHz carried over; 5 GHz channel logic didn't (fixed); `wl1_ssid` empty; web UI shows *AiMesh router detect* |
+| Staged: known SWRT build, then CI baseline, then modified image | ⚠️ Skipped in favour of the trial-boot fallback; the user approved trialling the OpenSSL 3.5 image directly |
+| UART console | ❌ Not available |

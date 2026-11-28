@@ -25,14 +25,14 @@
 - [ ] Copy the backup off this Mac. It includes `calibration` (irreplaceable) and `nvram.txt` (plain-text passwords).
 - [x] Record the stock state with `scripts/router-survey.sh`: `backup/survey-20261127-050134.txt` (fw 384_32948, GRX350, dual-bank A/B).
 - [ ] Check recovery: make sure the ASUS rescue mode or U-Boot TFTP recovery can reflash stock 384.46630.
-- [ ] Move the Blue Cave out of AiMesh, or set up a separate test network. **It's a wireless node** (5 GHz backhaul through an EBA63), so it needs a cable or its own test network for flashing.
-- [ ] Work out how the updater picks bank A or B, so test images can go to the inactive bank.
+- [~] ~~Move the Blue Cave out of AiMesh or wire it~~: not allowed (user constraint: stays a wireless node). Replaced by the A/B one-shot trial boot, which needs no cable.
+- [x] Work out how the updater picks bank A or B: `update_chk` 0–3 in U-Boot; 3 = boot A once, then B. Rehearsed with official images and used for the first custom trial (see [FLASHING.md](FLASHING.md)).
 
 ## Phase 1: Build environment and baseline
 
 - [x] Docker build container: Ubuntu 18.04, `linux/amd64`, i386 libs (`docker/Dockerfile`). The i386 toolchain runs under emulation on Apple Silicon. See [BUILD.md](BUILD.md).
-- [ ] Clone SWRT, run `make bluecave`, and get a `.trx` out of it. _In progress: first build started 2026-11-27 04:53, still compiling the kernel. See BUILD.md → Build log._
-- [ ] Flash the baseline build and check Wi-Fi on both bands, WAN, NAT throughput and AiMesh.
+- [x] Clone SWRT, run `make bluecave`, and get a `.trx` out of it (CI run `45895088817`; LAN box zeus01 in 15 min).
+- [~] Flash and check Wi-Fi on both bands and AiMesh: done with the OpenSSL 3.5 image instead of the plain baseline (trial boot 2026-11-29). 2.4 GHz and AiMesh OK, 5 GHz failed → fixed, retest pending.
 - [x] Document the toolchain: gcc 4.8.3 Linaro, uClibc 0.9.33.2, i386 host binaries (see RESEARCH.md §6).
 
 ## Phase 2: Fork and repo layout
@@ -53,10 +53,10 @@ Progress:
 - [x] Prebuilt scan finished: **52 blobs on OpenSSL 1.0.0**, 308 imported symbols. The Merlin shim covers 43, 230 forward by name, 35 need implementations. See [OPENSSL-ABI.md](OPENSSL-ABI.md)
 - [x] Exact gap: 40 symbols missing from 3.5. Stack-context functions are used **only** by Lantiq hostapd/wpa_supplicant, which confirms the hybrid design.
 - [x] Wrote the Blue Cave shim (`DT_NEEDED` on 3.5, 36 removed symbols implemented, `make check` against the 151 required symbols). Commit `9bdc2e04ee` (pushed; was `323c076cdc` before the e-mail rewrite). **Not compiled yet.**
-- [ ] Private OpenSSL 1.0.2u for Lantiq hostapd/wpa_supplicant (rpath or wrapper)
-- [ ] Turn on `OPENSSL35=y` for BLUECAVE in a branch and get it to build in CI
-- [ ] Hybrid design: open source → 3.5, blobs → extended `openssl10-compat` shim, **Lantiq hostapd/wpa_supplicant → private OpenSSL 1.0.2u** (work items in OPENSSL-ABI.md §5)
-- [ ] Turn on `OPENSSL35=y` in the BLUECAVE flags (`src-lantiq/target.mak:464`) and fix the compile breakage (httpd, rc, openvpn, curl, wget, ...)
+- [x] ~~Private OpenSSL 1.0.2u for Lantiq hostapd/wpa_supplicant~~: not needed. In this tree hostapd/wpa_supplicant 2.6 are built from source and run on 3.5 (QEMU and on the device).
+- [x] Turn on `OPENSSL35=y` for BLUECAVE (branch `bluecave-ng-ossl35`) and fix the breakage: Kconfig symbol, shim SSLv3/SSP, linker scripts for blobs, openvpn, libatomic. Builds green (CI and zeus01).
+- [x] Static loader check (`scripts/elfcheck.py`) identical to the 1.0 image; QEMU smoke tests pass; **booted on the device** with OpenSSL 3.5 (2026-11-29).
+- [ ] dnsmasq 2.84 → 2.93, curl, miniupnpd, openvpn 2.4 → 2.6
 
 Order is by exposure on the WAN and LAN.
 
@@ -101,11 +101,10 @@ For each package: diff the SWRT version against the Merlin version, take Merlin'
 | AiMesh incompatible with newer ASUS nodes | Test against your other nodes. AiMesh protocol code is closed source in ASUS GPL |
 | One-person upstream (SWRT) disappears | Your fork stands alone after Phase 2 |
 
-## Next actions
+## Next actions (2026-11-29)
 
-1. Finish the baseline build (SWRT 5.2.9) and record the time and any fixes in BUILD.md.
-2. Finish the OpenSSL-linked binary scan (`out/openssl-linked.txt`). It decides whether the OpenSSL 3 migration is feasible.
-3. Copy `backup/` off this Mac.
-4. Phase 3 P0: OpenSSL 1.0.2u → 3.5, dropbear 2019.78 → 2026.94, dnsmasq 2.84 → 2.93.
-5. ~~Push `bluecave-ng`~~ (done). ~~Set up CI~~ (done: Actions).
-6. Before the first flash: give the Blue Cave a wired connection or test network, connect UART, test recovery.
+1. Rebuild with the 5 GHz fix (`9168c9d4e7`), run `elfcheck` + QEMU smoke, check the generated `hostapd_wlan2.conf` logic, then a **second trial boot** (with the user's OK).
+2. If both bands, both backhauls and clients work: soak for hours to days, compare the web UI with the official firmware (*AiMesh router detect* page seen in trial 1), then decide on committing bank A.
+3. Copy `backup/` off this Mac. Consider a 3.3 V USB-UART adapter.
+4. Phase 3: dnsmasq 2.84 → 2.93, curl, miniupnpd, openvpn.
+5. Phase 6: first GitHub release once a build passes a full trial (user wants it public; repos already are).

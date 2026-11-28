@@ -10,35 +10,35 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 | [BUILD.md](BUILD.md) | Docker build environment, toolchain, build log, incidents |
 | [PACKAGES.md](PACKAGES.md) | Package versions SWRT vs Merlin NG, porting priorities |
 | [ROUTER.md](ROUTER.md) | Mesh topology, the Blue Cave node, SSH access, survey results, NAND layout, backup |
-| [OPENSSL-ABI.md](OPENSSL-ABI.md) | 52 prebuilt blobs on OpenSSL 1.0: symbol coverage, risks, hybrid design |
+| [OPENSSL-ABI.md](OPENSSL-ABI.md) | 52 prebuilt blobs on OpenSSL 1.0: symbol coverage, risks, design and outcome |
+| [FLASHING.md](FLASHING.md) | A/B banks, `update_chk`, the manual one-shot trial boot |
+| [REVIEW-STEP1.md](REVIEW-STEP1.md) | Independent pre-flash review and condition status |
 | [LOG.md](LOG.md) | Dated log of everything done, external changes and how to undo them |
 
-## Status (2026-11-27)
+## Status (2026-11-29)
 
 | Item | State |
 |---|---|
-| Research | Done |
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>. Local clone `src/`, branch `bluecave-ng` **pushed**: <https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng> |
-| Build image | Done (`bluecave-build`, toolchain verified, git identity added) |
-| Baseline build (SWRT 5.2.9) | **Running**: kernel compile stage |
-| Router access | SSH LAN-only on the EBG15, key login `~/.ssh/bluecave_rsa` to the Blue Cave `<bluecave-ip>` |
-| Survey and NAND backup | **Done**: `backup/` (copy it off this Mac) |
-| Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md): Codex says don't flash yet; SSH fixes in `f7b396110d` |
-| Package inventory | Done. P0: OpenSSL 1.0.2u → 3.5, dropbear 2019.78 → 2026.94, dnsmasq 2.84 → 2.93 |
-| Project docs/scripts | **Public**: <https://github.com/mbshin/bluecave-ng> (private details redacted) |
-| OpenSSL-linked prebuilt scan | **Done**: 52 blobs on 1.0.0 (incl. Wi-Fi hostapd/wpa_supplicant, AiMesh cfg_*), 308 symbols. See OPENSSL-ABI.md |
-| OpenSSL 3.5 | Imported and wired in (commits `d2a52749e` + `2bae6f2d0`, pushed), **not turned on yet**. Needs shim extension (230 forwards + 35 implementations) and a private 1.0.2u for Wi-Fi |
-| dropbear | **2026.94** (commits `9923cbafb`, `10681c21c6`, pushed). CI build green (run `45966381209`) |
-| Merlin port | Not started. Base: Merlin `384.14_x` |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, branches `bluecave-ng` (OpenSSL 1.0 + new SSH) and **`bluecave-ng-ossl35`** (+ OpenSSL 3.5, current) |
+| Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (15 min full, 4–5 min incremental) |
+| Device | Official **384_46630** on bank B. Our OpenSSL 3.5 image on bank A (trial only) |
+| Trial boot 1 | 2026-11-29: booted in 113 s, AiMesh over 2.4 GHz, SSH (dropbear 2026.94), OpenSSL 3.5.9, web server, no crashes. **5 GHz failed** → fixed in `9168c9d4e7`, retest pending |
+| Image checks | `scripts/elfcheck.py` (identical to the 1.0 image), `scripts/qemu-smoke/` (all pass) |
+| Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |
+| Router access | SSH LAN-only on **port 2022** (EBG15 setting, synced to the node), key `~/.ssh/bluecave_rsa` |
+| Survey and NAND backup | Done: `backup/` (**still to copy off this Mac**) |
+| OpenSSL 3.5 | **On** in `bluecave-ng-ossl35`: shim for 1.0 blobs via linker scripts, libatomic, openvpn on 3.5. hostapd/wpa_supplicant 2.6 built from source on 3.5 (no private 1.0.2u needed) |
+| Merlin port, other packages | Not started |
+| Repos | **Public**: <https://github.com/mbshin/bluecave-ng> (docs/scripts) and the fork. No release yet |
 
 ## Key facts
 
-- **Device:** Blue Cave at `<bluecave-ip>`, MAC `<bluecave-mac>`, fw **3.0.0.4.384_32948** (2018). It's a wireless AiMesh node under an ExpertWiFi EBG15.
-- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (A active).
+- **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, fw **3.0.0.4.384_46630** (official, since 2026-11-27; was 384_32948). It's a wireless AiMesh node under an ExpertWiFi EBG15.
+- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (B active, A = trial image).
 - **Kernel:** stays at **3.10.104**, because the vendor Wi-Fi and datapath blobs require it. The stock kernel was built with the same gcc 4.8.3 as our toolchain.
 - **Toolchain:** gcc 4.8.3 Linaro with uClibc 0.9.33.2. Host binaries are i386 and run under emulation on Apple Silicon.
 - **Merlin:** the `main` reference is 3006.102.9, which is Broadcom-only, so we take packages from it. The 384 branches share the Blue Cave's base.
-- **Build location:** only from the case-sensitive Docker volume, never from the macOS `src/` clone (45 case collisions).
+- **Build location:** a case-sensitive filesystem only (Docker volume, CI, or zeus01), never the macOS `src/` clone (45 case collisions).
 
 ## Repo layout
 
@@ -46,7 +46,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 bluecave/
 ├── docs/            these docs
 ├── docker/          build image
-├── scripts/         build.sh, router-survey.sh, router-backup.sh
+├── scripts/         build.sh, router-survey.sh, router-backup.sh, elfcheck.py, qemu-smoke/
 ├── src/             fork clone (read and edit only, gitignored)
 ├── out/             build logs, .trx, scan results (gitignored)
 └── backup/          router survey + NAND dumps (gitignored, SENSITIVE)

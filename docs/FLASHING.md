@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-11-27: **no build has been flashed yet.** Follow the order below. Don't skip steps.
+> Status 2026-11-29: official 384_46630 on bank B (active). **Our OpenSSL 3.5 image was trial-booted once from bank A** with the one-shot flag (see "Manual trial boot" below): boot, AiMesh over 2.4 GHz, SSH and OpenSSL 3.5 worked; 5 GHz failed (fixed in `9168c9d4e7`); a reboot returned it to official. Bank A still holds that image.
 
 ## Single-device reality
 
@@ -27,7 +27,7 @@ The user can't rewire or change the network: no cable, the Blue Cave stays a **w
 | SWRT R5.2.9 prebuilt (SourceForge) | Upstream SWRT, built by its maintainer | ✅ **Step 1.** It proves the custom-firmware flash and AiMesh path with an image others already use |
 | CI `master` build (`bluecave-<sha>.trx`) | Our build of the unmodified SWRT 5.2.9 | ✅ After the step above. It validates **our** toolchain and build |
 | CI `bluecave-ng` build, OpenSSL 1.0 default | SWRT + dropbear 2026.94 + new `rc/ssh.c` | ⚠️ After `master` works. Risk: SSH start-up. Boot, Wi-Fi and AiMesh are unchanged |
-| `bluecave-ng` with `OPENSSL35=y` | + OpenSSL 3.5, shim, private 1.0.2u for Wi-Fi | ❌ **Not yet**, and **only with a UART console connected**. Needs the hostapd/wpa_supplicant work. On-device testing of AiMesh, VPN and the web UI is the only way to catch 1.0 macro struct access in blobs |
+| `bluecave-ng-ossl35` (`OPENSSL35=y`) | + OpenSSL 3.5, 1.0 shim, libatomic; hostapd/wpa_supplicant built against 3.5 | ⚠️ **Trial boot only** (one-shot `update_chk=3`). Trial 1 (2026-11-29): 5 GHz failed, rest OK. Retest with the 5 GHz fix. A UART console is still advised. AiMesh, VPN and web UI need on-device testing to catch 1.0 struct access in blobs |
 
 ## Before any flash
 
@@ -48,7 +48,7 @@ The user can't rewire or change the network: no cable, the Blue Cave stays a **w
 
 ## A/B banks
 
-The NAND has kernelA/rootfsA and kernelB/rootfsB (`active_bank=A` at survey time). The ASUS/SWRT updater's behaviour (does it write the inactive bank and switch?) is **still unknown**. Until it's confirmed, don't rely on automatic fallback.
+The NAND has kernelA/rootfsA and kernelB/rootfsB on UBI. The updater writes the **inactive** bank and switches permanently; there's no automatic fallback, but U-Boot's `update_chk` gives a one-shot trial. Details below.
 
 ## Upgrade path and bank fallback (read from source and device, 2026-11-27)
 
@@ -67,5 +67,21 @@ The NAND has kernelA/rootfsA and kernelB/rootfsB (`active_bank=A` at survey time
 - There is **no automatic fallback** (no bootcount). The normal upgrade sets 0 or 2, which is a permanent switch.
 - Nothing in userspace touches `update_chk` except `vol_mgmt` during an upgrade. So a trial stays a trial until it's committed by hand (`uboot_env --set --name update_chk --value 0|2`).
 - **Trial-boot recipe for custom images:** run `upgrade` by hand (no reboot), then set `update_chk` to the trial value for the new bank (3 if the new bank is A, 1 if it's B), verify it, and reboot. If the new image hangs or loses the backhaul, **one power cycle boots the previous official bank**. If it works, commit over SSH.
-- State on 2026-11-29: bank B = official 384_46630 (active, `update_chk=2`), bank A = official 384_32948. **Rehearsed 2026-11-27/29 with these two official images:** `update_chk=3` → booted A once (U-Boot saved 2) → power cycle → back on B. Verified, see LOG.md.
+- **Rehearsed 2026-11-27/28 with two official images:** `update_chk=3` → booted A once (U-Boot saved 2) → power cycle → back on B.
+- **Used for real 2026-11-29** with our OpenSSL 3.5 image on bank A: booted it once, a plain `reboot` returned to official on B. State now: bank B = official 384_46630 (active, `update_chk=2`), bank A = our trial image (`9cf827a`).
 - Caveats from the rehearsal: the node's IP is **DHCP and changed** across the trial boot (find it by ARP sweep for its MAC). The image you trial must ship `uboot_env` to commit itself (384_32948 doesn't); otherwise commit is done from the other bank. `wlc*_state` isn't a reliable backhaul check on its own.
+
+## Manual trial boot (procedure used 2026-11-29)
+
+Don't use the web UI or AiMesh upload for custom images: they reboot straight into the new bank permanently (`update_chk` 0/2). Do it by hand over SSH from the official firmware (bank B active):
+
+1. Check the image: `scripts/elfcheck.py` diff against a known image, QEMU smoke tests, CRC of the `.trx`.
+2. Cut the fullimage: bytes `offsets[0]..offsets[1]` of the `.trx` (little-endian header at 16–28). It must start with uImage magic `27051956`, be `XRX500 Fullimage` → `LTQCPE RootFS` (kernel inside). Check the sizes fit: rootfs LEBs (`ceil(squashfs bytes_used / 126976)`) ≤ the rootfsA volume + UBI free LEBs, kernel ≤ 23 LEBs.
+3. Upload: `cat fullimage.img | ssh … 'cat > /tmp/fullimage.img'`. Check the size, `md5sum` and `openssl dgst -sha256` on the node against the local values.
+4. Write the inactive bank: `echo 1 > /proc/sys/vm/drop_caches; /usr/sbin/upgrade /tmp/fullimage.img fullimage 0 1` (**no fifth `reboot` argument**, so it doesn't reboot). It sets `update_chk=0` (= boot A permanently) and `active_bank=A`.
+5. **Immediately** set the trial flag: `uboot_env --set --name update_chk --value 3`, and read it back.
+6. `reboot`. Watch for the node (same IP so far; else ARP sweep for its MAC). Our firmware's dropbear doesn't need the `+ssh-rsa` options; the official one does.
+7. Check: `nvram get extendno` (ours: `BLUECAVE_R5.2.9-g…`; official: `46630-g3e43ad7`), `/proc/cmdline` (`rootfsname`), `update_chk=2`, `iw dev wlanN link`/`info` for both backhauls and both APs, `hostapd_cli status`, clients, `/tmp/syslog.log` errors.
+8. End the trial with `reboot` (or a power cycle): back to official on B. To keep the new image instead (only after a soak), `uboot_env --set --name update_chk --value 0`.
+
+Trial 1 timings: node down 05:27:48, back with SSH 05:29:40 (113 s).

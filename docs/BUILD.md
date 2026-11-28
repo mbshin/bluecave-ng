@@ -50,6 +50,26 @@ Note: `docker ps --filter ancestor=bluecave-build` **misses** containers started
 - It frees about 30 GB on the runner first. The job timeout is 340 min (the GitHub limit is 360).
 - Inputs are format-checked and passed through `env:` (no `${{ }}` inside shell scripts).
 
+## Fast local builds on an x86 box
+
+A LAN x86_64 machine with Docker (here `zeus01`: 20 cores, rootless Docker, SELinux) runs the i386 toolchain natively: **15 min full build, 4–5 min incremental**, against about 40 min on GitHub and much longer under emulation on Apple Silicon.
+
+```sh
+# once: tree + image
+git clone --depth 1 -b bluecave-ng-ossl35 https://github.com/mbshin/bluecave-asuswrt.git src
+docker build -t bluecave-build docker/
+# each build (rerun the same command for incremental builds)
+docker run -d --name bluecave-builder --user 0 -e HOME=/home/builder -e TAR_OPTIONS=--no-same-owner \
+  -w /home/builder --cpu-shares 256 -v $PWD/src:/home/builder/src:Z -v $PWD/out:/out:Z bluecave-build \
+  bash -c 'cd src/release/src-lantiq && rm -f .config && nice make -k bluecave > /out/build.log 2>&1'
+```
+
+- `:Z` relabels the bind mounts for SELinux.
+- **Rootless Docker** maps container root to your user, and the container's `builder` (uid 1000) to an unwritable sub-uid. So run as `--user 0`, and set `TAR_OPTIONS=--no-same-owner` or the kernel-patch tarballs fail with *Cannot change ownership*.
+- `rm -f .config` before every rerun: the saved one only contains `export y`, so `make bin` says *bin is not a valid target* and `make bluecave` says *MODEL NAME MISMATCH*.
+- `make -k` reports every failing package in one pass.
+- The image name keeps the commit the tree was cloned at (`-g<sha>`) even after you copy newer files in. Record the real commit yourself.
+
 ## Why the source lives in a Docker volume
 
 macOS APFS is case-insensitive. The Linux 3.10 kernel tree has files whose names differ only by case (`xt_TCPMSS.h` / `xt_tcpmss.h`, 45 paths in total). A clone on macOS silently corrupts them, so **always build from the volume**. Never build from `src/`.
@@ -89,3 +109,5 @@ macOS APFS is case-insensitive. The Linux 3.10 kernel tree has files whose names
 - **"fatal error: wireless.h / busybox autoconf.h: No such file"** early in the log comes from the dependency-scan step. It's harmless and the build continues.
 - **"Please tell me who you are" / `rt_ver_ntools Error 1 (ignored)`**: missing git identity. Fixed in the image (it affects the next build).
 - **05:15 incident:** a second `build.sh build` was started by mistake while the first was still running. It ran for about 5 seconds and was killed. It may have overwritten a few kernel objects and mixed lines into `out/build.log` (a copy from just before is in `out/build-1-interrupted.log`). **If the first build fails strangely, run `make clean` (or `scripts/build.sh shell` → `cd src/release/src-lantiq && make clean`) and rebuild.**
+
+- **2026-11-28/29 (OpenSSL 3.5):** kconfig silently drops undeclared symbols (`.config: trying to assign nonexistent symbol RTCONFIG_OPENSSL35`) and the build still goes green on 1.0, so grep the log for the package you meant to build. `release/src-lantiq/target.mak` and `Makefile` are symlinks into `src-rt/`; `sed -i` on them fails. Deleting the shim `.so` files while the `libcrypto.so` linker scripts point at them breaks every later link (the `openssl-3.5` rule now restores real symlinks first).

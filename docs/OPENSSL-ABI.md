@@ -96,3 +96,14 @@ The real 1.0.2u only needs to be a **separate SONAME location** that the shim do
 - [ ] Check every blob for stack-allocated contexts (the import patterns in §3, then `objdump -d` around the calls). Start with cfg_server, libvpn and libamas-utils.
 - [ ] Build OpenSSL 1.0.2u as a private library for hostapd/wpa_supplicant. Check whether `patchelf` handles these MIPS32 uClibc binaries; otherwise use a wrapper script.
 - [ ] Test on the device: Wi-Fi (both bands, WPA2/WPA3 if supported), AiMesh join/backhaul, VPN Fusion, Let's Encrypt, web UI over HTTPS.
+
+## 6. Outcome (2026-11-29)
+
+The design ended up simpler than §4:
+
+- **No private OpenSSL 1.0.2u.** In this tree `hostapd`/`wpa_supplicant` (2.6) are built from source, so under `OPENSSL35=y` they link 3.5 directly. They ran under QEMU and on the device (2.4 GHz backhaul and AP worked in trial 1). The official firmware's copies link 1.0.0; ours don't.
+- **The 1.0 shim reaches the blobs through linker scripts.** `openssl-3.5/libcrypto.so` = `INPUT(libcrypto.so.3 AS_NEEDED(libcrypto.so.1.0.0))` (and the same for libssl), so anything linking prebuilt 1.0 objects (`rc`'s `obd_monitor.o`, `libvpn`, `libamas-utils`, `libletsencrypt`) picks up the shim, and nothing else does.
+- **Extra gaps found by building:** `SSLv3_method`/`SSLv3_server_method` (ssl3-method is off by default in 3.x; mapped to TLS), no SSP in uClibc 0.9.33 (shim built without it, `-z defs`), and **`libatomic.so.1`** needed by `libcrypto.so.3` on MIPS32 but not installed (found by `scripts/elfcheck.py`).
+- `SSLeay()` reports `0x1000215f` (1.0.2u) on purpose, so blob version checks pass.
+- **Checks:** `elfcheck` identical to the 1.0 image symbol for symbol; QEMU ABI test (`scripts/qemu-smoke/shim10-abi-test.c`): SSL init, SSLv23/TLSv1/SSLv3 contexts, AES, HMAC, `EVP_CIPHER_CTX_block_size`, `EVP_PKEY_bits`/`_id` all correct; on the device `cfg_client`, `amas_wlcconnect` and `httpd` ran and the node rejoined AiMesh.
+- **Still unproven:** 1.0 struct-field access by macros inside blobs (§3) on code paths the trial didn't hit: VPN, Let's Encrypt, DDNS, Trend Micro DPI.

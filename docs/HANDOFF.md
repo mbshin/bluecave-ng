@@ -4,25 +4,24 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 ## TL;DR
 
-- **Device:** one ASUS Blue Cave, a **wireless leaf AiMesh node** under an ExpertWiFi EBG15. **Now on official ASUS `3.0.0.4.384_46630-g3e43ad7`** (step 0 done 2026-11-27 18:10), back in the mesh. No custom image has been flashed.
-- **Step 0 done** (attempt 2). Uploaded through EBG15 → Administration → Firmware Upgrade → BLUE CAVE → Upload, with the page kept open. The node received all 34,717,696 B at 18:09:49, shut down its services, rebooted at 18:10:37 and was back on `384_46630` at 18:13 (`re_mode=1`, `wlc_state=2` on both radios, same IP, AiMesh daemons running). Attempt 1 at 05:58 had stalled at 21.3 MB, most likely because the EBG15 session dropped. Log: `out/step0-attempt2b-*.log`.
-- **First trial boot of our firmware done (2026-11-29):** the OpenSSL 3.5 image booted from bank A in 113 s and rejoined AiMesh over 2.4 GHz with SSH working, but **5 GHz didn't start** (the generated `hostapd_wlan2.conf` uses a fixed DFS `channel=60`; the official one uses `channel=acs_sta_mode`). Reverted to official bank B by reboot. Next: fix the RE-mode 5 GHz channel generation, then trial again. Bank A still holds the trial image.
-- **Bank fallback rehearsed** (2026-11-27/29): `update_chk=3` booted bank A (official 384_32948) once, a power cycle brought it back to bank B (384_46630). So a custom image can be trialled with **one power cycle as the way back**. See [FLASHING.md](FLASHING.md) "Upgrade path and bank fallback".
-- **OpenSSL 3.5:** branch `bluecave-ng-ossl35` now really builds OpenSSL 3.5 (needed a Kconfig symbol, `b06e8905b2`). **OpenSSL 3.5 image builds** at `9cf827ad65` (`out/zeus01/bluecave-ng-ossl35-9cf827a.trx`, sha256 `47c15bae…59e199`). The static loader check matches the 1.0 image symbol for symbol, after the missing `libatomic.so.1` was fixed. **QEMU smoke tests pass** (OpenSSL, TLS, gencert, hostapd/wpa_supplicant/openvpn load, dropbear keys, 1.0 ABI via the shim). Not flashed, never booted.
-- **Firmware source:** `mbshin/bluecave-asuswrt@bluecave-ng` (head `10681c21c6`) has dropbear 2026.94, OpenSSL 3.5 (off) and the Blue Cave OpenSSL 1.0 shim.
-- **CI:** the unchanged SWRT 5.2.9 `master` **builds green** (run `45895088817`, artifact `bluecave-993adeb230`). `bluecave-ng` failed at the dropbear link (ASUS hooks missing from SWRT). Fixed in `10681c21c6`. **Run `45966381209` is green** (built from the pre-rewrite ID `f543003ea0`, same tree): `3.0.0.4_BLUECAVE_R5.2.9_30001-gf543003.trx`, 36.3 MB, HDR0/XRX500/BLUECAVE, sha256 `3516d6d8…c58802`, in `out/ci/45966381209/`. **Not flashed. Do step 0 first.**
+- **Device:** one ASUS Blue Cave, a **wireless leaf AiMesh node** under an ExpertWiFi EBG15. Running **official `3.0.0.4.384_46630-g3e43ad7` from bank B** (`update_chk=2`). **Bank A holds our trial image** (`9cf827a`), bootable once with `update_chk=3`.
+- **Trial boot 1 (2026-11-29 05:27):** our OpenSSL 3.5 image booted in 113 s, rejoined AiMesh over the 2.4 GHz backhaul, and ran dropbear 2026.94 (port 2022, existing key), OpenSSL 3.5.9, `httpd`, `cfg_client`, `hostapd`/`wpa_supplicant`, with no crashes. **5 GHz failed**: SWRT's prebuilt `lantiq-wave.o` passed a fixed DFS channel 60 (with 802.11h off) instead of `acs_sta_mode`. 0 clients; web UI showed *AiMesh router detect*. Reverted by `reboot`. Log `out/trial-ossl35-*.log`, diagnostics `out/trial-ossl35-diag/` (local; contains the Wi-Fi config).
+- **5 GHz fix committed:** `9168c9d4e7` makes `fapi_wlan_wave_radio_set` use `channel=acs_sta_mode` on RE/repeater, as the official firmware does. **Not built yet**: the zeus01 rebuild was stopped for a planned zeus01 kernel upgrade/reboot. Rerun it when zeus01 is back.
+- **Firmware source:** `mbshin/bluecave-asuswrt`, branch **`bluecave-ng-ossl35`** (head `9168c9d4e7`): SWRT 5.2.9 + dropbear 2026.94 + new `rc/ssh.c` + OpenSSL 3.5.9 + 1.0 shim + libatomic + 5 GHz fix. Branch `bluecave-ng` is the same without OpenSSL 3.5.
+- **Builds:** GitHub Actions (~40 min; clean build of `83a70cb3e0` green, run `46183756730`) and zeus01 (15 min full, 4–5 min incremental). Check every image with `scripts/elfcheck.py` (diff against `out/zeus01/base-check.txt`) and `scripts/qemu-smoke/`.
+- **The user wants a public GitHub release once a build passes a full trial.** Both repos are already public. Before releasing: ask about removing the LAN IP from old commits (history rewrite + force-push), and mark the release experimental (one unit tested).
 
 ## State of each workstream
 
 | Workstream | State | Next action |
 |---|---|---|
-| Step 0: official ASUS 384.46630 on the node | ✅ Done 18:10 (attempt 2). Step 1 **on hold** | Independent review said don't flash yet: see [REVIEW-STEP1.md](REVIEW-STEP1.md) for the conditions. Pre-flight done: node on bank B, bank A is the target, rootfs fits (264/282 LEBs) |
-| CI firmware build | ✅ Baseline `master` green. ✅ `bluecave-ng` green (run `45966381209`, after the dropbear link fix `10681c21c6`) | Check `gh run list -R mbshin/bluecave-ng`. If red, `gh run download` the build log and grep `] Error` without `ignored` |
-| Local Mac build | ⏹ Stopped (it used the old image without libltdl, so it would fail) | Optional: `scripts/build.sh image && scripts/build.sh build` (slow under emulation; CI is preferred) |
-| dropbear 2026.94 + `rc/ssh.c` | ✅ Committed `9923cbafb5`, link fix `10681c21c6`, review fixes `f7b396110d` (CI run `45975183625`) | Flash test after step 0 (SSH start-up is the risk) |
-| OpenSSL 3.5 | ✅ **Builds green** on branch `bluecave-ng-ossl35` (`9cf827ad65`): OpenSSL 3.5.9 + shim + libatomic. `scripts/elfcheck.py` equals the 1.0 baseline. Note: `hostapd`/`wpa_supplicant` (backhaul) link OpenSSL 3.5 here | Confirm with a clean CI build. Then boot-test only per [REVIEW-STEP1.md](REVIEW-STEP1.md) conditions (trial boot, UART advised) |
-| Blue Cave openssl10 shim | ✅ Written `9bdc2e04ee` (36 symbols + `make check` for 151) | Compiles only with OPENSSL35. Then disassembly spot-check of the cfg_*/libvpn macros |
-| Private OpenSSL 1.0.2u for Lantiq hostapd/wpa_supplicant | ⏳ Not started | Launch path: `fapi_wlan_wave_lib_common.sh` does `cp -s ${BINDIR}/hostapd /tmp/hostapd_<radio>` (a symlink), so use DT_RUNPATH on the binary or a wrapper at `${BINDIR}` |
+| Device | Official 384_46630 on bank B. Trial image on bank A | Trial 2 after the 5 GHz fix is built and checked (ask the user first) |
+| 5 GHz on RE node | ✅ Fix committed `9168c9d4e7`, ⏳ not built | Rebuild on zeus01, check `wave.tgz` has the patched `fapi_wlan_wave_radio_set`, elfcheck + QEMU, then trial 2 |
+| OpenSSL 3.5 | ✅ On in `bluecave-ng-ossl35`, booted on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
+| dropbear 2026.94 + `rc/ssh.c` | ✅ Ran on the device (trial 1) | none |
+| Web UI on the node | ⚠️ Showed *AiMesh router detect* in trial 1 | Compare with the official firmware's node UI during trial 2 |
+| Builds (CI + zeus01) | ✅ Green | zeus01: rerun after its reboot (command below) |
+| Release | ⏳ Not yet | After a trial with both bands, clients and a soak |
 | dnsmasq / curl / miniupnpd / zlib / openvpn | ⏳ Planned | [PACKAGES.md](PACKAGES.md) |
 | Merlin `384.14_x` rc/httpd port, WireGuard | ⏳ Planned | [PLAN.md](PLAN.md) Phase 4 |
 
@@ -31,7 +30,8 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 1. **One Blue Cave, no spare, no test environment.** Every flash is to the real device.
 2. **Can't change the current configuration:** no cable, no rewiring, the node stays a wireless AiMesh node, clients stay.
 3. Therefore: official images go through the **AiMesh manual upload**. Custom images go **directly to the node** (SSH or the node UI) over Wi-Fi and must rejoin the mesh on their own. Recovery is **physical** (reset button / Rescue Mode). **The user can physically reach the device** (confirmed 2026-11-27).
-4. **Ask before anything irreversible** (flashing, force-pushing, router setting changes). The user has approved each so far one by one.
+4. **Ask before anything irreversible** (flashing, force-pushing, router setting changes). The user has approved each so far one by one, including trial boot 1.
+5. zeus01 is shared with other services (k3s, containers): run builds at low priority and stop them when the user needs the box (they reboot it for maintenance).
 
 ## Fast local builds (zeus01)
 

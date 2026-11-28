@@ -4,14 +4,14 @@ Maintained, security-updated firmware work for the end-of-life **ASUS Blue Cave*
 
 ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). It ships **OpenSSL 1.0.2u (2019)**, **dropbear 2019.78**, **dnsmasq 2.84** and a vendor **Linux 3.10** kernel. This project builds on the [SWRT Blue Cave firmware](https://github.com/SWRT-dev/bluecave-asuswrt) and brings in current packages and fixes from [Asuswrt-Merlin](https://github.com/RMerl/asuswrt-merlin.ng). Wi-Fi and AiMesh are kept working.
 
-> ⚠️ **Work in progress. Nothing here has been flashed to a device yet.** Flashing custom firmware can brick your router. Before you flash anything, read [docs/ROUTER.md](docs/ROUTER.md): take a full NAND backup (including the **Wi-Fi calibration partition**) and have a serial console ready.
+> ⚠️ **Work in progress. No release yet.** Our OpenSSL 3.5 build has been **trial-booted once** on the author's unit (2026-11-29): it booted, rejoined AiMesh over 2.4 GHz and ran SSH/OpenSSL 3.5, but 5 GHz didn't start (fix committed, retest pending). Flashing custom firmware can brick your router. Before you flash anything, read [docs/ROUTER.md](docs/ROUTER.md) and [docs/FLASHING.md](docs/FLASHING.md): take a full NAND backup (including the **Wi-Fi calibration partition**) and use the one-shot trial boot described there.
 
 ## Repositories
 
 | Repo | Contents |
 |---|---|
 | **this repo** | Docs, Docker build environment, build and router-backup scripts |
-| [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt with our changes |
+| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branch [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0; branch [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = the same plus OpenSSL 3.5 (current focus) |
 
 ## Status
 
@@ -19,9 +19,10 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 |---|---|
 | Research, hardware survey, NAND layout | ✅ Done ([RESEARCH](docs/RESEARCH.md), [ROUTER](docs/ROUTER.md)) |
 | Docker build environment (Apple Silicon and x86) | ✅ Done ([BUILD](docs/BUILD.md)) |
-| Baseline build of SWRT 5.2.9 | 🔄 In progress |
-| **dropbear 2019.78 → 2026.94** | ✅ Imported, builds on CI (run `45966381209`), not flashed yet |
-| **OpenSSL 1.0.2u → 3.5.9** | 🔄 Imported and wired in, not turned on yet. 52 prebuilt blobs need a compatibility layer ([OPENSSL-ABI](docs/OPENSSL-ABI.md)) |
+| Baseline build of SWRT 5.2.9 | ✅ Builds green on CI |
+| **dropbear 2019.78 → 2026.94** | ✅ Builds, **ran on the device** (trial boot, key login on the existing key) |
+| **OpenSSL 1.0.2u → 3.5.9** | ✅ **On** in `bluecave-ng-ossl35`. Prebuilt 1.0 blobs run through a compatibility shim ([OPENSSL-ABI](docs/OPENSSL-ABI.md)). Static loader check, QEMU smoke tests and one device trial boot passed |
+| First device trial boot | ⚠️ 2026-11-29: boot, AiMesh (2.4 GHz), SSH, web server OK; **5 GHz failed** (fixed in `9168c9d4e7`, retest pending). Reverted automatically to official firmware |
 | dnsmasq, curl, miniupnpd, zlib, … | ⏳ Planned ([PACKAGES](docs/PACKAGES.md)) |
 | Merlin web UI / rc features (from Merlin `384.14_x`) | ⏳ Planned |
 | Kernel CVE backports (3.10) | ⏳ Planned |
@@ -37,7 +38,12 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 
 [![Build firmware](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml/badge.svg)](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml)
 
-Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng`). The `.trx` is uploaded as an artifact. See [docs/BUILD.md](docs/BUILD.md#github-actions).
+Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng-ossl35`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
+
+## Check an image before flashing
+
+- `scripts/elfcheck.py <rootfs>`: every ELF's libraries present and every imported symbol resolvable. Diff against a known image; it caught a missing `libatomic.so.1` that would have taken down the Wi-Fi.
+- `scripts/qemu-smoke/`: run the image's MIPS binaries under QEMU user mode (OpenSSL, TLS, `gencert.sh`, hostapd/wpa_supplicant/openvpn, dropbear, the OpenSSL 1.0 ABI).
 
 ## Quick start (local build)
 
@@ -72,7 +78,8 @@ The backup includes `nvram.txt`, which has your Wi-Fi and admin passwords in pla
 | [docs/BUILD.md](docs/BUILD.md) | Build environment, toolchain, git notes, build log |
 | [docs/PACKAGES.md](docs/PACKAGES.md) | Package versions SWRT vs Merlin, priorities |
 | [docs/OPENSSL-ABI.md](docs/OPENSSL-ABI.md) | OpenSSL 1.0 → 3.5 migration: prebuilt blob analysis and the hybrid design |
-| [docs/FLASHING.md](docs/FLASHING.md) | What is safe to flash and when, pre-flash checklist, recovery |
+| [docs/FLASHING.md](docs/FLASHING.md) | What is safe to flash and when, the A/B bank **one-shot trial boot**, recovery |
+| [docs/REVIEW-STEP1.md](docs/REVIEW-STEP1.md) | Independent pre-flash review and the status of its conditions |
 | [docs/ROUTER.md](docs/ROUTER.md) | Survey results, NAND layout, SSH access in AiMesh, backup procedure |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes: what changed against SWRT 5.2.9 |
 | [docs/LOG.md](docs/LOG.md) | Dated work log |

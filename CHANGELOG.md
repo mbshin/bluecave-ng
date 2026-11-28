@@ -4,7 +4,7 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 
 ## [Unreleased] — firmware (`bluecave-ng`)
 
-> ⚠️ **Not built or flashed yet.** CI builds are running. Don't flash anything from this branch until a release is tagged.
+> ⚠️ **No release yet.** Builds green. One trial boot of the `bluecave-ng-ossl35` image on the author's unit (2026-11-29): boot, AiMesh over 2.4 GHz, SSH and OpenSSL 3.5 worked; 5 GHz failed and is fixed in `9168c9d4e7`, retest pending. Don't flash until a release is tagged.
 
 ### Security updates
 
@@ -17,7 +17,8 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
   - Host keys are **kept in `/jffs/.ssh/`** (they survive reboots and upgrades) instead of nvram.
   - **ed25519** host key added. **DSS removed**, because modern dropbear no longer supports it.
   - **Multiple authorized keys**: separate them with `>` in the web UI field.
-  - Invalid `sshd_port` values now turn SSH off and reset the port to 22 instead of starting with a bad port.
+  - Invalid `sshd_port` values fall back to port 22; SSH stays on (`f7b396110d`, after review).
+  - Existing nvram RSA/ECDSA host keys are migrated to `/jffs/.ssh` (mode 0600), so clients don't see a new host key. Key generation and symlink results are checked, with a RAM fallback if `/jffs` isn't usable (`f7b396110d`).
   - **TCP/agent forwarding is now off by default** (`-j -k`). Turn it on with `sshd_forwarding=1`.
   - `authorized_keys` is written with mode `0600` (was `0700`).
   - "LAN only" mode **still binds to the LAN IP** (SWRT behaviour). Merlin removed that and relies on the firewall.
@@ -30,6 +31,19 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 - **Blue Cave OpenSSL 1.0 compatibility shim** (`9bdc2e04ee`, inactive until `OPENSSL35=y`)
   - `libcrypto.so.1.0.0`/`libssl.so.1.0.0` linked to OpenSSL 3.5. Same-name symbols resolve from 3.5. The 36 removed symbols are implemented. A build-time check covers all 151 symbols the non-Wi-Fi blobs import.
   - Replaces Merlin's shim, which exits on uClibc.
+
+### OpenSSL 3.5 turned on (branch `bluecave-ng-ossl35`)
+
+- `OPENSSL35=y` in the BLUECAVE flags (`9e865d9d14`) and the missing Kconfig choice `RTCONFIG_OPENSSL35` (`b06e8905b2`; without it kconfig silently dropped the option and the build used 1.0).
+- Shim: exports `SSLv3_method`/`SSLv3_server_method` mapped to TLS (`16f7201223`); no stack protector (uClibc 0.9.33 has no SSP) and `-z defs` (`5f3d09f4d1`).
+- `openssl-3.5/libcrypto.so` and `libssl.so` are linker scripts that add the 1.0 shims `AS_NEEDED`, so `rc` and others link with prebuilt 1.0 objects and blobs (`8b067b68ad`).
+- openvpn depends on the selected OpenSSL instead of `openssl-1.0`, and its configure is told `EVP_PKEY_id` exists (a macro in 3.x); incremental rebuilds restore the real `.so` symlinks first (`83a70cb3e0`).
+- **`libatomic.so.1` installed**: `libcrypto.so.3` needs it on MIPS32; without it libcrypto, and with it `rc`, `httpd` and the Wi-Fi daemons, would fail to load (`9cf827ad65`).
+- Result: `rc` links `libcrypto.so.3` + the 1.0 shim; `httpd`, `openvpn`, and the source-built `hostapd`/`wpa_supplicant` 2.6 link 3.5 only; prebuilt AiMesh/VPN blobs (`cfg_client`, `libvpn`, `libamas-utils`) load the shims.
+
+### Wi-Fi
+
+- **5 GHz on an AiMesh node** (`9168c9d4e7`): on an RE node SWRT's prebuilt `lantiq-wave.o` passes a fixed 5 GHz channel. The first trial got DFS channel 60 with 802.11h off, so `hostapd` couldn't start 5 GHz. `fapi_wlan_wave_radio_set` now uses `channel=acs_sta_mode` (follow the uplink) whenever `re_mode=1` or `sw_mode=2`, as the official firmware does.
 
 ### Removed
 
@@ -47,6 +61,9 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 ## [Unreleased] — this repo (`bluecave-ng`: tooling and docs)
 
 ### Added
+- **`scripts/elfcheck.py`**: static loader check of a rootfs (missing DT_NEEDED, unresolved symbols), for diffing against a known image.
+- **`scripts/qemu-smoke/`**: QEMU user-mode tests of an image's MIPS binaries, including a program that exercises the OpenSSL 1.0 ABI the way the prebuilt blobs do.
+- **Docs**: A/B bank analysis and the one-shot trial-boot procedure (FLASHING.md), independent pre-flash review (REVIEW-STEP1.md), fast local builds on an x86 box (BUILD.md).
 - **GitHub Actions firmware build** (`.github/workflows/build.yml`): manual dispatch (repo/ref/target), `.trx` and build-log artifacts, error summary on failure.
 - **Docker build environment**: Ubuntu 18.04 amd64 with i386 libs and a git identity. Source lives in a case-sensitive Docker volume. Has a concurrency guard.
 - **Router tools**: `router-survey.sh` (read-only hardware/firmware report) and `router-backup.sh` (resumable, size-verified dump of every MTD partition plus SHA256SUMS). Validates router-supplied fields and keeps the SSH mux socket in `~/.ssh/cm`.
@@ -54,8 +71,8 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 
 ## Planned
 
-- Baseline build check of SWRT 5.2.9 (local and CI)
-- Blue Cave OpenSSL 1.0 shim (40 missing symbols) plus a private OpenSSL 1.0.2u for Lantiq hostapd/wpa_supplicant, then turn on `OPENSSL35=y`
+- Second trial boot with the 5 GHz fix; then a longer soak (clients, both backhauls, web UI) before any release
+- Web UI on an AiMesh node shows *AiMesh router detect*: check against the official firmware
 - dnsmasq 2.84 → 2.93, curl 7.67 → 8.x, miniupnpd 1.9 → 2.3, zlib 1.2.5 → 1.3, openvpn 2.4 → current
 - Port Merlin `384.14_x` rc/httpd/web UI fixes, add WireGuard (wireguard-linux-compat on 3.10)
 - Kernel 3.10 CVE backports

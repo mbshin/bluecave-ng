@@ -9,7 +9,7 @@ _Collected 2026-11-27. SWRT versions come from the local tree (`release/src/rout
 | **dropbear** | 2019.78 → **2026.94 (done, commit 9923cbafb)** | 2026.94 | Several CVEs, no ed25519, old ciphers | ~~P0~~ |
 | **curl** | 7.67.0 | 8.17.0 | Dozens of CVEs | **P1** |
 | **miniupnpd** | 1.9 | 2.3.11 (plus `miniupnpd-igdv2`) | Exposed on the LAN, CVEs | **P1** |
-| openvpn | 2.4.7 | newer 2.x (exact version to verify) | CVEs. Needs OpenSSL 1.1+ or 3 | P1 |
+| openvpn | 2.4.7 | newer 2.x (exact version to verify) | CVEs. 2.4.7 builds and runs on OpenSSL 3.5 here (configure told `EVP_PKEY_id` exists, `83a70cb3e0`); update still wanted | P1 |
 | zlib | 1.2.5 | 1.3.2 | CVE-2018-25032, CVE-2022-37434 | P1 |
 | busybox | 1.25.1 | 1.25.1 (with Merlin patches) | Same base. Take Merlin's patches | P2 |
 | sqlite | 3.7.2 | 3.42.0 | Mostly local exposure | P2 |
