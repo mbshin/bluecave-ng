@@ -41,6 +41,10 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 - **`libatomic.so.1` installed**: `libcrypto.so.3` needs it on MIPS32; without it libcrypto, and with it `rc`, `httpd` and the Wi-Fi daemons, would fail to load (`9cf827ad65`).
 - Result: `rc` links `libcrypto.so.3` + the 1.0 shim; `httpd`, `openvpn`, and the source-built `hostapd`/`wpa_supplicant` 2.6 link 3.5 only; prebuilt AiMesh/VPN blobs (`cfg_client`, `libvpn`, `libamas-utils`) load the shims.
 
+### Build
+
+- Images are labelled **`BLUECAVE_NG<n>_R5.2.9-g<sha>`** (`6616bb1db3`; `BLUECAVE_NG_VER`, default 1), so they're distinguishable from plain SWRT.
+
 ### Wi-Fi
 
 - **5 GHz on an AiMesh node** (`9168c9d4e7`): on an RE node SWRT's prebuilt `lantiq-wave.o` passes a fixed 5 GHz channel. The first trial got DFS channel 60 with 802.11h off, so `hostapd` couldn't start 5 GHz. `fapi_wlan_wave_radio_set` now uses `channel=acs_sta_mode` (follow the uplink) whenever `re_mode=1` or `sw_mode=2`, as the official firmware does.
@@ -61,6 +65,7 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 ## [Unreleased] — this repo (`bluecave-ng`: tooling and docs)
 
 ### Added
+- **`scripts/trial-boot.sh`** (guarded one-shot trial boot, dry run by default), **`scripts/trial-capture.sh`** (periodic node snapshots and syslog during a trial), **`scripts/remote-build.sh`** (exact-commit build + checks on a LAN box), **`release.yml`** (draft GitHub release with checksums and loader check).
 - **`scripts/elfcheck.py`**: static loader check of a rootfs (missing DT_NEEDED, unresolved symbols), for diffing against a known image.
 - **`scripts/qemu-smoke/`**: QEMU user-mode tests of an image's MIPS binaries, including a program that exercises the OpenSSL 1.0 ABI the way the prebuilt blobs do.
 - **Docs**: A/B bank analysis and the one-shot trial-boot procedure (FLASHING.md), independent pre-flash review (REVIEW-STEP1.md), fast local builds on an x86 box (BUILD.md).

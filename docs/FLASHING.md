@@ -71,6 +71,16 @@ The NAND has kernelA/rootfsA and kernelB/rootfsB on UBI. The updater writes the 
 - **Used for real 2026-11-29** with our OpenSSL 3.5 image on bank A: booted it once, a plain `reboot` returned to official on B. State now: bank B = official 384_46630 (active, `update_chk=2`), bank A = our trial image (`9cf827a`).
 - Caveats from the rehearsal: the node's IP is **DHCP and changed** across the trial boot (find it by ARP sweep for its MAC). The image you trial must ship `uboot_env` to commit itself (384_32948 doesn't); otherwise commit is done from the other bank. `wlc*_state` isn't a reliable backhaul check on its own.
 
+## Scripted trial boot: `scripts/trial-boot.sh`
+
+```sh
+scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx          # dry run: node + image checks only
+scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx --yes    # upload, verify, write bank A, arm, reboot
+scripts/trial-boot.sh <admin-user>@<bluecave-ip> --rearm --yes      # bank A already holds the image: arm + reboot
+```
+
+It refuses unless the node runs from bank B with `update_chk=2`, checks the `.trx` CRC, layout and fit, verifies size + SHA-256 on the node, and after `upgrade` immediately sets and reads back `update_chk=3`. If arming fails it restores `update_chk=2` and doesn't reboot. Run `scripts/trial-capture.sh` alongside it. The steps it automates are below.
+
 ## Manual trial boot (procedure used 2026-11-29)
 
 Don't use the web UI or AiMesh upload for custom images: they reboot straight into the new bank permanently (`update_chk` 0/2). Do it by hand over SSH from the official firmware (bank B active):

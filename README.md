@@ -44,6 +44,9 @@ Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml
 
 - `scripts/elfcheck.py <rootfs>`: every ELF's libraries present and every imported symbol resolvable. Diff against a known image; it caught a missing `libatomic.so.1` that would have taken down the Wi-Fi.
 - `scripts/qemu-smoke/`: run the image's MIPS binaries under QEMU user mode (OpenSSL, TLS, `gencert.sh`, hostapd/wpa_supplicant/openvpn, dropbear, the OpenSSL 1.0 ABI).
+- `scripts/trial-boot.sh`: one-shot trial boot on the device (dry run by default; bank B stays the fallback). `scripts/trial-capture.sh` records the trial. See [docs/FLASHING.md](docs/FLASHING.md).
+- `scripts/remote-build.sh <ref> [host]`: build an exact commit on a LAN x86 box and run the checks.
+- Releases: GitHub Actions → **Release firmware (draft)** ([docs/BUILD.md](docs/BUILD.md#releases)).
 
 ## Quick start (local build)
 

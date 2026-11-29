@@ -70,6 +70,22 @@ docker run -d --name bluecave-builder --user 0 -e HOME=/home/builder -e TAR_OPTI
 - `make -k` reports every failing package in one pass.
 - The image name keeps the commit the tree was cloned at (`-g<sha>`) even after you copy newer files in. Record the real commit yourself.
 
+### Scripted: `scripts/remote-build.sh`
+
+```sh
+scripts/remote-build.sh bluecave-ng-ossl35 zeus01    # or a commit SHA
+```
+
+Checks out the exact commit on the box (so the image name and `EXTENDNO` carry the real commit), builds with the flags above, extracts the rootfs, runs `elfcheck`, and copies the `.trx`, `build.log` and `check.txt` to `out/<host>/<sha>/`. Exits non-zero if the build fails or `elfcheck` differs from `out/<host>/base-check.txt`.
+
+### Version label
+
+Builds are named `3.0.0.4_BLUECAVE_NG<n>_R5.2.9_<count>-g<sha>.trx`, and the web UI shows `…BLUECAVE_NG<n>_R5.2.9-g<sha>`. `<n>` is `BLUECAVE_NG_VER` (default 1; pass `make bluecave BLUECAVE_NG_VER=2`). `RT_FWVER` stays `5.2.9`.
+
+## Releases
+
+GitHub Actions → **Release firmware (draft)** → inputs `ref` (fork commit or branch), `tag` (e.g. `ng1-r5.2.9`), `ng_ver`. It builds, runs `elfcheck` (fails if `libatomic.so.1` is missing), and creates a **draft** release with the `.trx`, `SHA256SUMS`, `elfcheck.txt` and `build.log`. A draft isn't public: review it, then publish it by hand. Release only builds that passed a full trial boot.
+
 ## Why the source lives in a Docker volume
 
 macOS APFS is case-insensitive. The Linux 3.10 kernel tree has files whose names differ only by case (`xt_TCPMSS.h` / `xt_tcpmss.h`, 45 paths in total). A clone on macOS silently corrupts them, so **always build from the volume**. Never build from `src/`.
