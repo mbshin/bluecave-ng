@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Commit or branch of mbshin/bluecave-asuswrt to build
+        description: Branch or full 40-char commit SHA of mbshin/bluecave-asuswrt (short SHAs can't be fetched)
         default: bluecave-ng-ossl35
       tag:
         description: Release tag in this repo (e.g. ng1-r5.2.9)
@@ -37,6 +37,7 @@ jobs:
       - name: Validate inputs
         run: |
           [[ $SRC_REF =~ ^[A-Za-z0-9_./-]+$ && $SRC_REF != -* ]] || { echo "bad ref"; exit 1; }
+          if [[ $SRC_REF =~ ^[0-9a-f]{7,39}$ ]]; then echo "short SHA: use the full 40-char SHA or a branch"; exit 1; fi
           [[ $TAG =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad tag"; exit 1; }
           [[ $NG_VER =~ ^[0-9]+$ ]] || { echo "bad ng_ver"; exit 1; }
 
