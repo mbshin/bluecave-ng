@@ -77,6 +77,7 @@ jobs:
       - name: Static loader check
         run: |
           sudo apt-get install -y -qq squashfs-tools >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" out   # the build container wrote it as uid 1000
           TRX=$(ls out/3.0.0.4_*.trx | head -1)
           python3 -c "import sys; d=open(sys.argv[1],'rb').read(); i=d.find(b'hsqs'); open('img.sqfs','wb').write(d[i:])" "$TRX"
           sudo unsquashfs -no-xattrs -d imgroot img.sqfs >/dev/null
