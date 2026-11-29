@@ -11,6 +11,11 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Builds:** GitHub Actions (~40 min; clean build of `83a70cb3e0` green, run `46183756730`) and zeus01 (15 min full, 4–5 min incremental). Check every image with `scripts/elfcheck.py` (diff against `out/zeus01/base-check.txt`) and `scripts/qemu-smoke/`.
 - **The user wants a public GitHub release once a build passes a full trial.** Both repos are already public. Before releasing: ask about removing the LAN IP from old commits (history rewrite + force-push), and mark the release experimental (one unit tested).
 
+## Now (2026-11-29 evening)
+
+- **Trial 4 running** on `BLUECAVE_NG1_R5.2.9-g6616bb1` (bank A, `update_chk=2` armed), 6 h capture in `backup/trial4-20261129/`. Any reboot/unplug returns to official. If it passes (stable, clients join like official), run **Release firmware (draft)** for `6616bb1db3` and let the user review/publish.
+- Blue Cave backhaul priority is **Ethernet first** (EBG15 setting, 2026-11-29). Keep the cable in the node's uplink port `eth1`.
+
 ## Trial 2 findings (2026-11-29)
 
 - 5 GHz fixed: AP up, backhaul associated. Ran ≥ 6 h 34 min (05:55 → 12:29) with no reboot.
