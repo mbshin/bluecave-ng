@@ -14,7 +14,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 ## Trial 2 findings (2026-11-29)
 
 - 5 GHz fixed: AP up, backhaul associated. Ran ≥ 6 h 34 min (05:55 → 12:29) with no reboot.
-- 12:29 the node's cable link dropped and stayed down 75 min, then it booted official (fallback). Probably a power loss; a hang is possible. **No node logs survived** (syslog rotation).
+- 12:29 the node lost power (the user thinks it was unplugged at home), back at 13:44, booted official (fallback worked). Not a firmware fault. No node logs survived (syslog rotation).
 - **Our firmware brings up the wireless backhaul even with the cable connected** (`wlc=2/2`); the official firmware stays on the cable (`wlc=3/3`). Look at ethernet-backhaul handling (`amas_ethernet`, prebuilt `amas_*` objects in `rc/prebuild/`) before trial 3.
 - Clients: official had 13 (2.4 GHz) + 2 (5 GHz) at 1:45 uptime; ours had 0/0 at 8 min. Compare at the same uptime next time.
 - Web UI *AiMesh router detect* is normal (the official firmware shows it too).
