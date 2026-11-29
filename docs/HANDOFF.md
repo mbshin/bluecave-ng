@@ -15,10 +15,10 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 - 5 GHz fixed: AP up, backhaul associated. Ran ≥ 6 h 34 min (05:55 → 12:29) with no reboot.
 - 12:29 the node lost power (the user thinks it was unplugged at home), back at 13:44, booted official (fallback worked). Not a firmware fault. No node logs survived (syslog rotation).
-- **Our firmware brings up the wireless backhaul even with the cable connected** (`wlc=2/2`); the official firmware stays on the cable (`wlc=3/3`). Look at ethernet-backhaul handling (`amas_ethernet`, prebuilt `amas_*` objects in `rc/prebuild/`) before trial 3.
+- **Our firmware brought up the wireless backhaul with the cable connected** (`wlc=2/2`); official stays on the cable (`wlc=3/3`). The cable belongs in the node's **`eth1`** (uplink) port; at 13:44 it was put back into a LAN port by mistake, fixed by 15:48. Confirm in trial 3 with `scripts/trial-capture.sh` (records port state); if real, look at the prebuilt `amas_*` objects in `rc/prebuild/`.
 - Clients: official had 13 (2.4 GHz) + 2 (5 GHz) at 1:45 uptime; ours had 0/0 at 8 min. Compare at the same uptime next time.
 - Web UI *AiMesh router detect* is normal (the official firmware shows it too).
-- Next trial: copy the node's syslog to the Mac every few minutes, and measure clients at the same uptimes as the baseline.
+- Next trial: run `scripts/trial-capture.sh <admin-user>@<bluecave-ip> backup/trial3-<date>` from the moment the node is back; baseline is in `backup/baseline-official-20261129-1545/`.
 
 ## State of each workstream
 
