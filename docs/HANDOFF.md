@@ -13,7 +13,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 ## Now (2026-11-29 evening)
 
-- **Trial 4 running** on `BLUECAVE_NG1_R5.2.9-g6616bb1` (bank A, `update_chk=2` armed), 6 h capture in `backup/trial4-20261129/`. Any reboot/unplug returns to official. If it passes (stable, clients join like official), run **Release firmware (draft)** for `6616bb1db3` and let the user review/publish.
+- **Trial 4 passed on stability** (6 h, no crash, memory flat, wired backhaul held). The node still runs it from bank A (`update_chk=2`); any reboot returns to official. **Draft release** `ng1-r5.2.9` built by the Release workflow: user reviews it. Before publishing: a Wi-Fi client test (no client joined the node in any capture, on official or ours).
 - Blue Cave backhaul priority is **Ethernet first** (EBG15 setting, 2026-11-29). Keep the cable in the node's uplink port `eth1`.
 
 ## Trial 2 findings (2026-11-29)
