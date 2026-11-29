@@ -13,7 +13,7 @@ There's **one Blue Cave and no spare**, so every flash goes to the real unit. Th
 
 ## Constraint: no configuration changes (2026-11-27)
 
-The user can't rewire or change the network: no cable, the Blue Cave stays a **wireless AiMesh node** and clients stay where they are. Consequences:
+The user can't rewire or change the network. (2026-11-29: the Blue Cave turned out to be **already wired** to the EBG15's `eth1` port; the official firmware uses the cable as backhaul. The text below was written assuming wireless only.) Consequences:
 
 - **Step 0 (official ASUS image)** goes through **AiMesh firmware update from the main router**, over the existing wireless backhaul. This is the standard ASUS path; settings are kept and the node rejoins automatically.
 - **Custom images (steps 1–4)** can't be pushed by AiMesh. They must be uploaded to the node directly (SSH or the node's own UI) over Wi-Fi, and after reboot the node must **rejoin the mesh wirelessly on its own**. If it doesn't, the only recovery is **physical**: reset button or Rescue Mode at the device.
