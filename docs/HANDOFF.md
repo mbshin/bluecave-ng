@@ -13,7 +13,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 ## Now (2026-11-29 evening)
 
-- **Trial 4 passed on stability** (6 h, no crash, memory flat, wired backhaul held). The node still runs it from bank A (`update_chk=2`); any reboot returns to official. **Draft release** `ng1-r5.2.9` built by the Release workflow: user reviews it. Before publishing: a Wi-Fi client test (no client joined the node in any capture, on official or ours).
+- **Trial 4 passed** (35 h+, Wi-Fi clients on both bands, wired backhaul held). The node still runs it from bank A (`update_chk=2`); any reboot returns to official. **Draft release** `ng1-r5.2.9` is ready; publishing needs the user's explicit yes (or they click Publish). Watch free memory (355 → 348 MB over 35 h).
 - Blue Cave backhaul priority is **Ethernet first** (EBG15 setting, 2026-11-29). Keep the cable in the node's uplink port `eth1`.
 
 ## Trial 2 findings (2026-11-29)
