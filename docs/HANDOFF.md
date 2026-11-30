@@ -5,15 +5,15 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 ## TL;DR
 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
-- **Running NG2 permanently** since 2026-12-01: bank B = `BLUECAVE_NG2_R5.2.9-g23f4f72` (`update_chk=2`); **bank A = NG1** `BLUECAVE_NG1_R5.2.9-g6616bb1` (fallback: `uboot_env --set --name update_chk --value 0; reboot`). The official firmware is no longer on the device (reflash from ASUS's `.trx` if needed; full NAND backup in `backup/`).
+- **Running NG3 permanently** since 2026-12-01: bank A = `BLUECAVE_NG3_R5.2.9-g5122e5a` (`update_chk=0`); **bank B = NG2** `BLUECAVE_NG2_R5.2.9-g23f4f72` (fallback: `uboot_env --set --name update_chk --value 2; reboot`). NG1 and the official firmware are no longer on the device (NG1 is in the GitHub releases; official from ASUS's `.trx`; full NAND backup in `backup/`).
 - **Firmware source:** `mbshin/bluecave-asuswrt`. `bluecave-ng-ossl35` (`6616bb1db3`) = NG1: SWRT 5.2.9 + dropbear 2026.94 + OpenSSL 3.5.9 with a 1.0 shim + libatomic + 5 GHz RE fix. **`bluecave-ng2`** (`23f4f72622`) = NG1 + dnsmasq 2.93 + NG2 label.
-- **Releases:** [`ng1-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) public (2026-12-01). [`ng2-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) public (2026-12-01, Latest). **NG3** in progress on `bluecave-ng3`: curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11; openvpn deferred (needs libvpn changes).
-- **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (~15 min, fresh clone, elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
+- **Releases:** [`ng1-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) public (2026-12-01). [`ng2-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) public (2026-12-01, Latest). **NG3** (`bluecave-ng3` @ `5122e5a685`: curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11) running on the device; `ng3-r5.2.9` release building. openvpn deferred (needs libvpn changes).
+- **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
 ## Now (2026-12-01)
 
-- NG2 trial capture running → `backup/trial5-20261201/`. **Open:** after the NG2 boot the wireless backhaul stayed associated (`wlc=2/2`, `sbstate=0/0`, not bridged, no loop lines on the EBG15) where NG1 went to standby (`3/3`, `sb=1/1`). Most likely boot timing (cable came up late on the EBG15 side); check after the next reboot.
+- NG3 capture running → `backup/trial6-20261201/`. **Open:** NG2 and NG3 both leave the wireless backhaul associated (`wlc=2/2`, not bridged, no EBG15 loop lines) where NG1 went to standby. Earlier note: after the NG2 boot the wireless backhaul stayed associated (`wlc=2/2`, `sbstate=0/0`, not bridged, no loop lines on the EBG15) where NG1 went to standby (`3/3`, `sb=1/1`). Most likely boot timing (cable came up late on the EBG15 side); check after the next reboot.
 - Next packages: curl, miniupnpd, openvpn ([PACKAGES.md](PACKAGES.md)). dnsmasq and miniupnpd only run in router mode; the author's node can only prove they build and load.
 - History scrub of the old LAN IP: declined by the user.
 

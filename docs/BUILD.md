@@ -73,10 +73,16 @@ docker run -d --name bluecave-builder --user 0 -e HOME=/home/builder -e TAR_OPTI
 ### Scripted: `scripts/remote-build.sh`
 
 ```sh
-scripts/remote-build.sh bluecave-ng2 zeus01    # or a commit SHA (short SHAs are expanded from src/)
+scripts/remote-build.sh bluecave-ng3 zeus01            # incremental (warm tree), ~4-5 min
+scripts/remote-build.sh bluecave-ng3 zeus01 --full     # fresh tree, ~17 min: use for anything flashed or released
+scripts/remote-build.sh <sha> zeus01 --clean curl,zlib # incremental, also rebuild these packages
 ```
 
-Checks out the exact commit on the box (so the image name and `EXTENDNO` carry the real commit), builds with the flags above, extracts the rootfs, runs `elfcheck`, and copies the `.trx`, `build.log` and `check.txt` to `out/<host>/<sha>/`. Exits non-zero if the build fails or `elfcheck` differs from `out/<host>/base-check.txt`.
+- **Repo cache:** a bare repo on the box (`~/bluecave-build/repo.git`) fetches only the new commit (`--depth 1`); build trees borrow its objects via `alternates`, and it's mounted read-only into the build container so the version stamp's `git` calls work. No multi-GB clone per build.
+- **Incremental (default):** reuses `~/bluecave-build/warm`: plain `git checkout` of the new commit (only changed files get new mtimes, so autotools and prebuilt timestamps elsewhere survive), then `git clean -fdx` on every package whose directory changed or whose rule in `router/Makefile` changed (found from the diff's hunk headers), plus `--clean` extras. A checkout conflict falls back to a full build of the warm tree.
+- **`--full`:** fresh tree `trees/<sha>`, full build. Use it for any image that gets flashed or released.
+- Then extracts the rootfs, runs `elfcheck`, refuses an image whose name doesn't carry the commit, and copies the `.trx`, `build.log`, `check.txt` and `mode` to `out/<host>/<sha>[-inc]/`. Exits non-zero if the build fails or `elfcheck` differs from `out/<host>/base-check.txt`.
+- Not used: thor04 (Apple M1). The toolchain is 32-bit x86, which Rosetta can't run, so it would need full QEMU emulation.
 
 ### Version label
 
