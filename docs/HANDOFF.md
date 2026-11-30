@@ -13,7 +13,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 ## Now (2026-11-29 evening)
 
-- **The Blue Cave runs NG1 permanently** (`update_chk=0`, bank A = `BLUECAVE_NG1_R5.2.9-g6616bb1`, since 2026-12-01); official 46630 is the fallback in bank B: `uboot_env --set --name update_chk --value 2; reboot`. Release `ng1-r5.2.9` published 2026-12-01. History scrub declined by the user.
+- **The Blue Cave runs NG2 permanently** (bank B, `update_chk=2`, `BLUECAVE_NG2_R5.2.9-g23f4f72`, since 2026-12-01); **bank A = NG1** fallback: `uboot_env --set --name update_chk --value 0; reboot`. Official firmware is no longer on the device. Open: after the NG2 boot the wireless backhaul stayed associated (`wlc=2/2`, not bridged) instead of standby; watch it / check after the next reboot. NG2 is not released publicly yet. Release `ng1-r5.2.9` published 2026-12-01. History scrub declined by the user.
 - Blue Cave backhaul priority is **Ethernet first** (EBG15 setting, 2026-11-29). Keep the cable in the node's uplink port `eth1`.
 
 ## Trial 2 findings (2026-11-29)

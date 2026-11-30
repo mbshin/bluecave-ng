@@ -2,6 +2,11 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG2 (`bluecave-ng2`)
+
+- **dnsmasq 2.84 → 2.93** (`fe326466e6`, `23f4f72622`), taken from Asuswrt-Merlin. Merlin's `exit(0)` after a failed DNS reply send is removed (it let a send error kill dnsmasq). Only runs in router mode; on an AiMesh node dnsmasq isn't started.
+- Running on the author's Blue Cave since 2026-12-01 (AiMesh node).
+
 ## [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) — 2026-12-01 — firmware (`bluecave-ng-ossl35` @ `6616bb1db3`)
 
 > ⚠️ **Experimental, tested on one unit.** Image `3.0.0.4_BLUECAVE_NG1_R5.2.9_30001-g6616bb1.trx`, sha256 `9923d5b1e0dcd108f537fb9a1b9bf26e0a649ea55f939c06bad94c966aa7effa`. Trial-booted on the author's Blue Cave (AiMesh node, wired backhaul): 35 h without crashes, wired backhaul held, Wi-Fi clients on 2.4 and 5 GHz. The 5 GHz start failure of the first trial is fixed (`9168c9d4e7`). Untested: router mode, USB, VPN server, web UI upgrade. Use the one-shot trial boot in [docs/FLASHING.md](docs/FLASHING.md).
