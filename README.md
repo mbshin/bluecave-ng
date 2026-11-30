@@ -4,7 +4,7 @@ Maintained, security-updated firmware work for the end-of-life **ASUS Blue Cave*
 
 ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). It ships **OpenSSL 1.0.2u (2019)**, **dropbear 2019.78**, **dnsmasq 2.84** and a vendor **Linux 3.10** kernel. This project builds on the [SWRT Blue Cave firmware](https://github.com/SWRT-dev/bluecave-asuswrt) and brings in current packages and fixes from [Asuswrt-Merlin](https://github.com/RMerl/asuswrt-merlin.ng). Wi-Fi and AiMesh are kept working.
 
-> ⚠️ **Work in progress. No release yet.** Our OpenSSL 3.5 build has been **trial-booted once** on the author's unit (2026-11-29): it booted, rejoined AiMesh over 2.4 GHz and ran SSH/OpenSSL 3.5, but 5 GHz didn't start (fix committed, retest pending). Flashing custom firmware can brick your router. Before you flash anything, read [docs/ROUTER.md](docs/ROUTER.md) and [docs/FLASHING.md](docs/FLASHING.md): take a full NAND backup (including the **Wi-Fi calibration partition**) and use the one-shot trial boot described there.
+> ⚠️ **Experimental.** First release: [**ng1-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9), tested on one Blue Cave only (AiMesh node with wired backhaul, 35 h: stable, Wi-Fi clients on both bands). Router mode, USB and VPN server are untested. Flashing custom firmware can brick your router. Before you flash anything, read [docs/ROUTER.md](docs/ROUTER.md) and [docs/FLASHING.md](docs/FLASHING.md): take a full NAND backup (including the **Wi-Fi calibration partition**) and use the one-shot trial boot described there.
 
 ## Repositories
 

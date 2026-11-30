@@ -29,7 +29,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 | Survey and NAND backup | Done: `backup/` (**still to copy off this Mac**) |
 | OpenSSL 3.5 | **On** in `bluecave-ng-ossl35`: shim for 1.0 blobs via linker scripts, libatomic, openvpn on 3.5. hostapd/wpa_supplicant 2.6 built from source on 3.5 (no private 1.0.2u needed) |
 | Merlin port, other packages | Not started |
-| Repos | **Public**: <https://github.com/mbshin/bluecave-ng> (docs/scripts) and the fork. No release yet |
+| Repos | **Public**: <https://github.com/mbshin/bluecave-ng> (docs/scripts) and the fork. Release [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) (2026-12-01) |
 
 ## Key facts
 
