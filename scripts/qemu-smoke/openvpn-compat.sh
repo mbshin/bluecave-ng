@@ -20,7 +20,8 @@ echo "== version"; $O --version 2>&1 | head -1
 openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.crt -days 2 -subj /CN=ca 2>/dev/null
 for n in server client; do
   openssl req -newkey rsa:2048 -nodes -keyout $n.key -out $n.csr -subj /CN=$n 2>/dev/null
-  printf 'extendedKeyUsage=%s\n' "$( [ $n = server ] && echo serverAuth || echo clientAuth )" > $n.ext
+  # keyUsage too: --remote-cert-tls checks both (like easy-rsa certs)
+  printf 'keyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=%s\n' "$( [ $n = server ] && echo serverAuth || echo clientAuth )" > $n.ext
   openssl x509 -req -in $n.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out $n.crt -days 2 -extfile $n.ext 2>/dev/null
 done
 $O --genkey secret ta.key >/dev/null 2>&1 || $O --genkey --secret ta.key
@@ -36,7 +37,7 @@ run_pair() { # name, server opts, client opts, expect regex in client log
   if grep -q 'Initialization Sequence Completed' c.log && grep -qE "$want" c.log; then
     echo "$name: OK ($(grep -oE "$want" c.log | head -1))"
   else
-    echo "$name: FAIL"; grep -iE 'error|fatal|cipher|options error' s.log c.log | head -8; fail=1
+    echo "$name: FAIL"; grep -iE "error|fatal|alert|verify|provider" c.log | head -12; fail=1
   fi
 }
 TLS_S="--tls-server --ca ca.crt --cert server.crt --key server.key --dh none --tls-auth ta.key 0 --cipher AES-128-CBC --comp-lzo adaptive --keepalive 10 30"
