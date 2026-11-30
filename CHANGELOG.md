@@ -2,7 +2,14 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG2 (`bluecave-ng2`)
+## [Unreleased] — NG3 (`bluecave-ng3`)
+
+- **curl 7.67.0 → 8.17.0** (`5c0aebc118`, `cdf4eaeca7`): SONAME stays `libcurl.so.4` for the prebuilt blobs; 8.x's new mqtt/ipfs/websockets kept off.
+- **zlib 1.2.5 → 1.3.2** (`a0d260ede0`): CVE-2018-25032, CVE-2022-37434.
+- **miniupnpd 1.9 → 2.3.11** (`2548110c9f`): router mode only. Merlin's NVIDIA GeForce NOW / Aura extensions not compiled (they forward unvalidated SOAP strings).
+- openvpn 2.7 deferred: ASUS `libvpn` writes `comp-lzo`/`cipher` lines that 2.6+ refuses or ignores.
+
+## [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) — 2026-12-01 — NG2 (`bluecave-ng2` @ `23f4f72622`)
 
 - **dnsmasq 2.84 → 2.93** (`fe326466e6`, `23f4f72622`), taken from Asuswrt-Merlin. Merlin's `exit(0)` after a failed DNS reply send is removed (it let a send error kill dnsmasq). Only runs in router mode; on an AiMesh node dnsmasq isn't started.
 - Running on the author's Blue Cave since 2026-12-01 (AiMesh node).

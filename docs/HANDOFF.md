@@ -7,7 +7,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
 - **Running NG2 permanently** since 2026-12-01: bank B = `BLUECAVE_NG2_R5.2.9-g23f4f72` (`update_chk=2`); **bank A = NG1** `BLUECAVE_NG1_R5.2.9-g6616bb1` (fallback: `uboot_env --set --name update_chk --value 0; reboot`). The official firmware is no longer on the device (reflash from ASUS's `.trx` if needed; full NAND backup in `backup/`).
 - **Firmware source:** `mbshin/bluecave-asuswrt`. `bluecave-ng-ossl35` (`6616bb1db3`) = NG1: SWRT 5.2.9 + dropbear 2026.94 + OpenSSL 3.5.9 with a 1.0 shim + libatomic + 5 GHz RE fix. **`bluecave-ng2`** (`23f4f72622`) = NG1 + dnsmasq 2.93 + NG2 label.
-- **Releases:** [`ng1-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) public (2026-12-01). `ng2-r5.2.9`: Release workflow running; the user asked for it to be released on GitHub.
+- **Releases:** [`ng1-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) public (2026-12-01). [`ng2-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) public (2026-12-01, Latest). **NG3** in progress on `bluecave-ng3`: curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11; openvpn deferred (needs libvpn changes).
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (~15 min, fresh clone, elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
@@ -36,7 +36,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 | dropbear 2026.94 + `rc/ssh.c` | ✅ Ran on the device (trial 1) | none |
 | Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ✅ `ng1-r5.2.9` public; `ng2-r5.2.9` building | Publish NG2 after checking the draft |
+| Release | ✅ `ng1-r5.2.9`, `ng2-r5.2.9` public | NG3 after its trial |
 | dnsmasq | ✅ 2.93 in NG2 | none |
 | curl / miniupnpd / zlib / openvpn | ⏳ Planned | [PACKAGES.md](PACKAGES.md) |
 | Merlin `384.14_x` rc/httpd port, WireGuard | ⏳ Planned | [PLAN.md](PLAN.md) Phase 4 |

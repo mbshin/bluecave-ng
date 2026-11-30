@@ -7,10 +7,10 @@ _Collected 2026-11-27. SWRT versions come from the local tree (`release/src/rout
 | **OpenSSL** | **1.0.2u-fips (Dec 2019)** | **3.5.9** (Sep 2026). 1.1 and compat shims also in tree | EOL since 2019, many CVEs | **P0** |
 | **dnsmasq** | 2.84 → **2.93 (done, NG2 `fe326466e6` + `23f4f72622`)** | 2.93 | Router mode only; Merlin's `exit(0)` on send failure removed | ~~P0~~ |
 | **dropbear** | 2019.78 → **2026.94 (done, commit 9923cbafb)** | 2026.94 | Several CVEs, no ed25519, old ciphers | ~~P0~~ |
-| **curl** | 7.67.0 | 8.17.0 | Dozens of CVEs | **P1** |
-| **miniupnpd** | 1.9 | 2.3.11 (plus `miniupnpd-igdv2`) | Exposed on the LAN, CVEs | **P1** |
-| openvpn | 2.4.7 | newer 2.x (exact version to verify) | CVEs. 2.4.7 builds and runs on OpenSSL 3.5 here (configure told `EVP_PKEY_id` exists, `83a70cb3e0`); update still wanted | P1 |
-| zlib | 1.2.5 | 1.3.2 | CVE-2018-25032, CVE-2022-37434 | P1 |
+| **curl** | 7.67.0 → **8.17.0 (NG3)** | 8.17.0 | Dozens of CVEs | ~~P1~~ |
+| **miniupnpd** | 1.9 → **2.3.11 (NG3)** | 2.3.11 (plus `miniupnpd-igdv2`) | Router mode only. Don't build with `--nvgfn`/`--aurasync`: Merlin's code passes unvalidated SOAP strings to those handlers | ~~P1~~ |
+| openvpn | 2.4.7 | newer 2.x (exact version to verify) | CVEs. Merlin has 2.7.9. **Needs `libvpn` changes first:** it writes `comp-lzo …` (2.6+ refuses compression unless `allow-compression` is set) and `cipher %s` (no longer added to `data-ciphers`). Deferred by the user | P1 |
+| zlib | 1.2.5 → **1.3.2 (NG3)** | 1.3.2 | CVE-2018-25032, CVE-2022-37434 | ~~P1~~ |
 | busybox | 1.25.1 | 1.25.1 (with Merlin patches) | Same base. Take Merlin's patches | P2 |
 | sqlite | 3.7.2 | 3.42.0 | Mostly local exposure | P2 |
 | lighttpd | 1.4.39 | 1.4.39 | Same | P3 |
