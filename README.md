@@ -4,14 +4,25 @@ Maintained, security-updated firmware work for the end-of-life **ASUS Blue Cave*
 
 ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). It ships **OpenSSL 1.0.2u (2019)**, **dropbear 2019.78**, **dnsmasq 2.84** and a vendor **Linux 3.10** kernel. This project builds on the [SWRT Blue Cave firmware](https://github.com/SWRT-dev/bluecave-asuswrt) and brings in current packages and fixes from [Asuswrt-Merlin](https://github.com/RMerl/asuswrt-merlin.ng). Wi-Fi and AiMesh are kept working.
 
-> ⚠️ **Experimental.** First release: [**ng1-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9), tested on one Blue Cave only (AiMesh node with wired backhaul, 35 h: stable, Wi-Fi clients on both bands). Router mode, USB and VPN server are untested. Flashing custom firmware can brick your router. Before you flash anything, read [docs/ROUTER.md](docs/ROUTER.md) and [docs/FLASHING.md](docs/FLASHING.md): take a full NAND backup (including the **Wi-Fi calibration partition**) and use the one-shot trial boot described there.
+> ⚠️ **Experimental. Tested on one Blue Cave only.** Flashing custom firmware can brick your router. Before you flash anything, read [docs/ROUTER.md](docs/ROUTER.md) and [docs/FLASHING.md](docs/FLASHING.md): take a full NAND backup (including the **Wi-Fi calibration partition**) and use the one-shot trial boot described there, not the web UI upgrade.
+
+## Releases
+
+Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each release has the `.trx`, `SHA256SUMS`, the static loader check and the build log.
+
+| Release | Contents | Tested (author's unit: AiMesh node, wired backhaul) |
+|---|---|---|
+| [**ng2-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) (latest) | NG1 + **dnsmasq 2.84 → 2.93** | Running permanently since 2026-12-01. dnsmasq only runs in router mode: QEMU-tested, not on hardware |
+| [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) | SWRT 5.2.9 + **OpenSSL 3.5.9** (1.0 compatibility shim) + **dropbear 2026.94** + 5 GHz repeater fix | 35 h: stable, wired backhaul held, Wi-Fi clients on 2.4 and 5 GHz |
+
+Not tested in any release: router mode, USB, VPN server, upgrading through the web UI. The web UI shows the version as `…BLUECAVE_NG<n>_R5.2.9-g<commit>`.
 
 ## Repositories
 
 | Repo | Contents |
 |---|---|
-| **this repo** | Docs, Docker build environment, build and router-backup scripts |
-| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branch [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0; branch [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = the same plus OpenSSL 3.5 (current focus) |
+| **this repo** | Docs, Docker build environment, build, check, trial-boot and release scripts |
+| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2 (current), [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
 
 ## Status
 
@@ -20,8 +31,8 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 | Research, hardware survey, NAND layout | ✅ Done ([RESEARCH](docs/RESEARCH.md), [ROUTER](docs/ROUTER.md)) |
 | Docker build environment (Apple Silicon and x86) | ✅ Done ([BUILD](docs/BUILD.md)) |
 | Baseline build of SWRT 5.2.9 | ✅ Builds green on CI |
-| **dropbear 2019.78 → 2026.94** | ✅ Builds, **ran on the device** (trial boot, key login on the existing key) |
-| **OpenSSL 1.0.2u → 3.5.9** | ✅ **On** in `bluecave-ng-ossl35`. Prebuilt 1.0 blobs run through a compatibility shim ([OPENSSL-ABI](docs/OPENSSL-ABI.md)). Static loader check, QEMU smoke tests and one device trial boot passed |
+| **dropbear 2019.78 → 2026.94** | ✅ In NG1 and NG2, running on the device |
+| **OpenSSL 1.0.2u → 3.5.9** | ✅ In NG1 and NG2. Prebuilt 1.0 blobs run through a compatibility shim ([OPENSSL-ABI](docs/OPENSSL-ABI.md)). Static loader check, QEMU smoke tests and device trials passed |
 | Device trials | ✅ NG1 (`ng1-r5.2.9`): 35 h on the author's unit, both bands, Wi-Fi clients. **NG2 runs there permanently since 2026-12-01** |
 | **dnsmasq 2.84 → 2.93** | ✅ NG2 (`bluecave-ng2`). Router mode only (an AiMesh node doesn't run dnsmasq); QEMU-tested |
 | curl, miniupnpd, zlib, openvpn, … | ⏳ Planned ([PACKAGES](docs/PACKAGES.md)) |
@@ -39,7 +50,7 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 
 [![Build firmware](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml/badge.svg)](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml)
 
-Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng-ossl35`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
+Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng2`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
 
 ## Check an image before flashing
 
