@@ -56,7 +56,8 @@ Progress:
 - [x] ~~Private OpenSSL 1.0.2u for Lantiq hostapd/wpa_supplicant~~: not needed. In this tree hostapd/wpa_supplicant 2.6 are built from source and run on 3.5 (QEMU and on the device).
 - [x] Turn on `OPENSSL35=y` for BLUECAVE (branch `bluecave-ng-ossl35`) and fix the breakage: Kconfig symbol, shim SSLv3/SSP, linker scripts for blobs, openvpn, libatomic. Builds green (CI and zeus01).
 - [x] Static loader check (`scripts/elfcheck.py`) identical to the 1.0 image; QEMU smoke tests pass; **booted on the device** with OpenSSL 3.5 (2026-11-29).
-- [ ] dnsmasq 2.84 → 2.93, curl, miniupnpd, openvpn 2.4 → 2.6
+- [x] dnsmasq 2.84 → 2.93 (NG2, 2026-12-01)
+- [ ] curl, miniupnpd, openvpn 2.4 → 2.6
 
 Order is by exposure on the WAN and LAN.
 

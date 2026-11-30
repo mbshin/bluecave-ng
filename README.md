@@ -22,8 +22,9 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 | Baseline build of SWRT 5.2.9 | ✅ Builds green on CI |
 | **dropbear 2019.78 → 2026.94** | ✅ Builds, **ran on the device** (trial boot, key login on the existing key) |
 | **OpenSSL 1.0.2u → 3.5.9** | ✅ **On** in `bluecave-ng-ossl35`. Prebuilt 1.0 blobs run through a compatibility shim ([OPENSSL-ABI](docs/OPENSSL-ABI.md)). Static loader check, QEMU smoke tests and one device trial boot passed |
-| First device trial boot | ⚠️ 2026-11-29: boot, AiMesh (2.4 GHz), SSH, web server OK; **5 GHz failed** (fixed in `9168c9d4e7`, retest pending). Reverted automatically to official firmware |
-| dnsmasq, curl, miniupnpd, zlib, … | ⏳ Planned ([PACKAGES](docs/PACKAGES.md)) |
+| Device trials | ✅ NG1 (`ng1-r5.2.9`): 35 h on the author's unit, both bands, Wi-Fi clients. **NG2 runs there permanently since 2026-12-01** |
+| **dnsmasq 2.84 → 2.93** | ✅ NG2 (`bluecave-ng2`). Router mode only (an AiMesh node doesn't run dnsmasq); QEMU-tested |
+| curl, miniupnpd, zlib, openvpn, … | ⏳ Planned ([PACKAGES](docs/PACKAGES.md)) |
 | Merlin web UI / rc features (from Merlin `384.14_x`) | ⏳ Planned |
 | Kernel CVE backports (3.10) | ⏳ Planned |
 
@@ -44,7 +45,7 @@ Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml
 
 - `scripts/elfcheck.py <rootfs>`: every ELF's libraries present and every imported symbol resolvable. Diff against a known image; it caught a missing `libatomic.so.1` that would have taken down the Wi-Fi.
 - `scripts/qemu-smoke/`: run the image's MIPS binaries under QEMU user mode (OpenSSL, TLS, `gencert.sh`, hostapd/wpa_supplicant/openvpn, dropbear, the OpenSSL 1.0 ABI).
-- `scripts/trial-boot.sh`: one-shot trial boot on the device (dry run by default; bank B stays the fallback). `scripts/trial-capture.sh` records the trial. See [docs/FLASHING.md](docs/FLASHING.md).
+- `scripts/trial-boot.sh`: one-shot trial boot on the device (dry run by default; the running bank stays the fallback, either A or B). `scripts/trial-capture.sh` records the trial. See [docs/FLASHING.md](docs/FLASHING.md).
 - `scripts/remote-build.sh <ref> [host]`: build an exact commit on a LAN x86 box and run the checks.
 - Releases: GitHub Actions → **Release firmware (draft)** ([docs/BUILD.md](docs/BUILD.md#releases)).
 

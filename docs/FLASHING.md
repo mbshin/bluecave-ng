@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-11-29: official 384_46630 on bank B (active). **Our OpenSSL 3.5 image was trial-booted once from bank A** with the one-shot flag (see "Manual trial boot" below): boot, AiMesh over 2.4 GHz, SSH and OpenSSL 3.5 worked; 5 GHz failed (fixed in `9168c9d4e7`); a reboot returned it to official. Bank A still holds that image.
+> Status 2026-12-01: the author's Blue Cave runs **NG2 from bank B** (permanent, `update_chk=2`) with **NG1 in bank A** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
@@ -28,6 +28,7 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | CI `master` build (`bluecave-<sha>.trx`) | Our build of the unmodified SWRT 5.2.9 | ✅ After the step above. It validates **our** toolchain and build |
 | CI `bluecave-ng` build, OpenSSL 1.0 default | SWRT + dropbear 2026.94 + new `rc/ssh.c` | ⚠️ After `master` works. Risk: SSH start-up. Boot, Wi-Fi and AiMesh are unchanged |
 | `bluecave-ng-ossl35` (`OPENSSL35=y`) | + OpenSSL 3.5, 1.0 shim, libatomic; hostapd/wpa_supplicant built against 3.5 | ✅ Released as [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) (`6616bb1db3`). Trial 4 on the author's unit: 35 h as an AiMesh node (wired backhaul), Wi-Fi clients on both bands; since 2026-12-01 its permanent firmware (`update_chk=0`). Untested: router mode, VPN server, web UI upgrade. Trial-boot it first; to keep it after a good trial, set `update_chk=0` on the running node (back to the other bank: `update_chk=2`; reboot) |
+| `bluecave-ng2` | NG1 + dnsmasq 2.93 | ✅ Running on the author's unit since 2026-12-01 (permanent, bank B). dnsmasq only runs in router mode; tested in QEMU (`scripts/qemu-smoke/dnsmasq-router.sh`) |
 
 ## Before any flash
 
@@ -75,11 +76,11 @@ The NAND has kernelA/rootfsA and kernelB/rootfsB on UBI. The updater writes the 
 
 ```sh
 scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx          # dry run: node + image checks only
-scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx --yes    # upload, verify, write bank A, arm, reboot
-scripts/trial-boot.sh <admin-user>@<bluecave-ip> --rearm --yes      # bank A already holds the image: arm + reboot
+scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx --yes    # upload, verify, write the other bank, arm, reboot
+scripts/trial-boot.sh <admin-user>@<bluecave-ip> --rearm --yes      # the other bank already holds the image: arm + reboot
 ```
 
-It refuses unless the node runs from bank B with `update_chk=2`, checks the `.trx` CRC, layout and fit, verifies size + SHA-256 on the node, and after `upgrade` immediately sets and reads back `update_chk=3`. If arming fails it restores `update_chk=2` and doesn't reboot. Run `scripts/trial-capture.sh` alongside it. The steps it automates are below.
+The running bank is the fallback. Running B with `update_chk=2`: it writes A and arms `update_chk=3`. Running A with `update_chk=0`: it writes B and arms `update_chk=1`. Any other state: it refuses. It checks the `.trx` CRC, layout and fit (against the target bank's volumes + free LEBs), verifies size + SHA-256 on the node, and after `upgrade` immediately sets and reads back the one-shot value. If arming fails it restores the running bank's value and doesn't reboot. To keep a good trial, set `update_chk` to the new bank's permanent value (0 = A, 2 = B) on the running node. Run `scripts/trial-capture.sh` alongside it. The steps it automates are below.
 
 ## Manual trial boot (procedure used 2026-11-29)
 

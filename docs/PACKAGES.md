@@ -5,7 +5,7 @@ _Collected 2026-11-27. SWRT versions come from the local tree (`release/src/rout
 | Package | SWRT 5.2.9 (Blue Cave) | Merlin NG `main` | Gap | Priority |
 |---|---|---|---|---|
 | **OpenSSL** | **1.0.2u-fips (Dec 2019)** | **3.5.9** (Sep 2026). 1.1 and compat shims also in tree | EOL since 2019, many CVEs | **P0** |
-| **dnsmasq** | 2.84 | 2.93 | DNSpooq-era fixes are in 2.83+, later CVEs are not | **P0** |
+| **dnsmasq** | 2.84 → **2.93 (done, NG2 `fe326466e6` + `23f4f72622`)** | 2.93 | Router mode only; Merlin's `exit(0)` on send failure removed | ~~P0~~ |
 | **dropbear** | 2019.78 → **2026.94 (done, commit 9923cbafb)** | 2026.94 | Several CVEs, no ed25519, old ciphers | ~~P0~~ |
 | **curl** | 7.67.0 | 8.17.0 | Dozens of CVEs | **P1** |
 | **miniupnpd** | 1.9 | 2.3.11 (plus `miniupnpd-igdv2`) | Exposed on the LAN, CVEs | **P1** |
@@ -34,7 +34,7 @@ Merlin still has the legacy branches `384.4_x`, `384.7_x`, `384.13_x` and `384.1
 
 - **OpenSSL 3.5** needs C99 and atomics. gcc 4.8 is fine. uClibc 0.9.33 has no `getrandom()`, but OpenSSL falls back to `/dev/urandom`. Check the size: libcrypto 3.x is about 4 MB, so check free space in the rootfs.
 - **dropbear 2026.x** should build. Turn on ed25519 and turn off legacy ciphers.
-- **dnsmasq 2.93** should build. Merlin carries uClibc compatibility patches.
+- **dnsmasq 2.93** built as a drop-in (Merlin tree, flags `-DASUSWRT -std=gnu99 -DNO_GMP`). Don't take Merlin's `exit(0)` after "failed to send packet" in `forward.c`: it makes dnsmasq killable by send errors.
 - **Moving off 1.0.2 breaks the ABI:** everything linking libssl/libcrypto has to be rebuilt (httpd, openvpn, curl, wget, aaews, etc.). Watch for **prebuilt binaries** in the tree that link OpenSSL 1.0 (`ldd`/`readelf -d` on `prebuild/` blobs), because those can't be rebuilt.
 
 ## OpenSSL migration: findings (2026-11-27)

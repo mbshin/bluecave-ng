@@ -1,20 +1,21 @@
-# Handoff — 2026-11-29
+# Handoff — 2026-12-01
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
 ## TL;DR
 
-- **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (found 2026-11-29; earlier docs wrongly called it wireless-only). The official firmware uses the cable as backhaul. Running **official `3.0.0.4.384_46630-g3e43ad7` from bank B** (`update_chk=2`). **Bank A holds our trial image** (`9cf827a`), bootable once with `update_chk=3`.
-- **Trial boot 1 (2026-11-29 05:27):** our OpenSSL 3.5 image booted in 113 s, rejoined AiMesh over the 2.4 GHz backhaul, and ran dropbear 2026.94 (port 2022, existing key), OpenSSL 3.5.9, `httpd`, `cfg_client`, `hostapd`/`wpa_supplicant`, with no crashes. **5 GHz failed**: SWRT's prebuilt `lantiq-wave.o` passed a fixed DFS channel 60 (with 802.11h off) instead of `acs_sta_mode`. 0 clients; web UI showed *AiMesh router detect*. Reverted by `reboot`. Log `out/trial-ossl35-*.log`, diagnostics `out/trial-ossl35-diag/` (local; contains the Wi-Fi config).
-- **5 GHz fix committed:** `9168c9d4e7` makes `fapi_wlan_wave_radio_set` use `channel=acs_sta_mode` on RE/repeater, as the official firmware does. **Built and checked** (2026-11-29 05:51): `out/zeus01/bluecave-ng-ossl35-9168c9d.trx` (sha256 `3603aa2e…f2f50b`), fullimage `out/zeus01/fullimage-9168c9d.img` (sha256 `e7a8627d…a28d85a`). elfcheck and QEMU smoke pass. **Ready for trial 2** with the user's OK.
-- **Firmware source:** `mbshin/bluecave-asuswrt`, branch **`bluecave-ng-ossl35`** (head `9168c9d4e7`): SWRT 5.2.9 + dropbear 2026.94 + new `rc/ssh.c` + OpenSSL 3.5.9 + 1.0 shim + libatomic + 5 GHz fix. Branch `bluecave-ng` is the same without OpenSSL 3.5.
-- **Builds:** GitHub Actions (~40 min; clean build of `83a70cb3e0` green, run `46183756730`) and zeus01 (15 min full, 4–5 min incremental). Check every image with `scripts/elfcheck.py` (diff against `out/zeus01/base-check.txt`) and `scripts/qemu-smoke/`.
-- **The user wants a public GitHub release once a build passes a full trial.** Both repos are already public. Before releasing: ask about removing the LAN IP from old commits (history rewrite + force-push), and mark the release experimental (one unit tested).
+- **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
+- **Running NG2 permanently** since 2026-12-01: bank B = `BLUECAVE_NG2_R5.2.9-g23f4f72` (`update_chk=2`); **bank A = NG1** `BLUECAVE_NG1_R5.2.9-g6616bb1` (fallback: `uboot_env --set --name update_chk --value 0; reboot`). The official firmware is no longer on the device (reflash from ASUS's `.trx` if needed; full NAND backup in `backup/`).
+- **Firmware source:** `mbshin/bluecave-asuswrt`. `bluecave-ng-ossl35` (`6616bb1db3`) = NG1: SWRT 5.2.9 + dropbear 2026.94 + OpenSSL 3.5.9 with a 1.0 shim + libatomic + 5 GHz RE fix. **`bluecave-ng2`** (`23f4f72622`) = NG1 + dnsmasq 2.93 + NG2 label.
+- **Releases:** [`ng1-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) public (2026-12-01). `ng2-r5.2.9`: Release workflow running; the user asked for it to be released on GitHub.
+- **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (~15 min, fresh clone, elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
+- **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
-## Now (2026-11-29 evening)
+## Now (2026-12-01)
 
-- **The Blue Cave runs NG2 permanently** (bank B, `update_chk=2`, `BLUECAVE_NG2_R5.2.9-g23f4f72`, since 2026-12-01); **bank A = NG1** fallback: `uboot_env --set --name update_chk --value 0; reboot`. Official firmware is no longer on the device. Open: after the NG2 boot the wireless backhaul stayed associated (`wlc=2/2`, not bridged) instead of standby; watch it / check after the next reboot. NG2 is not released publicly yet. Release `ng1-r5.2.9` published 2026-12-01. History scrub declined by the user.
-- Blue Cave backhaul priority is **Ethernet first** (EBG15 setting, 2026-11-29). Keep the cable in the node's uplink port `eth1`.
+- NG2 trial capture running → `backup/trial5-20261201/`. **Open:** after the NG2 boot the wireless backhaul stayed associated (`wlc=2/2`, `sbstate=0/0`, not bridged, no loop lines on the EBG15) where NG1 went to standby (`3/3`, `sb=1/1`). Most likely boot timing (cable came up late on the EBG15 side); check after the next reboot.
+- Next packages: curl, miniupnpd, openvpn ([PACKAGES.md](PACKAGES.md)). dnsmasq and miniupnpd only run in router mode; the author's node can only prove they build and load.
+- History scrub of the old LAN IP: declined by the user.
 
 ## Trial 2 findings (2026-11-29)
 
@@ -29,14 +30,15 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | Official 384_46630 on bank B (wired backhaul). Trial image `9168c9d` on bank A | See "Trial 2 findings" below before trial 3 |
-| 5 GHz on RE node | ✅ Fix `9168c9d4e7` built and checked (in `wave.tgz`, elfcheck, QEMU) | Trial 2 (ask first); verify `hostapd_wlan2.conf` gets `channel=acs_sta_mode` and `wlan3` backhaul connects |
+| Device | NG2 on bank B (permanent), NG1 on bank A (fallback) | Watch the backhaul standby state |
+| 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–5) | none |
 | OpenSSL 3.5 | ✅ On in `bluecave-ng-ossl35`, booted on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.94 + `rc/ssh.c` | ✅ Ran on the device (trial 1) | none |
-| Web UI on the node | ⚠️ Showed *AiMesh router detect* in trial 1 | Compare with the official firmware's node UI during trial 2 |
+| Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ⏳ Not yet | After a trial with both bands, clients and a soak |
-| dnsmasq / curl / miniupnpd / zlib / openvpn | ⏳ Planned | [PACKAGES.md](PACKAGES.md) |
+| Release | ✅ `ng1-r5.2.9` public; `ng2-r5.2.9` building | Publish NG2 after checking the draft |
+| dnsmasq | ✅ 2.93 in NG2 | none |
+| curl / miniupnpd / zlib / openvpn | ⏳ Planned | [PACKAGES.md](PACKAGES.md) |
 | Merlin `384.14_x` rc/httpd port, WireGuard | ⏳ Planned | [PLAN.md](PLAN.md) Phase 4 |
 
 ## Hard constraints from the user

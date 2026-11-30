@@ -73,18 +73,18 @@ docker run -d --name bluecave-builder --user 0 -e HOME=/home/builder -e TAR_OPTI
 ### Scripted: `scripts/remote-build.sh`
 
 ```sh
-scripts/remote-build.sh bluecave-ng-ossl35 zeus01    # or a commit SHA
+scripts/remote-build.sh bluecave-ng2 zeus01    # or a commit SHA (short SHAs are expanded from src/)
 ```
 
 Checks out the exact commit on the box (so the image name and `EXTENDNO` carry the real commit), builds with the flags above, extracts the rootfs, runs `elfcheck`, and copies the `.trx`, `build.log` and `check.txt` to `out/<host>/<sha>/`. Exits non-zero if the build fails or `elfcheck` differs from `out/<host>/base-check.txt`.
 
 ### Version label
 
-Builds are named `3.0.0.4_BLUECAVE_NG<n>_R5.2.9_<count>-g<sha>.trx`, and the web UI shows `…BLUECAVE_NG<n>_R5.2.9-g<sha>`. `<n>` is `BLUECAVE_NG_VER` (default 1; pass `make bluecave BLUECAVE_NG_VER=2`). `RT_FWVER` stays `5.2.9`.
+Builds are named `3.0.0.4_BLUECAVE_NG<n>_R5.2.9_<count>-g<sha>.trx`, and the web UI shows `…BLUECAVE_NG<n>_R5.2.9-g<sha>`. `<n>` is `BLUECAVE_NG_VER` (default per branch: 1 on `bluecave-ng-ossl35`, 2 on `bluecave-ng2`; override with `make bluecave BLUECAVE_NG_VER=<n>`). `RT_FWVER` stays `5.2.9`.
 
 ## Releases
 
-GitHub Actions → **Release firmware (draft)** → inputs `ref` (fork commit or branch), `tag` (e.g. `ng1-r5.2.9`), `ng_ver`. It builds, runs `elfcheck` (fails if `libatomic.so.1` is missing), and creates a **draft** release with the `.trx`, `SHA256SUMS`, `elfcheck.txt` and `build.log`. A draft isn't public: review it, then publish it by hand. Release only builds that passed a full trial boot.
+GitHub Actions → **Release firmware (draft)** → inputs `ref` (fork branch or **full** 40-char commit SHA; short SHAs can't be fetched and are rejected), `tag` (e.g. `ng2-r5.2.9`), `ng_ver`. It builds, runs `elfcheck` (fails if `libatomic.so.1` is missing), and creates a **draft** release with the `.trx`, `SHA256SUMS`, `elfcheck.txt` and `build.log`. A draft isn't public: review it, then publish it by hand. Release only builds that passed a full trial boot.
 
 ## Why the source lives in a Docker volume
 
