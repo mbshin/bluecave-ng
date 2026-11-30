@@ -15,9 +15,13 @@
 #
 # Remote layout: ~/bluecave-build/{trees/<sha>,out,docker} (see docs/BUILD.md).
 set -eu
-REF=$1; HOST=${2:-zeus01}
-REPO=https://github.com/mbshin/bluecave-asuswrt.git
 HERE=${0:A:h}; ROOT=${HERE:h}
+REF=$1; HOST=${2:-zeus01}
+# git fetch over https needs a branch or a full SHA; expand short SHAs locally
+if [[ $REF =~ '^[0-9a-f]{7,39}$' ]]; then
+  REF=$(git -C $ROOT/src rev-parse --verify "$REF^{commit}" 2>/dev/null) || { echo "can't expand short SHA $1 (use a branch or full SHA)"; exit 1; }
+fi
+REPO=https://github.com/mbshin/bluecave-asuswrt.git
 
 ssh $HOST "mkdir -p ~/bluecave-build/out"
 scp -q $ROOT/scripts/elfcheck.py $HOST:bluecave-build/elfcheck.py
