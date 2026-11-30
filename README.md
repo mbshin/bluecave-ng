@@ -12,7 +12,8 @@ Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each r
 
 | Release | Contents | Tested (author's unit: AiMesh node, wired backhaul) |
 |---|---|---|
-| [**ng2-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) (latest) | NG1 + **dnsmasq 2.84 → 2.93** | Running permanently since 2026-12-01. dnsmasq only runs in router mode: QEMU-tested, not on hardware |
+| [**ng3-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9) (latest) | NG2 + **curl 8.17.0**, **zlib 1.3.2**, **miniupnpd 2.3.11** | Running permanently since 2026-12-01; HTTPS with curl 8.17 checked on the device. miniupnpd only runs in router mode: QEMU-tested |
+| [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) | NG1 + **dnsmasq 2.84 → 2.93** | Ran permanently 2026-12-01 (now the fallback bank). dnsmasq only runs in router mode: QEMU-tested, not on hardware |
 | [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) | SWRT 5.2.9 + **OpenSSL 3.5.9** (1.0 compatibility shim) + **dropbear 2026.94** + 5 GHz repeater fix | 35 h: stable, wired backhaul held, Wi-Fi clients on 2.4 and 5 GHz |
 
 Not tested in any release: router mode, USB, VPN server, upgrading through the web UI. The web UI shows the version as `…BLUECAVE_NG<n>_R5.2.9-g<commit>`.

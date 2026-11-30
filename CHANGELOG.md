@@ -2,12 +2,17 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG3 (`bluecave-ng3`)
+## [Unreleased] — NG4 (`bluecave-ng4`)
+
+- **sqlite 3.7.2 → 3.42.0** (`cc613318e5`)
+- **busybox security fixes** from Merlin's 1.25.1 (`97a5c0ce00`, `3c50aa8706`, `8cc7314d9a`, awk shims): udhcp CVE-2018-20679/CVE-2019-5747, awk 2021 CVEs, lineedit CVE-2017-16544, bunzip2/gunzip, host-name escaping
+- **openvpn 2.4.7 → 2.7.9** (`d07745a55f`) with 2.4-compatible defaults for ASUS's prebuilt `libvpn` (compat-mode 2.4.7, static-key allowed, OpenSSL legacy provider); libcap-ng added
+
+## [ng3-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9) — 2026-12-01 — NG3 (`bluecave-ng3` @ `5122e5a685`)
 
 - **curl 7.67.0 → 8.17.0** (`5c0aebc118`, `cdf4eaeca7`): SONAME stays `libcurl.so.4` for the prebuilt blobs; 8.x's new mqtt/ipfs/websockets kept off.
 - **zlib 1.2.5 → 1.3.2** (`a0d260ede0`): CVE-2018-25032, CVE-2022-37434.
 - **miniupnpd 1.9 → 2.3.11** (`2548110c9f`): router mode only. Merlin's NVIDIA GeForce NOW / Aura extensions not compiled (they forward unvalidated SOAP strings).
-- openvpn 2.7 deferred: ASUS `libvpn` writes `comp-lzo`/`cipher` lines that 2.6+ refuses or ignores.
 
 ## [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) — 2026-12-01 — NG2 (`bluecave-ng2` @ `23f4f72622`)
 
