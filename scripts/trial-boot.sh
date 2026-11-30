@@ -3,17 +3,18 @@
 # "Manual trial boot"). Dry run unless --yes is given.
 #
 #   scripts/trial-boot.sh <user@node> <image.trx>          # checks only
-#   scripts/trial-boot.sh <user@node> <image.trx> --yes    # write bank A, arm, reboot
-#   scripts/trial-boot.sh <user@node> --rearm --yes        # bank A already holds it: arm + reboot
+#   scripts/trial-boot.sh <user@node> <image.trx> --yes    # write the other bank, arm, reboot
+#   scripts/trial-boot.sh <user@node> --rearm --yes        # other bank already holds it: arm + reboot
 #
 # Safety:
-# - requires the node to run from bank B (official), so bank B stays the fallback
-# - checks .trx CRC, fullimage layout and that rootfs/kernel fit bank A
+# - the running bank stays the fallback: running B (update_chk=2) -> write A and
+#   arm 3; running A (update_chk=0) -> write B and arm 1. Anything else: refuse
+# - checks .trx CRC, fullimage layout and that rootfs/kernel fit the target bank
 # - verifies size + SHA-256 of the upload on the node
-# - after `upgrade` (which sets update_chk=0 = permanent A) immediately sets
-#   update_chk=3 (boot A once, then B) and reads it back; if that fails it
-#   restores update_chk=2 and does NOT reboot
-# Any reboot or power cycle after the trial boot returns to bank B.
+# - after `upgrade` (which sets update_chk to the new bank permanently) it
+#   immediately sets the one-shot value and reads it back; if that fails it
+#   restores the running bank's value and does NOT reboot
+# Any reboot or power cycle after the trial boot returns to the running bank.
 set -eu
 TARGET=$1; shift
 TRX=""; YES=0; REARM=0
@@ -26,10 +27,12 @@ die() { echo "ABORT: $*" >&2; exit 1; }
 LEB=126976
 
 echo "== node state"
-STATE=$(node 'echo "fw=$(nvram get extendno) bank=$(sed -n "s/.*rootfsname=\([^ ]*\).*/\1/p" /proc/cmdline) update_chk=$(uboot_env --get --name update_chk) rootfsA=$(cat /sys/class/ubi/ubi0_1/reserved_ebs) kernelA=$(cat /sys/class/ubi/ubi0_0/reserved_ebs) free_lebs=$(ubinfo /dev/ubi0 | sed -n "s/.*available logical eraseblocks: *\([0-9]*\).*/\1/p") tmp_kb=$(df /tmp | awk "NR==2{print \$4}")"') || die "can't reach $TARGET (official firmware expected)"
+STATE=$(node 'echo "fw=$(nvram get extendno) bank=$(sed -n "s/.*rootfsname=\([^ ]*\).*/\1/p" /proc/cmdline) update_chk=$(uboot_env --get --name update_chk) $(for v in /sys/class/ubi/ubi0_*; do printf "%s=%s " $(cat $v/name) $(cat $v/reserved_ebs); done) free_lebs=$(ubinfo /dev/ubi0 | sed -n "s/.*available logical eraseblocks: *\([0-9]*\).*/\1/p") tmp_kb=$(df /tmp | awk "NR==2{print \$4}")"') || die "can't reach $TARGET (official firmware expected)"
 echo "$STATE"
-[[ $STATE == *bank=rootfsB* ]] || die "node is not running from bank B; refusing (bank B must be the fallback)"
-[[ $STATE == *update_chk=2* ]] || die "update_chk is not 2; check the bank state by hand first"
+if [[ $STATE == *bank=rootfsB* && $STATE == *update_chk=2\ * ]]; then NEW=A; ARM=3; KEEP=2
+elif [[ $STATE == *bank=rootfsA* && $STATE == *update_chk=0\ * ]]; then NEW=B; ARM=1; KEEP=0
+else die "running bank and update_chk don't match a committed state (B+2 or A+0); check by hand first"; fi
+echo "running bank stays the fallback; trial image goes to bank $NEW (update_chk=$ARM)"
 
 if [ $REARM = 0 ]; then
   [ -f "$TRX" ] || die "image not found: $TRX"
@@ -53,14 +56,14 @@ EOF
 ) || die "image check failed"
   echo "$CHECK"
   RL=${${CHECK#*rootfs_lebs=}%% *}; KL=${${CHECK#*kernel_lebs=}%% *}; SZ=${${CHECK#*size=}%% *}; SHA=${CHECK#*sha256=}
-  RA=${${STATE#*rootfsA=}%% *}; KA=${${STATE#*kernelA=}%% *}; FREE=${${STATE#*free_lebs=}%% *}; TMP=${${STATE#*tmp_kb=}%% *}
-  [ $RL -le $(( RA + FREE )) ] || die "rootfs needs $RL LEBs, bank A has $RA + $FREE free"
-  [ $KL -le $(( KA + FREE )) ] || die "kernel needs $KL LEBs, bank A has $KA + $FREE free"
+  RA=${${STATE#*rootfs$NEW=}%% *}; KA=${${STATE#*kernel$NEW=}%% *}; FREE=${${STATE#*free_lebs=}%% *}; TMP=${${STATE#*tmp_kb=}%% *}
+  [ $RL -le $(( RA + FREE )) ] || die "rootfs needs $RL LEBs, bank $NEW has $RA + $FREE free"
+  [ $KL -le $(( KA + FREE )) ] || die "kernel needs $KL LEBs, bank $NEW has $KA + $FREE free"
   [ $(( SZ / 1024 + 20480 )) -le $TMP ] || die "not enough /tmp on the node ($TMP KB) for $SZ bytes"
-  echo "fits bank A: rootfs $RL/$RA (+$FREE free), kernel $KL/$KA"
+  echo "fits bank $NEW: rootfs $RL/$RA (+$FREE free), kernel $KL/$KA"
 fi
 
-if [ $YES = 0 ]; then echo "== dry run OK. Re-run with --yes to write bank A, arm the one-shot flag and reboot."; exit 0; fi
+if [ $YES = 0 ]; then echo "== dry run OK. Re-run with --yes to write bank $NEW, arm the one-shot flag and reboot."; exit 0; fi
 
 if [ $REARM = 0 ]; then
   echo "== upload"
@@ -68,15 +71,15 @@ if [ $REARM = 0 ]; then
   GOT=$(node "ls -l /tmp/fullimage.img | awk '{print \$5}'; openssl dgst -sha256 /tmp/fullimage.img | sed 's/.*= //'")
   [ "$GOT" = "$SZ"$'\n'"$SHA" ] || { node 'rm -f /tmp/fullimage.img'; die "upload mismatch: $GOT"; }
   echo "upload verified (size + sha256)"
-  echo "== write bank A"
+  echo "== write bank $NEW"
   node 'echo 1 > /proc/sys/vm/drop_caches; /usr/sbin/upgrade /tmp/fullimage.img fullimage 0 1 2>&1 | grep -vE "Erasing|^$" | tail -4; rm -f /tmp/fullimage.img'
 fi
 
-echo "== arm one-shot trial (update_chk=3)"
-ARMED=$(node 'uboot_env --set --name update_chk --value 3 >/dev/null 2>&1; uboot_env --get --name update_chk')
-if [ "$ARMED" != "3" ]; then
-  node 'uboot_env --set --name update_chk --value 2 >/dev/null 2>&1; echo "restored update_chk=$(uboot_env --get --name update_chk)"'
+echo "== arm one-shot trial (update_chk=$ARM)"
+ARMED=$(node "uboot_env --set --name update_chk --value $ARM >/dev/null 2>&1; uboot_env --get --name update_chk")
+if [ "$ARMED" != "$ARM" ]; then
+  node "uboot_env --set --name update_chk --value $KEEP >/dev/null 2>&1; echo restored update_chk=\$(uboot_env --get --name update_chk)"
   die "could not arm the trial flag (got '$ARMED'); NOT rebooting"
 fi
-echo "update_chk=3 confirmed. Rebooting into the trial image; any later reboot returns to bank B."
+echo "update_chk=$ARM confirmed. Rebooting into the trial image on bank $NEW; any later reboot returns to the current bank."
 node 'sync; (sleep 2; reboot) >/dev/null 2>&1 &'
