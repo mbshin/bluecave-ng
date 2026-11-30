@@ -27,7 +27,7 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | SWRT R5.2.9 prebuilt (SourceForge) | Upstream SWRT, built by its maintainer | ✅ **Step 1.** It proves the custom-firmware flash and AiMesh path with an image others already use |
 | CI `master` build (`bluecave-<sha>.trx`) | Our build of the unmodified SWRT 5.2.9 | ✅ After the step above. It validates **our** toolchain and build |
 | CI `bluecave-ng` build, OpenSSL 1.0 default | SWRT + dropbear 2026.94 + new `rc/ssh.c` | ⚠️ After `master` works. Risk: SSH start-up. Boot, Wi-Fi and AiMesh are unchanged |
-| `bluecave-ng-ossl35` (`OPENSSL35=y`) | + OpenSSL 3.5, 1.0 shim, libatomic; hostapd/wpa_supplicant built against 3.5 | ⚠️ **Trial boot only** (one-shot `update_chk=3`). Trial 1 (2026-11-29): 5 GHz failed, rest OK. Retest with the 5 GHz fix. A UART console is still advised. AiMesh, VPN and web UI need on-device testing to catch 1.0 struct access in blobs |
+| `bluecave-ng-ossl35` (`OPENSSL35=y`) | + OpenSSL 3.5, 1.0 shim, libatomic; hostapd/wpa_supplicant built against 3.5 | ✅ Released as [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) (`6616bb1db3`). Trial 4 on the author's unit: 35 h as an AiMesh node (wired backhaul), Wi-Fi clients on both bands; since 2026-12-01 its permanent firmware (`update_chk=0`). Untested: router mode, VPN server, web UI upgrade. Trial-boot it first; to keep it after a good trial, set `update_chk=0` on the running node (back to the other bank: `update_chk=2`; reboot) |
 
 ## Before any flash
 
