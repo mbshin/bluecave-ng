@@ -13,7 +13,8 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 ## Now (2026-12-01)
 
-- NG3 capture running → `backup/trial6-20261201/`. **Open:** NG2 and NG3 both leave the wireless backhaul associated (`wlc=2/2`, not bridged, no EBG15 loop lines) where NG1 went to standby. Earlier note: after the NG2 boot the wireless backhaul stayed associated (`wlc=2/2`, `sbstate=0/0`, not bridged, no loop lines on the EBG15) where NG1 went to standby (`3/3`, `sb=1/1`). Most likely boot timing (cable came up late on the EBG15 side); check after the next reboot.
+- NG3 capture running → `backup/trial6-20261201/`. Backhaul standby difference: explained (boot-timing race in ASUS's prebuilt AiMesh daemons; see LOG 2026-12-01 05:46), closed.
+- **NG4** in progress on `bluecave-ng4`: sqlite 3.42.0, busybox security fixes. Next: openvpn 2.7 + `libvpn`.
 - Next packages: curl, miniupnpd, openvpn ([PACKAGES.md](PACKAGES.md)). dnsmasq and miniupnpd only run in router mode; the author's node can only prove they build and load.
 - History scrub of the old LAN IP: declined by the user.
 
