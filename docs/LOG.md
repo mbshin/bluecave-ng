@@ -136,3 +136,4 @@
 
 - The Blue Cave's load average is about 8 to 10 while it's only a mesh node. Worth looking into.
 - The test unit runs 384_32948 (2018), not even ASUS's last 384_46630.
+| 2026-12-02 | **NG6** on `bluecave-ng6` (from ng5; user: "next"): hostapd-2.6/wpa_supplicant upstream fixes CVE-2018-14526 (`38df1d7b6`) and CVE-2019-16275 (`550c50f87`), label `da16ad27d5`. Full build on zeus01 OK, elfcheck identical, patched strings present in both binaries. Not applicable on this node: WPS UPnP CVE-2020-12695 (no `upnp_iface`), SAE/EAP-pwd/P2P CVEs (not built). NG5 capture at ~3 h: clean (`segv=0`, cable up, `wlc=2/2`, ~354 MB free) |

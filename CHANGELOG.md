@@ -2,6 +2,11 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG6 (`bluecave-ng6`, hostapd/wpa_supplicant)
+
+- **wpa_supplicant** CVE-2018-14526: ignore unauthenticated encrypted EAPOL-Key data (`38df1d7b6`)
+- **hostapd** CVE-2019-16275: silently ignore management frames from an unexpected source address (`550c50f87`)
+
 ## [Unreleased] — NG5 (`bluecave-ng5`, kernel)
 
 - **Kernel 3.10.104 + upstream 3.10.105–3.10.108 stable fixes** (`866302fbb9`; version string kept at 3.10.104 for the prebuilt Lantiq modules)
