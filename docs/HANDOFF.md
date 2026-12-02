@@ -14,7 +14,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 ## Now (2026-12-01)
 
 - NG3 6 h capture done (`backup/trial6-20261201/`): clean. Backhaul standby difference: explained (boot-timing race in ASUS's prebuilt AiMesh daemons; see LOG 2026-12-01 05:46), closed.
-- **NG4** built on `bluecave-ng4` @ `2357dbb80f` (sqlite 3.42.0, busybox security fixes, openvpn 2.7.9 with 2.4-compatible defaults, libcap-ng). Full image + QEMU tests pass, trial-boot dry run OK; the trial (bank B, overwrites NG2) waits for the user's OK.
+- **NG4** built on `bluecave-ng4` @ `2357dbb80f` (sqlite 3.42.0, busybox security fixes, openvpn 2.7.9 with 2.4-compatible defaults, libcap-ng). **Running on the device, permanent** (bank B; NG3 in bank A is the fallback). 6 h capture → `backup/trial7-20261202/`; release draft `ng4-r5.2.9` building, publish waits for the user.
 - After NG4: WireGuard, Merlin web UI/rc parts, kernel CVE backports ([PACKAGES.md](PACKAGES.md)). dnsmasq and miniupnpd only run in router mode; the author's node can only prove they build and load.
 - History scrub of the old LAN IP: declined by the user.
 
