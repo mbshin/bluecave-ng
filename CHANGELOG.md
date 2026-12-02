@@ -2,7 +2,13 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG4 (`bluecave-ng4`)
+## [Unreleased] — NG5 (`bluecave-ng5`, kernel)
+
+- **Kernel 3.10.104 + upstream 3.10.105–3.10.108 stable fixes** (`866302fbb9`; version string kept at 3.10.104 for the prebuilt Lantiq modules)
+- **SegmentSmack** CVE-2018-5390 (`de9360d473`), **FragmentSmack** CVE-2018-5391 (`8e0b98cdd0`)
+- **FragAttacks** Wi-Fi fixes for the mac80211 station (backhaul) path: CVE-2020-24586/24587/24588/26139/26147 (`591603fd26`)
+
+## [ng4-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng4-r5.2.9) — 2026-12-02 — NG4 (`bluecave-ng4` @ `2357dbb80f`)
 
 - **sqlite 3.7.2 → 3.42.0** (`cc613318e5`)
 - **busybox security fixes** from Merlin's 1.25.1 (`97a5c0ce00`, `3c50aa8706`, `8cc7314d9a`, awk shims): udhcp CVE-2018-20679/CVE-2019-5747, awk 2021 CVEs, lineedit CVE-2017-16544, bunzip2/gunzip, host-name escaping

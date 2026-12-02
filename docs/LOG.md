@@ -118,6 +118,8 @@
 | 2026-12-01 11:35 | **NG3 6 h capture done** (`backup/trial6-20261201/`): after the 05:47 permanent-bank reboot, 5 h 40 min up, 0 segfaults, `eth1` up throughout, `wlc=3/2` steady, free ~350 MB flat, load ~5.5 |
 | 2026-12-02 17:51 | **Trial boot 7:** NG4 full build (sha256 `0fbcd312…`) → bank B (NG2 overwritten), `update_chk=1`. Up on `rootfsB` (~6 min after the flash): cable up, `wlc=2/2` (standby race as before), no segfaults, openvpn 2.7.9 runs, curl HTTPS 200, sqlite/libcap-ng present. Capture → `backup/trial7-20261202/` |
 | 2026-12-02 18:01 | **NG4 made permanent** (user choice: "Make NG4 permanent now"): `update_chk` → **2**, read back 2. Bank B = NG4 (active), bank A = NG3 (fallback: `uboot_env --set --name update_chk --value 0; reboot`). Release draft `ng4-r5.2.9` building (user: "Start NG4 release draft") |
+| 2026-12-02 | **`ng4-r5.2.9` published** (user: "Publish now"). GitHub image vs trialled: same file list, same `wave.tgz` contents, same elfcheck; other differences build timestamps, `modules.dep` order, `dh2048.pem`, libical order, smbd build env |
+| 2026-12-02 | **NG5** on `bluecave-ng5` (user: "apply all suggested"): kernel upstream 3.10.105–108 stable patches (`866302fbb9`; 12 rejected files resolved by hand, SUBLEVEL kept 104 for prebuilt module vermagic; prebuilt modules checked: only unchanged APIs), SegmentSmack (`de9360d473`), FragmentSmack (`8e0b98cdd0`), FragAttacks mac80211/cfg80211 port from 4.4.271 (`591603fd26`; the WAVE station interfaces wlan1/wlan3 are mac80211). Kernel edits done on zeus01 (macOS case-folding: `xt_TCPMSS.c`/`xt_tcpmss.c`). Already present in the vendor kernel: SACK Panic, stack clash, AF_PACKET, KRACK |
 ## Changes made outside this repo
 
 | Where | Change | How to undo |
