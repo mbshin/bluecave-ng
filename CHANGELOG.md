@@ -2,6 +2,13 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG8 (`bluecave-ng8`, features for router-mode users)
+
+- **WireGuard server**: `wireguard.ko` from wireguard-linux-compat (built against the vendor 3.10.104 kernel, no kernel config change), `wg` from wireguard-tools v1.0.20260223, rc service `wireguard` driven by nvram `wgs_*` (off by default), peers from `/jffs/configs/wireguard/wg0.conf`. No web UI yet (`b6df0c83a`, `4f1838192`)
+- **DNSFilter** ported from Merlin 384.14_x: per-device or global DNS redirection (firewall NAT rules, DoT blocking, dnsmasq), page under the menu (`3f0912359`, `e02e27921`)
+- **Merlin user hooks**: the remaining 384 `/jffs/configs` overrides and `/jffs/scripts` postconf/event hooks (accounts, hosts, UPnP, SNMP, PPTP, IGMP proxy, quagga, Tor, mcpd, avahi/afpd, IPsec, fstab, `qos-start`, `update-notification`) (`34ceb5b1c`)
+- **Tools → Other Settings** page: TCP connection limit and TCP/UDP conntrack timeouts, applied live via a new `restart_conntrack` service; Asusnat tunnel switch (`8e4ef7c17`)
+
 ## [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) — 2026-12-03 — NG7 (`bluecave-ng7` @ `1c8077d837`; includes NG5 and NG6)
 
 - **lldpd 0.9.8** upstream fixes: CVE-2020-27827 and further TLV memory leaks, SONMP heap over-read CVE-2021-43612, CDP address over-read CVE-2023-41910 (`3112dac9e`..`d6f97ee23`)

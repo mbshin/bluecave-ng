@@ -11,9 +11,12 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
-## Now (2026-12-03)
+## Now (2026-12-03, end of session ~06:00)
 
-- NG7 permanent and released. Finish: read `backup/trial10-20261203/summary.log` at the end of the 6 h capture and add the result to the ng7-r5.2.9 notes.
+- NG7 permanent and released. **To finish:** read `backup/trial10-20261203/summary.log` (capture started 04:10 for 6 h; it runs from the Mac and stops if the session ends, so check how far it got) and add the result to the ng7-r5.2.9 release notes (`gh release edit ng7-r5.2.9 -R mbshin/bluecave-ng --notes-file …`; the notes source was in the session scratchpad: re-download with `gh release view ng7-r5.2.9 --json body`).
+- **NG8 in progress** on `bluecave-ng8` @ `e02e27921b` (user: "go other feature", "all at once", "i want other people use it"): Merlin hooks `34ceb5b1c`, Other Settings page `8e4ef7c17`, WireGuard `b6df0c83a` + `4f1838192`, DNSFilter `3f0912359` + `e02e27921`, NG8 label `1be7acfbb`. WireGuard and DNSFilter were developed by parallel agents on `ng8-wireguard` (`be54d9f1e1`) and `ng8-dnsfilter` (`a63d2891a`) in shallow zeus01 worktrees (`kwork-wg`, `kwork-dnsf`), then applied to `bluecave-ng8` as tree diffs. A full build of `e02e27921b` was started on zeus01 at ~05:50: check `out/zeus01/e02e27921b/` (or rerun `scripts/remote-build.sh e02e27921bba250dff27f77e084857cbd28b76a1 zeus01 --full`).
+- **NG8 next steps:** confirm `wireguard.ko`, `/usr/sbin/wg`, `dnsfilter` symbols in `rc`, `DNSFilter.asp` and `Tools_OtherSettings.asp` in the image; elfcheck; all QEMU tests; add a QEMU test for `wg`. Then **ask the user** before a trial boot (the device is on NG7 bank A, so the trial writes bank B and overwrites NG6). On the node check boot/mesh/backhauls, `insmod wireguard.ko` + `ip link add wg0 type wireguard` by hand (WireGuard and DNSFilter are off by default and only useful in router mode), the new pages open. Release ng8 only with the user's OK.
+- **NG8 open risks:** WireGuard module load / netlink / handshakes only provable on hardware; `wireguard_firewall()` sits before the `leave:` label in `start_firewall`; DNSFilter rules only exercised in router mode.
 - Security catch-up for the node is done: everything that runs on an AiMesh node and faces the network has been updated or patched (kernel, Wi-Fi, SSH, OpenSSL, lldpd, avahi). Remaining old packages only run in router mode or for USB services.
 - Optional new features if the user asks: WireGuard (`wireguard-linux-compat` for 3.10), Merlin `384.14_x` web UI / rc parts.
 - The node's own web page shows *Unable to connect to the Parent AP* after the AiMesh detect step; the EBG15's node list shows it online with NG7, so this is the node page's check, not a connection problem.
@@ -41,7 +44,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 | Release | ✅ `ng1`–`ng4`, `ng7-r5.2.9` (Latest) public | Add the 6 h result to the ng7 notes |
 | dnsmasq / curl / zlib / miniupnpd / openvpn / sqlite / busybox | ✅ NG2–NG4 | none |
 | Kernel, hostapd/wpa_supplicant, lldpd, avahi security fixes | ✅ NG5–NG7 | none |
-| Merlin `384.14_x` rc/httpd port, WireGuard | Optional | Only if the user asks ([PLAN.md](PLAN.md) Phase 4) |
+| NG8: WireGuard, DNSFilter, Merlin hooks, Other Settings | 🔧 Built on `bluecave-ng8` | Image check, QEMU, ask for trial, release |
 
 ## Hard constraints from the user
 

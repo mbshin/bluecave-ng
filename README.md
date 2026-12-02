@@ -25,7 +25,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | Repo | Contents |
 |---|---|
 | **this repo** | Docs, Docker build environment, build, check, trial-boot and release scripts |
-| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (current; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
+| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng8`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng8) = NG8 (in progress: WireGuard, DNSFilter, Merlin hooks), [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (released; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
 
 ## Status
 
@@ -43,7 +43,8 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
 | Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG7 permanent since 2026-12-03**, NG6 in the other bank as fallback |
-| Merlin web UI / rc features (from Merlin `384.14_x`), WireGuard | Optional new features, not planned |
+| **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | 🔧 NG8 (`bluecave-ng8`), for router-mode users: built, not yet trialled or released |
+| Merlin traffic history (cstats), Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have) |
 | Remaining old packages (samba, lighttpd, pcre, libgcrypt, iptables, …) | Not used on an AiMesh node (router-mode or USB services); left as they are |
 
 ## Key constraints

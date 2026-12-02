@@ -62,7 +62,8 @@ Progress:
 - [x] Kernel security fixes: 3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks (NG5, 2026-12-02)
 - [x] hostapd/wpa_supplicant CVE-2018-14526, CVE-2019-16275 (NG6, 2026-12-02)
 - [x] lldpd and avahi upstream security fixes, backported (NG7, 2026-12-03; released as ng7-r5.2.9 with NG5 and NG6)
-- [ ] Optional: WireGuard, Merlin `384.14_x` web UI/rc parts
+- [~] NG8 (`bluecave-ng8`): WireGuard server, DNSFilter, remaining Merlin 384 user hooks, Tools → Other Settings. Built; trial and release pending
+- [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
 
 Order is by exposure on the WAN and LAN.
 

@@ -25,7 +25,7 @@ _Collected 2026-11-27, updated 2026-12-03 (NG7). SWRT versions come from the loc
 | **lldpd** | 0.9.8 (ASUS: `-s hostname`, bridge fix) | n/a | Runs on every AiMesh node. **NG7:** upstream fixes backported (CVE-2020-27827, CVE-2021-43612, CVE-2023-41910); not upgraded because AiMesh uses `lldpcli` and ASUS's `-s` clashes with upstream | ~~P1~~ |
 | **avahi** | 0.7 (ASUS: CNAME aliases, loopback) | n/a | mDNS, runs on nodes. **NG7:** 42 upstream avahi-core/common fixes backported (CVE-2017-6519, 2023 DoS bugs, CVE-2024-52615, parser bounds) | ~~P1~~ |
 | expat / jansson / libgcrypt | 2.0.1 / 2.7 / 1.5.1 | | expat only via avahi's local service files; jansson only lldpd (local JSON); libgcrypt only netatalk (USB, not running on a node) | — |
-| WireGuard | **absent** | `wireguard-tools` 1.0.20210914 (plus kernel module on newer kernels) | Needs the `wireguard-linux-compat` module built against 3.10 | Feature |
+| WireGuard | absent → **NG8**: wireguard-linux-compat module + wireguard-tools v1.0.20260223 | `wireguard-tools` 1.0.20210914 (plus kernel module on newer kernels) | Module built out of tree against the vendor 3.10.104 kernel; rc server via nvram `wgs_*`, no web UI yet. Not yet tested on hardware | Feature |
 
 ## Porting reference: Merlin 384 branches
 
