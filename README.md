@@ -25,7 +25,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | Repo | Contents |
 |---|---|
 | **this repo** | Docs, Docker build environment, build, check, trial-boot and release scripts |
-| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3 (current), [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
+| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (current; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
 
 ## Status
 
@@ -34,14 +34,17 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | Research, hardware survey, NAND layout | ✅ Done ([RESEARCH](docs/RESEARCH.md), [ROUTER](docs/ROUTER.md)) |
 | Docker build environment (Apple Silicon and x86) | ✅ Done ([BUILD](docs/BUILD.md)) |
 | Baseline build of SWRT 5.2.9 | ✅ Builds green on CI |
-| **dropbear 2019.78 → 2026.94** | ✅ In NG1 and NG2, running on the device |
-| **OpenSSL 1.0.2u → 3.5.9** | ✅ In NG1 and NG2. Prebuilt 1.0 blobs run through a compatibility shim ([OPENSSL-ABI](docs/OPENSSL-ABI.md)). Static loader check, QEMU smoke tests and device trials passed |
-| Device trials | ✅ NG1: 35 h, both bands, Wi-Fi clients. NG2, then **NG3 (permanent since 2026-12-01)** on the author's unit |
-| **dnsmasq 2.84 → 2.93** | ✅ NG2 (`bluecave-ng2`). Router mode only (an AiMesh node doesn't run dnsmasq); QEMU-tested |
-| **curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11** | ✅ NG3 (`bluecave-ng3`), running on the author's unit |
-| openvpn 2.7, sqlite, busybox patches, … | ⏳ Planned ([PACKAGES](docs/PACKAGES.md)); openvpn needs `libvpn` changes first |
-| Merlin web UI / rc features (from Merlin `384.14_x`) | ⏳ Planned |
-| Kernel CVE backports (3.10) | ⏳ Planned |
+| **dropbear 2019.78 → 2026.94** | ✅ Since NG1, running on the device |
+| **OpenSSL 1.0.2u → 3.5.9** | ✅ Since NG1. Prebuilt 1.0 blobs run through a compatibility shim ([OPENSSL-ABI](docs/OPENSSL-ABI.md)). Static loader check, QEMU smoke tests and device trials passed |
+| **dnsmasq 2.84 → 2.93** | ✅ NG2. Router mode only (an AiMesh node doesn't run dnsmasq); QEMU-tested |
+| **curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11** | ✅ NG3 |
+| **openvpn 2.7.9** (2.4-compatible defaults), **sqlite 3.42.0**, busybox security fixes | ✅ NG4 |
+| **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
+| **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
+| **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG7 permanent since 2026-12-03**, NG6 in the other bank as fallback |
+| Merlin web UI / rc features (from Merlin `384.14_x`), WireGuard | Optional new features, not planned |
+| Remaining old packages (samba, lighttpd, pcre, libgcrypt, iptables, …) | Not used on an AiMesh node (router-mode or USB services); left as they are |
 
 ## Key constraints
 
@@ -54,7 +57,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 
 [![Build firmware](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml/badge.svg)](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml)
 
-Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng3`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
+Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng7`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
 
 ## Check an image before flashing
 

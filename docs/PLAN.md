@@ -57,7 +57,12 @@ Progress:
 - [x] Turn on `OPENSSL35=y` for BLUECAVE (branch `bluecave-ng-ossl35`) and fix the breakage: Kconfig symbol, shim SSLv3/SSP, linker scripts for blobs, openvpn, libatomic. Builds green (CI and zeus01).
 - [x] Static loader check (`scripts/elfcheck.py`) identical to the 1.0 image; QEMU smoke tests pass; **booted on the device** with OpenSSL 3.5 (2026-11-29).
 - [x] dnsmasq 2.84 → 2.93 (NG2, 2026-12-01)
-- [ ] curl, miniupnpd, openvpn 2.4 → 2.6
+- [x] curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11 (NG3, 2026-12-01)
+- [x] openvpn 2.7.9 with 2.4-compatible defaults, sqlite 3.42.0, busybox security patches (NG4, 2026-12-02)
+- [x] Kernel security fixes: 3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks (NG5, 2026-12-02)
+- [x] hostapd/wpa_supplicant CVE-2018-14526, CVE-2019-16275 (NG6, 2026-12-02)
+- [x] lldpd and avahi upstream security fixes, backported (NG7, 2026-12-03; released as ng7-r5.2.9 with NG5 and NG6)
+- [ ] Optional: WireGuard, Merlin `384.14_x` web UI/rc parts
 
 Order is by exposure on the WAN and LAN.
 

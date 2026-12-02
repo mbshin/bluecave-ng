@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-01: the author's Blue Cave runs **NG3 from bank A** (permanent, `update_chk=0`) with **NG2 in bank B** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-03: the author's Blue Cave runs **NG7 from bank A** (permanent, `update_chk=0`) with **NG6 in bank B** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
@@ -28,8 +28,11 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | CI `master` build (`bluecave-<sha>.trx`) | Our build of the unmodified SWRT 5.2.9 | ✅ After the step above. It validates **our** toolchain and build |
 | CI `bluecave-ng` build, OpenSSL 1.0 default | SWRT + dropbear 2026.94 + new `rc/ssh.c` | ⚠️ After `master` works. Risk: SSH start-up. Boot, Wi-Fi and AiMesh are unchanged |
 | `bluecave-ng-ossl35` (`OPENSSL35=y`) | + OpenSSL 3.5, 1.0 shim, libatomic; hostapd/wpa_supplicant built against 3.5 | ✅ Released as [ng1-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) (`6616bb1db3`). Trial 4 on the author's unit: 35 h as an AiMesh node (wired backhaul), Wi-Fi clients on both bands; since 2026-12-01 its permanent firmware (`update_chk=0`). Untested: router mode, VPN server, web UI upgrade. Trial-boot it first; to keep it after a good trial, set `update_chk=0` on the running node (back to the other bank: `update_chk=2`; reboot) |
-| `bluecave-ng2` | NG1 + dnsmasq 2.93 | ✅ Released [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9); fallback in bank B on the author's unit. dnsmasq only runs in router mode; tested in QEMU (`scripts/qemu-smoke/dnsmasq-router.sh`) |
-| `bluecave-ng3` | NG2 + curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11 | ✅ Running permanently on the author's unit since 2026-12-01 (bank A); curl HTTPS checked on the device. miniupnpd router mode only, QEMU-tested |
+| `bluecave-ng2` | NG1 + dnsmasq 2.93 | ✅ Released [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9). dnsmasq only runs in router mode; tested in QEMU (`scripts/qemu-smoke/dnsmasq-router.sh`) |
+| `bluecave-ng3` | NG2 + curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11 | ✅ Released [ng3-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9); curl HTTPS checked on the device. miniupnpd router mode only, QEMU-tested |
+| `bluecave-ng4` | NG3 + openvpn 2.7.9 (2.4-compatible defaults), sqlite 3.42.0, busybox security fixes | ✅ Released [ng4-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng4-r5.2.9); ran permanently on the author's unit |
+| `bluecave-ng5`, `bluecave-ng6` | NG4 + kernel security fixes; + hostapd/wpa_supplicant fixes | ✅ Trial-booted (NG5 ~3 h, NG6 ~6 h, clean); NG6 is the fallback bank on the author's unit. Released only as part of ng7 |
+| **`bluecave-ng7`** | NG6 + lldpd and avahi security fixes | ✅ **Released [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (Latest)**; permanent on the author's unit since 2026-12-03; lldpd neighbors, mDNS and both backhauls checked on the device |
 
 ## Before any flash
 

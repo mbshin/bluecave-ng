@@ -1,21 +1,22 @@
-# Handoff — 2026-12-01
+# Handoff — 2026-12-03
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
 ## TL;DR
 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
-- **Running NG3 permanently** since 2026-12-01: bank A = `BLUECAVE_NG3_R5.2.9-g5122e5a` (`update_chk=0`); **bank B = NG2** `BLUECAVE_NG2_R5.2.9-g23f4f72` (fallback: `uboot_env --set --name update_chk --value 2; reboot`). NG1 and the official firmware are no longer on the device (NG1 is in the GitHub releases; official from ASUS's `.trx`; full NAND backup in `backup/`).
-- **Firmware source:** `mbshin/bluecave-asuswrt`. `bluecave-ng-ossl35` (`6616bb1db3`) = NG1: SWRT 5.2.9 + dropbear 2026.94 + OpenSSL 3.5.9 with a 1.0 shim + libatomic + 5 GHz RE fix. **`bluecave-ng2`** (`23f4f72622`) = NG1 + dnsmasq 2.93 + NG2 label.
-- **Releases:** [`ng1-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng1-r5.2.9) public (2026-12-01). [`ng2-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) public (2026-12-01, Latest). **NG3** (`bluecave-ng3` @ `5122e5a685`: curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11) running on the device; [`ng3-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9) public. **NG4** running on the device; [`ng4-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng4-r5.2.9) published 2026-12-02 (Latest). **NG6** (NG5 kernel fixes + hostapd/wpa_supplicant fixes) permanent in bank B since 2026-12-03 04:05. **NG7** (+ lldpd/avahi fixes, `bluecave-ng7` @ `1c8077d837`) permanent in bank A since 2026-12-03 04:14 (6 h capture running); [`ng7-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) published 2026-12-03 (Latest) after a short soak; 6 h capture running. NG5 and NG6 won't be released separately: one release, ng7-r5.2.9, after NG7's trial.
+- **Running NG7 permanently** since 2026-12-03 04:14: bank A = `BLUECAVE_NG7_R5.2.9-g1c8077d` (`update_chk=0`); **bank B = NG6** `BLUECAVE_NG6_R5.2.9-gda16ad2` (fallback: `uboot_env --set --name update_chk --value 2; reboot`). Older versions and the official firmware are no longer on the device (GitHub releases; official from ASUS's `.trx`; full NAND backup in `backup/`).
+- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → **`bluecave-ng7` @ `1c8077d837`** (lldpd + avahi fixes). Kernel edits are done on zeus01 (macOS case-folding).
+- **Releases:** ng1–ng4 and **[`ng7-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (Latest, 2026-12-03)**, which includes NG5 and NG6 (not released separately). ng7 was published after ~45 min on the device; its 6 h capture (`backup/trial10-20261203/`) runs to ~10:15 and the result goes into the release notes.
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
-## Now (2026-12-01)
+## Now (2026-12-03)
 
-- NG3 6 h capture done (`backup/trial6-20261201/`): clean. Backhaul standby difference: explained (boot-timing race in ASUS's prebuilt AiMesh daemons; see LOG 2026-12-01 05:46), closed.
-- **NG4** built on `bluecave-ng4` @ `2357dbb80f` (sqlite 3.42.0, busybox security fixes, openvpn 2.7.9 with 2.4-compatible defaults, libcap-ng). **Running on the device, permanent** (bank B; NG3 in bank A is the fallback). 6 h capture → `backup/trial7-20261202/`; release draft `ng4-r5.2.9` building, publish waits for the user.
-- After NG4: WireGuard, Merlin web UI/rc parts, kernel CVE backports ([PACKAGES.md](PACKAGES.md)). dnsmasq and miniupnpd only run in router mode; the author's node can only prove they build and load.
+- NG7 permanent and released. Finish: read `backup/trial10-20261203/summary.log` at the end of the 6 h capture and add the result to the ng7-r5.2.9 notes.
+- Security catch-up for the node is done: everything that runs on an AiMesh node and faces the network has been updated or patched (kernel, Wi-Fi, SSH, OpenSSL, lldpd, avahi). Remaining old packages only run in router mode or for USB services.
+- Optional new features if the user asks: WireGuard (`wireguard-linux-compat` for 3.10), Merlin `384.14_x` web UI / rc parts.
+- The node's own web page shows *Unable to connect to the Parent AP* after the AiMesh detect step; the EBG15's node list shows it online with NG7, so this is the node page's check, not a connection problem.
 - History scrub of the old LAN IP: declined by the user.
 
 ## Trial 2 findings (2026-11-29)
@@ -31,16 +32,16 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG2 on bank B (permanent), NG1 on bank A (fallback) | Watch the backhaul standby state |
-| 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–5) | none |
-| OpenSSL 3.5 | ✅ On in `bluecave-ng-ossl35`, booted on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
-| dropbear 2026.94 + `rc/ssh.c` | ✅ Ran on the device (trial 1) | none |
+| Device | NG7 on bank A (permanent), NG6 on bank B (fallback) | Finish the NG7 6 h capture |
+| 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
+| OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
+| dropbear 2026.94 + `rc/ssh.c` | ✅ Since NG1 | none |
 | Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ✅ `ng1-r5.2.9`, `ng2-r5.2.9` public | NG3 after its trial |
-| dnsmasq | ✅ 2.93 in NG2 | none |
-| curl / miniupnpd / zlib / openvpn | ⏳ Planned | [PACKAGES.md](PACKAGES.md) |
-| Merlin `384.14_x` rc/httpd port, WireGuard | ⏳ Planned | [PLAN.md](PLAN.md) Phase 4 |
+| Release | ✅ `ng1`–`ng4`, `ng7-r5.2.9` (Latest) public | Add the 6 h result to the ng7 notes |
+| dnsmasq / curl / zlib / miniupnpd / openvpn / sqlite / busybox | ✅ NG2–NG4 | none |
+| Kernel, hostapd/wpa_supplicant, lldpd, avahi security fixes | ✅ NG5–NG7 | none |
+| Merlin `384.14_x` rc/httpd port, WireGuard | Optional | Only if the user asks ([PLAN.md](PLAN.md) Phase 4) |
 
 ## Hard constraints from the user
 

@@ -1,6 +1,6 @@
 # Package Inventory: SWRT 5.2.9 vs Merlin NG
 
-_Collected 2026-11-27. SWRT versions come from the local tree (`release/src/router/`, shared by `src-lantiq` through a symlink). Merlin versions come from `RMerl/asuswrt-merlin.ng@main` (tag 3006.102.9 era)._
+_Collected 2026-11-27, updated 2026-12-03 (NG7). SWRT versions come from the local tree (`release/src/router/`, shared by `src-lantiq` through a symlink). Merlin versions come from `RMerl/asuswrt-merlin.ng@main` (tag 3006.102.9 era)._
 
 | Package | SWRT 5.2.9 (Blue Cave) | Merlin NG `main` | Gap | Priority |
 |---|---|---|---|---|
@@ -9,18 +9,22 @@ _Collected 2026-11-27. SWRT versions come from the local tree (`release/src/rout
 | **dropbear** | 2019.78 → **2026.94 (done, commit 9923cbafb)** | 2026.94 | Several CVEs, no ed25519, old ciphers | ~~P0~~ |
 | **curl** | 7.67.0 → **8.17.0 (NG3)** | 8.17.0 | Dozens of CVEs | ~~P1~~ |
 | **miniupnpd** | 1.9 → **2.3.11 (NG3)** | 2.3.11 (plus `miniupnpd-igdv2`) | Router mode only. Don't build with `--nvgfn`/`--aurasync`: Merlin's code passes unvalidated SOAP strings to those handlers | ~~P1~~ |
-| openvpn | 2.4.7 | newer 2.x (exact version to verify) | CVEs. Merlin has 2.7.9. **Needs `libvpn` changes first:** it writes `comp-lzo …` (2.6+ refuses compression unless `allow-compression` is set) and `cipher %s` (no longer added to `data-ciphers`). Deferred by the user | P1 |
+| openvpn | 2.4.7 → **2.7.9 (NG4)** | 2.7.9 | Built with 2.4-compatible defaults (compat-mode 2.4.7, static-key allowed, OpenSSL legacy provider) so ASUS's prebuilt `libvpn` configs keep working | ~~P1~~ |
 | zlib | 1.2.5 → **1.3.2 (NG3)** | 1.3.2 | CVE-2018-25032, CVE-2022-37434 | ~~P1~~ |
-| busybox | 1.25.1 | 1.25.1 (with Merlin patches) | Same base. Take Merlin's patches | P2 |
-| sqlite | 3.7.2 | 3.42.0 | Mostly local exposure | P2 |
+| busybox | 1.25.1 + **Merlin's security patches (NG4)** | 1.25.1 (with Merlin patches) | udhcp, awk, lineedit, bunzip2/gunzip CVEs | ~~P2~~ |
+| sqlite | 3.7.2 → **3.42.0 (NG4)** | 3.42.0 | Mostly local exposure | ~~P2~~ |
 | lighttpd | 1.4.39 | 1.4.39 | Same | P3 |
-| libevent | 2.0.21 | 2.0.21 | Same | P3 |
-| pcre | 8.31 | 8.31 | Same | P3 |
+| libevent | 2.0.21 | 2.0.21 | Same. On a node only lldpd links it (event core, no evdns) | — |
+| pcre | 8.31 | 8.31 | Same. Only lighttpd/AiCloud link it; not running on a node | P3 |
 | samba | 3.0.33 / 3.5.8 | 3.5.8 / 3.6.x (OpenWrt) | Only if USB sharing is used | P3 |
 | iptables | 1.4.21 | 1.4.x / 1.8.11 | Keep 1.4.x (kernel 3.10) | — |
 | libxml2 | 2.7.7 | (in tree) | Check | P3 |
 | mbedtls | 2.6.0 | (not listed) | Used by what? Check | P2 |
-| hostapd / wpa_supplicant | 2.6 / 0.6.10 | Broadcom: not used | **Lantiq WAVE ships its own hostapd** (`/opt/lantiq/wave`). Tied to the vendor driver, so leave it alone | — |
+| hostapd / wpa_supplicant | 2.6 (Intel UGW-patched, built from `hostapd-2.6`) | Broadcom: not used | Built from source here (on OpenSSL 3.5 since NG1). **NG6:** upstream fixes for CVE-2018-14526 and CVE-2019-16275. SAE/EAP-pwd/P2P CVEs don't apply (not built); WPS UPnP not enabled | ~~P1~~ |
+| **kernel** | 3.10.104 (vendor) | n/a | Can't move (binary Wi-Fi/datapath blobs). **NG5:** upstream 3.10.105–108 stable fixes, SegmentSmack, FragmentSmack, FragAttacks (mac80211 station path) | ~~P1~~ |
+| **lldpd** | 0.9.8 (ASUS: `-s hostname`, bridge fix) | n/a | Runs on every AiMesh node. **NG7:** upstream fixes backported (CVE-2020-27827, CVE-2021-43612, CVE-2023-41910); not upgraded because AiMesh uses `lldpcli` and ASUS's `-s` clashes with upstream | ~~P1~~ |
+| **avahi** | 0.7 (ASUS: CNAME aliases, loopback) | n/a | mDNS, runs on nodes. **NG7:** 42 upstream avahi-core/common fixes backported (CVE-2017-6519, 2023 DoS bugs, CVE-2024-52615, parser bounds) | ~~P1~~ |
+| expat / jansson / libgcrypt | 2.0.1 / 2.7 / 1.5.1 | | expat only via avahi's local service files; jansson only lldpd (local JSON); libgcrypt only netatalk (USB, not running on a node) | — |
 | WireGuard | **absent** | `wireguard-tools` 1.0.20210914 (plus kernel module on newer kernels) | Needs the `wireguard-linux-compat` module built against 3.10 | Feature |
 
 ## Porting reference: Merlin 384 branches
