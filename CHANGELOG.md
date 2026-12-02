@@ -2,6 +2,11 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG7 (`bluecave-ng7`, lldpd/avahi)
+
+- **lldpd 0.9.8** upstream fixes: CVE-2020-27827 and further TLV memory leaks, SONMP heap over-read CVE-2021-43612, CDP address over-read CVE-2023-41910 (`3112dac9e`..`d6f97ee23`)
+- **avahi 0.7** (mDNS, runs on nodes) upstream avahi-core/avahi-common fixes: legacy-unicast reflection CVE-2017-6519, the 2023 reachable-assertion DoS bugs (CVE-2023-38469..38473), wide-area spoofing CVE-2024-52615 and query-id randomization, rdata/TXT/name bounds checks and later 2025–2026 parser hardening (42 commits, up to `1c8077d837`)
+
 ## [Unreleased] — NG6 (`bluecave-ng6`, hostapd/wpa_supplicant)
 
 - **wpa_supplicant** CVE-2018-14526: ignore unauthenticated encrypted EAPOL-Key data (`38df1d7b6`)
