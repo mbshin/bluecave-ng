@@ -61,7 +61,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG8 permanent since 2026-12-04** (bank B); NG9 on one-shot trial in bank A |
 | **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
 | **WireGuard web page** (clients, generated keys, downloadable configs) | 🔧 NG9 (`bluecave-ng9`): built and QEMU-tested; on trial on the author's unit since 2026-12-04 |
-| **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | 🔧 NG10 (`bluecave-ng10`): building |
+| **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | 🔧 NG10 (`bluecave-ng10`): built and QEMU-tested, not yet trialled |
 | Merlin traffic history (cstats), Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have) |
 | Remaining old packages (samba, lighttpd, pcre, libgcrypt, iptables, …) | Not used on an AiMesh node (router-mode or USB services); left as they are |
 

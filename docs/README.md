@@ -19,7 +19,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 
 | Item | State |
 |---|---|
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → **`bluecave-ng8`** (released) → `bluecave-ng9` (WireGuard page, on trial) → `bluecave-ng10` (safe update check, building) |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → **`bluecave-ng8`** (released) → `bluecave-ng9` (WireGuard page, on trial) → `bluecave-ng10` (safe update check, built) |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
 | Device | **NG8** permanent on bank B since 2026-12-04; **NG9** one-shot trial on bank A since 05:49 (any reboot → NG8) |
 | Releases | Public: ng1–ng4, [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5 (kernel) and NG6 (hostapd/wpa_supplicant)) and **[ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest)** |
