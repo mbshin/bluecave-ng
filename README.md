@@ -8,7 +8,7 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 
 ## Releases
 
-Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each release has the `.trx`, `SHA256SUMS`, the static loader check and the build log.
+Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each release has the `.trx`, `SHA256SUMS`, the static loader check, the QEMU test log and the build log.
 
 | Release | Contents | Tested (author's unit: AiMesh node, wired backhaul) |
 |---|---|---|

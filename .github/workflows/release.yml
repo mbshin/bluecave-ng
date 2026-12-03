@@ -1,7 +1,8 @@
 name: Release firmware (draft)
 
-# Builds a firmware commit and creates a DRAFT GitHub release with the .trx,
-# its SHA-256, the static loader check and the build log. A draft is not
+# Builds a firmware commit, runs the QEMU smoke tests and creates a DRAFT
+# GitHub release with the .trx, its SHA-256, the static loader check, the
+# QEMU test log and the build log. A draft is not
 # public: review it, then publish it by hand on the Releases page.
 
 on:
@@ -87,6 +88,25 @@ jobs:
           if grep -q "libatomic.so.1:" out/elfcheck.txt; then echo "libatomic.so.1 missing"; exit 1; fi
           (cd out && sha256sum 3.0.0.4_*.trx > SHA256SUMS && cat SHA256SUMS)
 
+      - name: QEMU smoke tests
+        run: |
+          # the image's MIPS userspace under qemu-mips (scripts/qemu-smoke); any FAIL stops the release
+          fail=0
+          : > out/qemu-smoke.txt
+          for t in "openvpn-compat:openssl" "dnsmasq-router:bind-tools" "curl-https:" "miniupnpd-config:" \
+                   "lldpd-frames:python3 iproute2" "avahi-mdns:python3 iproute2" "wireguard-tools:"; do
+            n=${t%%:*}; p=${t#*:}
+            echo "== $n" | tee -a out/qemu-smoke.txt
+            if docker run --rm --user 0 --cap-add NET_ADMIN --cap-add NET_RAW --cap-add SYS_ADMIN \
+                 -e ROOT=/w/imgroot -v "$PWD":/w alpine:3.20 \
+                 sh -c "apk add -q qemu-mips $p >/dev/null && sh /w/scripts/qemu-smoke/$n.sh" >> out/qemu-smoke.txt 2>&1; then
+              tail -1 out/qemu-smoke.txt
+            else
+              echo "$n: FAILED" | tee -a out/qemu-smoke.txt; fail=1
+            fi
+          done
+          exit $fail
+
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,4 +121,4 @@ jobs:
           - Changes: see [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)
           EOF
           gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Blue Cave NG ${TAG}" \
-            --notes-file notes.md "$TRX" out/SHA256SUMS out/elfcheck.txt out/build.log
+            --notes-file notes.md "$TRX" out/SHA256SUMS out/elfcheck.txt out/qemu-smoke.txt out/build.log

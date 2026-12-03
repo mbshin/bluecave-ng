@@ -90,7 +90,7 @@ Builds are named `3.0.0.4_BLUECAVE_NG<n>_R5.2.9_<count>-g<sha>.trx`, and the web
 
 ## Releases
 
-GitHub Actions → **Release firmware (draft)** → inputs `ref` (fork branch or **full** 40-char commit SHA; short SHAs can't be fetched and are rejected), `tag` (e.g. `ng2-r5.2.9`), `ng_ver`. It builds, runs `elfcheck` (fails if `libatomic.so.1` is missing), and creates a **draft** release with the `.trx`, `SHA256SUMS`, `elfcheck.txt` and `build.log`. A draft isn't public: review it, then publish it by hand. Release only builds that passed a full trial boot.
+GitHub Actions → **Release firmware (draft)** → inputs `ref` (fork branch or **full** 40-char commit SHA; short SHAs can't be fetched and are rejected), `tag` (e.g. `ng2-r5.2.9`), `ng_ver`. It builds, runs `elfcheck` (fails if `libatomic.so.1` is missing) and the 7 QEMU smoke tests from `scripts/qemu-smoke/` (any failure stops the release), and creates a **draft** release with the `.trx`, `SHA256SUMS`, `elfcheck.txt`, `qemu-smoke.txt` and `build.log`. A draft isn't public: review it, then publish it by hand. Release only builds that passed a full trial boot.
 
 ## Why the source lives in a Docker volume
 
