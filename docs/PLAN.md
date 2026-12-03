@@ -63,6 +63,7 @@ Progress:
 - [x] hostapd/wpa_supplicant CVE-2018-14526, CVE-2019-16275 (NG6, 2026-12-02)
 - [x] lldpd and avahi upstream security fixes, backported (NG7, 2026-12-03; released as ng7-r5.2.9 with NG5 and NG6)
 - [x] NG8 (`bluecave-ng8`): WireGuard server, DNSFilter, remaining Merlin 384 user hooks, Tools → Other Settings (2026-12-04; released as ng8-r5.2.9)
+- [~] NG9 (`bluecave-ng9`): WireGuard web page with client management. Built, QEMU-tested; trial and release pending
 - [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
 
 Order is by exposure on the WAN and LAN.
