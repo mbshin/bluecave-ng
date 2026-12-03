@@ -58,9 +58,9 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
-| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG8 permanent since 2026-12-04** (bank B), NG7 in bank A as fallback |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG8 permanent since 2026-12-04** (bank B); NG9 on one-shot trial in bank A |
 | **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
-| **WireGuard web page** (clients, generated keys, downloadable configs) | 🔧 NG9 (`bluecave-ng9`): built and QEMU-tested, not yet trialled |
+| **WireGuard web page** (clients, generated keys, downloadable configs) | 🔧 NG9 (`bluecave-ng9`): built and QEMU-tested; on trial on the author's unit since 2026-12-04 |
 | Merlin traffic history (cstats), Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have) |
 | Remaining old packages (samba, lighttpd, pcre, libgcrypt, iptables, …) | Not used on an AiMesh node (router-mode or USB services); left as they are |
 
