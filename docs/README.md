@@ -19,17 +19,18 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 
 | Item | State |
 |---|---|
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → **`bluecave-ng8`** (current) |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → **`bluecave-ng8`** (released) → `bluecave-ng9` (WireGuard page, on trial) → `bluecave-ng10` (safe update check, building) |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
 | Device | **NG8** permanent on bank B since 2026-12-04; **NG9** one-shot trial on bank A since 05:49 (any reboot → NG8) |
 | Releases | Public: ng1–ng4, [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5 (kernel) and NG6 (hostapd/wpa_supplicant)) and **[ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest)** |
-| Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; all pass on NG8) |
+| Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; all pass on NG9; also run by the release workflow) |
 | Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |
 | Router access | SSH LAN-only on **port 2022** (EBG15 setting, synced to the node), key `~/.ssh/bluecave_rsa` |
 | Survey and NAND backup | Done: `backup/` (**still to copy off this Mac**) |
 | OpenSSL 3.5 | Since NG1: shim for 1.0 blobs via linker scripts, libatomic. hostapd/wpa_supplicant 2.6 built from source on 3.5 |
 | Packages | See [PACKAGES.md](PACKAGES.md): everything a node runs that faces the network is updated or patched |
-| WireGuard server, DNSFilter, Merlin hooks, Other Settings | ✅ NG8 (WireGuard web page not done) |
+| WireGuard server, DNSFilter, Merlin hooks, Other Settings | ✅ NG8; WireGuard web page in NG9 |
+| Firmware update check | NG10: this project's GitHub releases instead of the SWRT server; web UI / AiMesh upgrade disabled |
 
 ## Key facts
 

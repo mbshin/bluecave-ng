@@ -34,6 +34,8 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | `bluecave-ng5`, `bluecave-ng6` | NG4 + kernel security fixes; + hostapd/wpa_supplicant fixes | ✅ Trial-booted (NG5 ~3 h, NG6 ~6 h, clean); Released only as part of ng7 |
 | **`bluecave-ng7`** | NG6 + lldpd and avahi security fixes | ✅ Released [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9); permanent on the author's unit 2026-12-03, now its fallback (bank A); lldpd neighbors, mDNS and both backhauls checked on the device |
 | **`bluecave-ng8`** | NG7 + WireGuard server, DNSFilter, Merlin user hooks, Other Settings page (all off by default) | ✅ **Released [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest)**; 6 h trial clean, permanent on the author's unit since 2026-12-04 (bank B); `wireguard.ko` load and `wg0` create/configure checked on the device. Not tested: handshake with a peer, router mode, DNSFilter |
+| `bluecave-ng9` | NG8 + WireGuard web page (VPN → WireGuard: clients, generated keys, downloadable configs) | 🔧 Built, QEMU-tested; one-shot trial on the author's unit since 2026-12-04 05:49 |
+| `bluecave-ng10` | NG9 + update check against this project's releases (verified TLS, nothing sent); web UI / AiMesh firmware upgrade disabled | 🔧 Building; planned to be released together with NG9 as ng10 |
 
 ## Before any flash
 
