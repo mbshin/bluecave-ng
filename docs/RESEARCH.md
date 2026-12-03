@@ -50,7 +50,7 @@ From the GitHub API, under `release/src-lantiq/`:
 1. **The kernel is stuck at 3.10** as long as Wi-Fi has to work. The WAVE500 driver, PPA/datapath and TMU are binary modules built for that kernel. Without them you get no Wi-Fi and no hardware NAT.
 2. **Mainline OpenWrt isn't realistic.** You'd need SoC support upstream plus a new Wi-Fi driver. That's years of work, not a fork.
 3. **You can't rebase "up-to-date Merlin" directly.** Merlin 3006/388 is built on ASUS's Broadcom GPL. Lantiq code paths (`RTCONFIG_LANTIQ`, `src-lantiq`) exist only in the 384-era ASUS code. What you *can* do is port Merlin's userspace (rc, httpd, web UI, bundled packages) onto the SWRT Lantiq platform layer, which is roughly what SWRT already does piece by piece.
-4. **What can be updated:** OpenSSL, dnsmasq, dropbear, curl, busybox, openvpn, the web UI, services, and WireGuard (`wireguard-linux-compat` supports kernels from 3.10) **(unverified on this toolchain)**.
+4. **What can be updated:** OpenSSL, dnsmasq, dropbear, curl, busybox, openvpn, the web UI, services, and WireGuard (`wireguard-linux-compat` supports kernels from 3.10) (confirmed in NG8: the module builds out of tree with this toolchain and loads on the device).
 5. **What can't be updated:** the kernel version, the Wi-Fi driver, the datapath, and the bootloader. Bootloader changes are possible but carry the highest risk of bricking.
 
 ## 6. Open questions

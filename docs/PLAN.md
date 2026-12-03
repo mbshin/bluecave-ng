@@ -62,7 +62,7 @@ Progress:
 - [x] Kernel security fixes: 3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks (NG5, 2026-12-02)
 - [x] hostapd/wpa_supplicant CVE-2018-14526, CVE-2019-16275 (NG6, 2026-12-02)
 - [x] lldpd and avahi upstream security fixes, backported (NG7, 2026-12-03; released as ng7-r5.2.9 with NG5 and NG6)
-- [~] NG8 (`bluecave-ng8`): WireGuard server, DNSFilter, remaining Merlin 384 user hooks, Tools → Other Settings. Built; trial and release pending
+- [x] NG8 (`bluecave-ng8`): WireGuard server, DNSFilter, remaining Merlin 384 user hooks, Tools → Other Settings (2026-12-04; released as ng8-r5.2.9)
 - [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
 
 Order is by exposure on the WAN and LAN.
@@ -76,7 +76,7 @@ Order is by exposure on the WAN and LAN.
 | busybox | Shell and utilities | |
 | openvpn | VPN server/client | |
 | miniupnpd | UPnP, exposed on the LAN | |
-| wireguard | New feature | `wireguard-linux-compat` module plus `wireguard-tools`. Merlin's web UI glue for it can be ported |
+| wireguard | ✅ NG8 | `wireguard-linux-compat` module plus `wireguard-tools`, server via nvram/SSH. A web page is still to do |
 
 For each package: diff the SWRT version against the Merlin version, take Merlin's version and patches, build, then run a smoke test on the device.
 

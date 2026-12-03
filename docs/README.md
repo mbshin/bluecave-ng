@@ -19,22 +19,22 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 
 | Item | State |
 |---|---|
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … **`bluecave-ng7`** (current) |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → **`bluecave-ng8`** (current) |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
-| Device | **NG7** permanent on bank A since 2026-12-03, **NG6** on bank B (fallback) |
-| Releases | Public: ng1–ng4 and **[ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (Latest)**, which includes NG5 (kernel) and NG6 (hostapd/wpa_supplicant) |
-| Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi; all pass on NG7) |
+| Device | **NG8** permanent on bank B since 2026-12-04, **NG7** on bank A (fallback) |
+| Releases | Public: ng1–ng4, [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5 (kernel) and NG6 (hostapd/wpa_supplicant)) and **[ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest)** |
+| Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; all pass on NG8) |
 | Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |
 | Router access | SSH LAN-only on **port 2022** (EBG15 setting, synced to the node), key `~/.ssh/bluecave_rsa` |
 | Survey and NAND backup | Done: `backup/` (**still to copy off this Mac**) |
 | OpenSSL 3.5 | Since NG1: shim for 1.0 blobs via linker scripts, libatomic. hostapd/wpa_supplicant 2.6 built from source on 3.5 |
 | Packages | See [PACKAGES.md](PACKAGES.md): everything a node runs that faces the network is updated or patched |
-| Merlin web UI port, WireGuard | Optional, not started |
+| WireGuard server, DNSFilter, Merlin hooks, Other Settings | ✅ NG8 (WireGuard web page not done) |
 
 ## Key facts
 
-- **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, runs **NG7** (`BLUECAVE_NG7_R5.2.9`, since 2026-12-03; was official 384_46630, before that 384_32948). It's a wireless AiMesh node under an ExpertWiFi EBG15.
-- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (A = NG7 active, B = NG6 fallback).
+- **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, runs **NG8** (`BLUECAVE_NG8_R5.2.9`, since 2026-12-04; NG7 from 2026-12-03; was official 384_46630, before that 384_32948). It's a wireless AiMesh node under an ExpertWiFi EBG15.
+- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (B = NG8 active, A = NG7 fallback).
 - **Kernel:** stays at **3.10.104**, because the vendor Wi-Fi and datapath blobs require it. The stock kernel was built with the same gcc 4.8.3 as our toolchain.
 - **Toolchain:** gcc 4.8.3 Linaro with uClibc 0.9.33.2. Host binaries are i386 and run under emulation on Apple Silicon.
 - **Merlin:** the `main` reference is 3006.102.9, which is Broadcom-only, so we take packages from it. The 384 branches share the Blue Cave's base.

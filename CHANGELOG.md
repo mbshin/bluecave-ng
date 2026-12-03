@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG8 (`bluecave-ng8`, features for router-mode users)
+## [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) — 2026-12-04 — NG8 (`bluecave-ng8` @ `e02e27921b`, features for router-mode users)
 
 - **WireGuard server**: `wireguard.ko` from wireguard-linux-compat (built against the vendor 3.10.104 kernel, no kernel config change), `wg` from wireguard-tools v1.0.20260223, rc service `wireguard` driven by nvram `wgs_*` (off by default), peers from `/jffs/configs/wireguard/wg0.conf`. No web UI yet (`b6df0c83a`, `4f1838192`)
 - **DNSFilter** ported from Merlin 384.14_x: per-device or global DNS redirection (firewall NAT rules, DoT blocking, dnsmasq), page under the menu (`3f0912359`, `e02e27921`)

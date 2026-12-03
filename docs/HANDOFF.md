@@ -1,25 +1,24 @@
-# Handoff — 2026-12-03
+# Handoff — 2026-12-04
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
 ## TL;DR
 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
-- **Running NG7 permanently** since 2026-12-03 04:14: bank A = `BLUECAVE_NG7_R5.2.9-g1c8077d` (`update_chk=0`); **bank B = NG6** `BLUECAVE_NG6_R5.2.9-gda16ad2` (fallback: `uboot_env --set --name update_chk --value 2; reboot`). Older versions and the official firmware are no longer on the device (GitHub releases; official from ASUS's `.trx`; full NAND backup in `backup/`).
-- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → **`bluecave-ng7` @ `1c8077d837`** (lldpd + avahi fixes). Kernel edits are done on zeus01 (macOS case-folding).
-- **Releases:** ng1–ng4 and **[`ng7-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (Latest, 2026-12-03)**, which includes NG5 and NG6 (not released separately). ng7 was published after ~45 min on the device; its 6 h capture (`backup/trial10-20261203/`) runs to ~10:15 and the result goes into the release notes.
+- **Running NG8 permanently** since 2026-12-04 04:33: bank B = `BLUECAVE_NG8_R5.2.9-ge02e279` (`update_chk=2`); **bank A = NG7** `BLUECAVE_NG7_R5.2.9-g1c8077d` (fallback: `uboot_env --set --name update_chk --value 0`, reboot).
+- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → **`bluecave-ng8` @ `e02e27921b`** (WireGuard, DNSFilter, Merlin hooks, Other Settings). Kernel edits are done on zeus01 (macOS case-folding).
+- **Releases:** ng1–ng4, [`ng7-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5 and NG6) and **[`ng8-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest, 2026-12-04)**.
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
-## Now (2026-12-03, end of session ~06:00)
+## Now (2026-12-04)
 
-- NG7 permanent and released. **To finish:** read `backup/trial10-20261203/summary.log` (capture started 04:10 for 6 h; it runs from the Mac and stops if the session ends, so check how far it got) and add the result to the ng7-r5.2.9 release notes (`gh release edit ng7-r5.2.9 -R mbshin/bluecave-ng --notes-file …`; the notes source was in the session scratchpad: re-download with `gh release view ng7-r5.2.9 --json body`).
-- **NG8 in progress** on `bluecave-ng8` @ `e02e27921b` (user: "go other feature", "all at once", "i want other people use it"): Merlin hooks `34ceb5b1c`, Other Settings page `8e4ef7c17`, WireGuard `b6df0c83a` + `4f1838192`, DNSFilter `3f0912359` + `e02e27921`, NG8 label `1be7acfbb`. WireGuard and DNSFilter were developed by parallel agents on `ng8-wireguard` (`be54d9f1e1`) and `ng8-dnsfilter` (`a63d2891a`) in shallow zeus01 worktrees (`kwork-wg`, `kwork-dnsf`), then applied to `bluecave-ng8` as tree diffs. Full build of `e02e27921b` OK (`out/zeus01/e02e27921b/`, sha256 `f0456f08…`), image contents checked, all 7 QEMU tests pass. **On one-shot trial in bank B since 06:08** (NG7 permanent in bank A = fallback; NG6 no longer on the device). WireGuard module/interface verified on hardware. **6 h capture clean** (`backup/trial11-20261203/`, 06:13–12:16, 72 samples: wlc 2/2, eth1 up, segv 0, free ~352 MB flat, load 7.2–9.4 like NG7). Next: ask the user about making NG8 permanent (`update_chk=2`, running B) and releasing ng8-r5.2.9 (ref `e02e27921bba250dff27f77e084857cbd28b76a1`, ng_ver 8).
-- **NG8 next steps:** confirm `wireguard.ko`, `/usr/sbin/wg`, `dnsfilter` symbols in `rc`, `DNSFilter.asp` and `Tools_OtherSettings.asp` in the image; elfcheck; all QEMU tests; add a QEMU test for `wg`. Then **ask the user** before a trial boot (the device is on NG7 bank A, so the trial writes bank B and overwrites NG6). On the node check boot/mesh/backhauls, `insmod wireguard.ko` + `ip link add wg0 type wireguard` by hand (WireGuard and DNSFilter are off by default and only useful in router mode), the new pages open. Release ng8 only with the user's OK.
-- **NG8 open risks:** WireGuard module load / netlink / handshakes only provable on hardware; `wireguard_firewall()` sits before the `leave:` label in `start_firewall`; DNSFilter rules only exercised in router mode.
+- **NG8 permanent and released** as ng8-r5.2.9. Trial 11: 6 h capture clean (`backup/trial11-20261203/`); `wireguard.ko` load and `wg0` create/configure checked by hand. NG7's 6 h capture got ~1 h 55 min (23 samples, clean) before the NG8 trial replaced it; added to the ng7 notes.
+- **NG8 history:** Merlin hooks `34ceb5b1c`, Other Settings page `8e4ef7c17`, WireGuard `b6df0c83a` + `4f1838192`, DNSFilter `3f0912359` + `e02e27921`, NG8 label `1be7acfbb`. WireGuard and DNSFilter came from parallel agents on `ng8-wireguard` / `ng8-dnsfilter` (shallow zeus01 worktrees `kwork-wg`, `kwork-dnsf`), applied as tree diffs.
+- **Open (needs the user):** a WireGuard handshake with a real peer (router mode, or a test client on the LAN); DNSFilter in router mode; open *Tools → Other Settings* and *LAN → DNSFilter* in a browser (the user logs in). Known risk: `wireguard_firewall()` sits before the `leave:` label in `start_firewall`.
+- Possible next: a WireGuard web page (needs an httpd/ASP port), nothing else planned.
 - Security catch-up for the node is done: everything that runs on an AiMesh node and faces the network has been updated or patched (kernel, Wi-Fi, SSH, OpenSSL, lldpd, avahi). Remaining old packages only run in router mode or for USB services.
-- Optional new features if the user asks: WireGuard (`wireguard-linux-compat` for 3.10), Merlin `384.14_x` web UI / rc parts.
-- The node's own web page shows *Unable to connect to the Parent AP* after the AiMesh detect step; the EBG15's node list shows it online with NG7, so this is the node page's check, not a connection problem.
+- The node's own web page shows *Unable to connect to the Parent AP* after the AiMesh detect step; the EBG15's node list showed it online (with NG7), so this is the node page's check, not a connection problem.
 - History scrub of the old LAN IP: declined by the user.
 
 ## Trial 2 findings (2026-11-29)
@@ -35,16 +34,16 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG7 on bank A (permanent), NG6 on bank B (fallback) | Finish the NG7 6 h capture |
+| Device | NG8 on bank B (permanent), NG7 on bank A (fallback) | none |
 | 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
 | OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.94 + `rc/ssh.c` | ✅ Since NG1 | none |
 | Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ✅ `ng1`–`ng4`, `ng7-r5.2.9` (Latest) public | Add the 6 h result to the ng7 notes |
+| Release | ✅ `ng1`–`ng4`, `ng7-r5.2.9`, `ng8-r5.2.9` (Latest) public | none |
 | dnsmasq / curl / zlib / miniupnpd / openvpn / sqlite / busybox | ✅ NG2–NG4 | none |
 | Kernel, hostapd/wpa_supplicant, lldpd, avahi security fixes | ✅ NG5–NG7 | none |
-| NG8: WireGuard, DNSFilter, Merlin hooks, Other Settings | 🔧 Built on `bluecave-ng8` | Image check, QEMU, ask for trial, release |
+| NG8: WireGuard, DNSFilter, Merlin hooks, Other Settings | ✅ Released ng8-r5.2.9, permanent on the device | Handshake / router-mode tests with the user |
 
 ## Hard constraints from the user
 

@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-03: the author's Blue Cave runs **NG7 from bank A** (permanent, `update_chk=0`) with **NG6 in bank B** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-04: the author's Blue Cave runs **NG8 from bank B** (permanent, `update_chk=2`) with **NG7 in bank A** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
@@ -31,8 +31,9 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | `bluecave-ng2` | NG1 + dnsmasq 2.93 | ✅ Released [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9). dnsmasq only runs in router mode; tested in QEMU (`scripts/qemu-smoke/dnsmasq-router.sh`) |
 | `bluecave-ng3` | NG2 + curl 8.17.0, zlib 1.3.2, miniupnpd 2.3.11 | ✅ Released [ng3-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9); curl HTTPS checked on the device. miniupnpd router mode only, QEMU-tested |
 | `bluecave-ng4` | NG3 + openvpn 2.7.9 (2.4-compatible defaults), sqlite 3.42.0, busybox security fixes | ✅ Released [ng4-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng4-r5.2.9); ran permanently on the author's unit |
-| `bluecave-ng5`, `bluecave-ng6` | NG4 + kernel security fixes; + hostapd/wpa_supplicant fixes | ✅ Trial-booted (NG5 ~3 h, NG6 ~6 h, clean); NG6 is the fallback bank on the author's unit. Released only as part of ng7 |
-| **`bluecave-ng7`** | NG6 + lldpd and avahi security fixes | ✅ **Released [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (Latest)**; permanent on the author's unit since 2026-12-03; lldpd neighbors, mDNS and both backhauls checked on the device |
+| `bluecave-ng5`, `bluecave-ng6` | NG4 + kernel security fixes; + hostapd/wpa_supplicant fixes | ✅ Trial-booted (NG5 ~3 h, NG6 ~6 h, clean); Released only as part of ng7 |
+| **`bluecave-ng7`** | NG6 + lldpd and avahi security fixes | ✅ Released [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9); permanent on the author's unit 2026-12-03, now its fallback (bank A); lldpd neighbors, mDNS and both backhauls checked on the device |
+| **`bluecave-ng8`** | NG7 + WireGuard server, DNSFilter, Merlin user hooks, Other Settings page (all off by default) | ✅ **Released [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest)**; 6 h trial clean, permanent on the author's unit since 2026-12-04 (bank B); `wireguard.ko` load and `wg0` create/configure checked on the device. Not tested: handshake with a peer, router mode, DNSFilter |
 
 ## Before any flash
 

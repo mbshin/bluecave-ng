@@ -12,7 +12,8 @@ Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each r
 
 | Release | Contents | Tested (author's unit: AiMesh node, wired backhaul) |
 |---|---|---|
-| [**ng7-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (latest) | NG4 + **kernel** 3.10.105–108 stable fixes, SegmentSmack/FragmentSmack, FragAttacks; **hostapd/wpa_supplicant** CVE fixes; **lldpd** and **avahi** upstream security fixes (backported) | Running permanently since 2026-12-03; released after a short soak (6 h check running). Backhauls, lldpd neighbors and mDNS checked on the device |
+| [**ng8-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (latest) | NG7 + **WireGuard server** (module + `wg`, nvram-driven, off by default), **DNSFilter**, remaining **Merlin user hooks**, **Tools → Other Settings** page; for router-mode users | Permanent on the author's unit since 2026-12-04 after a clean 6 h trial; WireGuard module/interface checked on the device. Not tested: WireGuard handshake, router mode, new pages in a browser |
+| [**ng7-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) | NG4 + **kernel** 3.10.105–108 stable fixes, SegmentSmack/FragmentSmack, FragAttacks; **hostapd/wpa_supplicant** CVE fixes; **lldpd** and **avahi** upstream security fixes (backported) | Permanent 2026-12-03 to 2026-12-04 (~1 h 55 min capture clean, then replaced by the NG8 trial). Backhauls, lldpd neighbors and mDNS checked on the device |
 | [**ng4-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng4-r5.2.9) | NG3 + **openvpn 2.7.9** (2.4-compatible defaults), **sqlite 3.42.0**, busybox security fixes | Running permanently since 2026-12-02; openvpn starts on the device. VPN server, dnsmasq, miniupnpd only run in router mode: QEMU-tested |
 | [**ng3-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9) | NG2 + **curl 8.17.0**, **zlib 1.3.2**, **miniupnpd 2.3.11** | Running permanently since 2026-12-01; HTTPS with curl 8.17 checked on the device. miniupnpd only runs in router mode: QEMU-tested |
 | [ng2-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng2-r5.2.9) | NG1 + **dnsmasq 2.84 → 2.93** | Ran permanently 2026-12-01 (now the fallback bank). dnsmasq only runs in router mode: QEMU-tested, not on hardware |
@@ -20,12 +21,27 @@ Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each r
 
 Not tested in any release: router mode, USB, VPN server, upgrading through the web UI. The web UI shows the version as `…BLUECAVE_NG<n>_R5.2.9-g<commit>`.
 
+### NG8 features (router mode, all off by default)
+
+- **WireGuard server** (no web page yet; over SSH). The router makes its own key pair on first start:
+  ```sh
+  nvram set wgs_enable=1 wgs_addr=10.6.0.1/24 wgs_port=51820; nvram commit
+  mkdir -p /jffs/configs/wireguard        # one [Peer] block per client (wg setconf format)
+  printf '[Peer]\nPublicKey = <client-public-key>\nAllowedIPs = 10.6.0.2/32\n' > /jffs/configs/wireguard/wg0.conf
+  service restart_wireguard
+  nvram get wgs_pub                       # server public key for the client
+  ```
+  Client: `Address = 10.6.0.2/32`, endpoint = the router's WAN address (or DDNS name) port 51820, `AllowedIPs = 10.6.0.0/24` plus your LAN, or `0.0.0.0/0` for all traffic. The firewall opens the port and NATs tunnel traffic to the WAN. Not yet tested with a real peer; reports welcome.
+- **DNSFilter**: web UI → *LAN* → *DNSFilter*.
+- **Tools → Other Settings**: TCP connection limit and conntrack timeouts.
+- **Merlin user scripts**: `/jffs/scripts/*` and `/jffs/configs/*` hooks as in Asuswrt-Merlin 384 (turn on *Administration → System → Enable JFFS custom scripts and configs*).
+
 ## Repositories
 
 | Repo | Contents |
 |---|---|
 | **this repo** | Docs, Docker build environment, build, check, trial-boot and release scripts |
-| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng8`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng8) = NG8 (in progress: WireGuard, DNSFilter, Merlin hooks), [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (released; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
+| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng8`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng8) = NG8 (released), [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (released; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
 
 ## Status
 
@@ -42,8 +58,8 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
-| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG7 permanent since 2026-12-03**, NG6 in the other bank as fallback |
-| **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | 🔧 NG8 (`bluecave-ng8`), for router-mode users: built, not yet trialled or released |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG8 permanent since 2026-12-04** (bank B), NG7 in bank A as fallback |
+| **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
 | Merlin traffic history (cstats), Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have) |
 | Remaining old packages (samba, lighttpd, pcre, libgcrypt, iptables, …) | Not used on an AiMesh node (router-mode or USB services); left as they are |
 
@@ -58,7 +74,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 
 [![Build firmware](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml/badge.svg)](https://github.com/mbshin/bluecave-ng/actions/workflows/build.yml)
 
-Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng7`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
+Actions → **Build firmware** → *Run workflow* (or `gh workflow run build.yml -R mbshin/bluecave-ng -f ref=bluecave-ng8`). The `.trx` is uploaded as an artifact (about 40 min). See [docs/BUILD.md](docs/BUILD.md#github-actions). A LAN x86_64 box with Docker is much faster (15 min full, 4–5 min incremental): see [docs/BUILD.md](docs/BUILD.md#fast-local-builds-on-an-x86-box).
 
 ## Check an image before flashing
 
