@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG13 (`bluecave-ng13` @ `f806bd12d`, built and QEMU-tested)
+## [Unreleased] — NG13 (`bluecave-ng13` @ `f806bd12d`, on trial since 2026-12-06)
 
 Security fixes for ASUS's own services (from an audit of what listens on an AiMesh node):
 - **httpd: login bypass closed** (router mode; on a node the AiMesh check already blocked it). Details after release (`e3b57c00d`)

@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-06: the author's Blue Cave runs **NG12 from bank A** (permanent, `update_chk=0`) with **NG11 in bank B** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-06: the author's Blue Cave runs **NG12 from bank A** (permanent, `update_chk=0`) with **NG13 on trial in bank B** (booted once; any reboot returns to NG12). Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
@@ -38,7 +38,7 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | **`bluecave-ng10`** | NG9 + update check against this project's releases (verified TLS, nothing sent); web UI / AiMesh firmware upgrade disabled | ✅ **Released [ng10-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9) (Latest)**; permanent on the author's unit since 2026-12-05 (bank A); update check and upgrade refusal checked on the device |
 | `bluecave-ng11` | NG10 + QR codes for WireGuard client configs | ✅ Released as ng11-r5.2.9; permanent on the author's unit since 2026-12-05 |
 | `bluecave-ng12` | NG11 + release link on the Firmware Upgrade page | ✅ Released as ng12-r5.2.9; permanent on the author's unit since 2026-12-06 |
-| `bluecave-ng13` | NG12 + security fixes for ASUS services, LED schedule, NTP server, custom DHCP options, DNS-over-TLS | 🔧 Built 2026-12-06, 8/8 QEMU tests; trial on the user's choice |
+| `bluecave-ng13` | NG12 + security fixes for ASUS services, LED schedule, NTP server, custom DHCP options, DNS-over-TLS | 🔧 Built 2026-12-06, 8/8 QEMU tests; on trial since 2026-12-06 (bank B) |
 
 ## Before any flash
 
