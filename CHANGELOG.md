@@ -2,6 +2,10 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG13 (in progress)
+
+- Security fixes for ASUS's own services (web UI login bypass in router mode, and more), LED off / night schedule, NTP server, custom DHCP options, DNS-over-TLS. Details when merged
+
 ## [Unreleased] — NG12 (`bluecave-ng12`, on trial since 2026-12-06)
 
 - **Firmware Upgrade page** on NG: when *Check* finds a newer Blue Cave NG release, the page shows its tag with a link to the release instead of ASUS's "New Firmware Available" dialog, whose Upgrade button could only fail (web upgrades are refused since NG10). The tag is validated before it goes into the page (`a7bf7c007`)
