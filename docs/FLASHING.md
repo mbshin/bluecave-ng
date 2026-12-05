@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-04: the author's Blue Cave has **NG8 in bank B** (permanent, `update_chk=2`) and is trialling **NG9 in bank A** (one-shot; any reboot returns to NG8). Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-05: the author's Blue Cave has **NG8 in bank B** (permanent, `update_chk=2`) and is trialling **NG10 in bank A** (one-shot; any reboot returns to NG8). Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
@@ -34,8 +34,8 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | `bluecave-ng5`, `bluecave-ng6` | NG4 + kernel security fixes; + hostapd/wpa_supplicant fixes | ✅ Trial-booted (NG5 ~3 h, NG6 ~6 h, clean); Released only as part of ng7 |
 | **`bluecave-ng7`** | NG6 + lldpd and avahi security fixes | ✅ Released [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9); permanent on the author's unit 2026-12-03, now its fallback (bank A); lldpd neighbors, mDNS and both backhauls checked on the device |
 | **`bluecave-ng8`** | NG7 + WireGuard server, DNSFilter, Merlin user hooks, Other Settings page (all off by default) | ✅ **Released [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (Latest)**; 6 h trial clean, permanent on the author's unit since 2026-12-04 (bank B); `wireguard.ko` load and `wg0` create/configure checked on the device. Not tested: handshake with a peer, router mode, DNSFilter |
-| `bluecave-ng9` | NG8 + WireGuard web page (VPN → WireGuard: clients, generated keys, downloadable configs) | 🔧 Built, QEMU-tested; one-shot trial on the author's unit since 2026-12-04 05:49 |
-| `bluecave-ng10` | NG9 + update check against this project's releases (verified TLS, nothing sent); web UI / AiMesh firmware upgrade disabled | 🔧 Built, QEMU-tested (incl. verified-TLS GitHub API fetch with the image's curl); planned to be released together with NG9 as ng10 |
+| `bluecave-ng9` | NG8 + WireGuard web page (VPN → WireGuard: clients, generated keys, downloadable configs) | 🔧 Built, QEMU-tested; 6 h trial clean 2026-12-04 (5 GHz backhaul stayed down, cable and 2.4 GHz up). Superseded on the device by NG10 |
+| `bluecave-ng10` | NG9 + update check against this project's releases (verified TLS, nothing sent); web UI / AiMesh firmware upgrade disabled | 🔧 Built, QEMU-tested; one-shot trial on the author's unit since 2026-12-05 12:35; update check and upgrade refusal checked on the device. To be released together with NG9 as ng10 |
 
 ## Before any flash
 
