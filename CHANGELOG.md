@@ -2,6 +2,26 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG14 (`bluecave-ng14` @ `bab09de62`, building; to be released together with NG13)
+
+Fewer open ports on an AiMesh node:
+- Lantiq's Wi-Fi log server (tcp 2008, no login) only starts with `wave_logserver=1` (`e733b7fdd`)
+- wanduck's redirect servers (tcp 18017, udp 18018) are not opened in AP/node mode, where nothing redirects to them (`e1f76736a`)
+- infosvr (udp 9999) is not started on an AiMesh node (`infosvr_node=1` to keep it); ASUS's "find device" tools no longer list the node (`2acb11414`)
+
+Features:
+- **WireGuard client** (VPN → WireGuard Client, router mode): import a provider `.conf`, whole LAN or listed devices through the tunnel, kill switch, tunnel DNS, live status. IPv4 only (`ecffdb6db`)
+- **SSH brute-force protection** (Administration → System, off by default): a 4th new SSH connection from one address within 60 s is dropped; router mode and AiMesh nodes (`fcfbbbf81`)
+- **System Log**: remote syslog port and log levels on the page, firmware messages logged at notice instead of emergency (`9d92959e1`)
+
+Security updates for USB / AiCloud packages:
+- **pcre 8.31 → 8.45** (`be330aa0d`), **libxml2 2.7.7 → 2.13.9** (same `libxml2.so.2`; billion-laughs and XXE blocked) (`518852e57`)
+- **lighttpd 1.4.39** (AiCloud): CVE-2018-19052 path traversal, output escaping, header use-after-free and webdav fixes backported; the prebuilt AiCloud modules still load (`1984fcd32`)
+- **samba 3.0.33**: SMB1 write length checks (CVE-2017-12163, CVE-2022-32742). Badlock and the symlink race remain; they need the 3.6 switch (`bab09de62`)
+
+Fixes:
+- WireGuard server: its masquerade rule was lost when the nat table was restored (NG8 bug) (`769f3cb5f`)
+
 ## [Unreleased] — NG13 (`bluecave-ng13` @ `f806bd12d`, on trial since 2026-12-06)
 
 Security fixes for ASUS's own services (from an audit of what listens on an AiMesh node):

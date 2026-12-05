@@ -68,6 +68,7 @@ Progress:
 - [x] NG11 (`bluecave-ng11`): QR codes on the WireGuard page (permanent 2026-12-05; released as ng11-r5.2.9 2026-12-06)
 - [x] NG12 (`bluecave-ng12`): release link on the Firmware Upgrade page (permanent and released as ng12-r5.2.9, 2026-12-06)
 - [~] NG13 (user: "apply all suggested"): security fixes from the ASUS-service audit (httpd login bypass in router mode, upload nvram allow-list, format string, IFTTT token CGI, QoS field validation, printer servers off by default, infosvr/wanduck bounds); LED off + night schedule; NTP server + custom DHCP options; DNS-over-TLS (stubby, router mode). Merged into `bluecave-ng13` @ `f806bd12d` (one conflict in rc/ntp.c, both sides kept); full build OK (sha256 `ea9a45c7…`, +168 KB), elfcheck identical, 8/8 QEMU incl. real DoT through stubby, busybox ntpd serves time under QEMU; trial 16 since 2026-12-06 05:19 (device checks passed)
+- [~] NG14 (user: "apply all suggested"; release together with NG13): fewer node ports, WireGuard client, SSH brute-force protection, remote syslog settings, pcre 8.45, libxml2 2.13.9, lighttpd and samba backports, WireGuard server NAT fix. Four agents (`ng14-ports`, `ng14-wgc`, `ng14-usb`, `ng14-extras`) merged into `bluecave-ng14` @ `bab09de62`; full build running. Open: samba 3.6 switch
 - [x] Release workflow runs the QEMU smoke tests (2026-12-04)
 - [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
 
