@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG14 (`bluecave-ng14` @ `bab09de62`, built and QEMU-tested; to be released together with NG13)
+## [Unreleased] — NG14 (`bluecave-ng14` @ `bab09de62`, on trial since 2026-12-06; to be released together with NG13)
 
 Fewer open ports on an AiMesh node:
 - Lantiq's Wi-Fi log server (tcp 2008, no login) only starts with `wave_logserver=1` (`e733b7fdd`)
