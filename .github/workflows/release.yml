@@ -56,6 +56,17 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      - name: Pin signing inputs
+        run: |
+          # copy the signing script and public key outside the workspace before any
+          # build or test runs: later steps mount the workspace (incl. .git) read-write
+          # into containers that execute the firmware's binaries
+          install -d -m 700 "$RUNNER_TEMP/signing"
+          cp scripts/sign-release.sh "$RUNNER_TEMP/signing/"
+          if [ -f keys/release.pub ]; then cp keys/release.pub "$RUNNER_TEMP/signing/"; fi
+          chmod -R a-w "$RUNNER_TEMP/signing"
+          sha256sum "$RUNNER_TEMP"/signing/* | tee "$RUNNER_TEMP/signing.sha256"
+
       - name: Build image
         run: docker build -t bluecave-build docker/
 
@@ -138,12 +149,16 @@ jobs:
             echo "::warning::RELEASE_SIGNING_KEY is not set: this release is NOT signed"
             exit 0
           fi
-          # sign only what this job built and tested, with the committed scripts and key
-          # (the QEMU step mounts the workspace read-write into a container)
-          git diff --quiet HEAD -- scripts keys || { echo "scripts/ or keys/ changed during the job"; exit 1; }
+          # sign only what this job built and tested. The QEMU step mounts the workspace
+          # (incl. scripts/, keys/ and .git) read-write into containers running the
+          # firmware's binaries, so use the copies pinned outside it right after checkout,
+          # and SHA256SUMS' hash pinned in GITHUB_ENV (also outside the workspace).
+          S="$RUNNER_TEMP/signing"
+          sha256sum -c "$RUNNER_TEMP/signing.sha256"
+          [ -f "$S/release.pub" ] || { echo "RELEASE_SIGNING_KEY is set but keys/release.pub was not committed"; exit 1; }
           [ "$(sha256sum out/SHA256SUMS | cut -c1-64)" = "$SUMS_SHA" ] || { echo "SHA256SUMS changed since it was made"; exit 1; }
           (cd out && sha256sum -c SHA256SUMS)
-          scripts/sign-release.sh out
+          PUB="$S/release.pub" bash "$S/sign-release.sh" out
 
       - name: Create draft release
         env:
