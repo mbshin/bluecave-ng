@@ -2,6 +2,19 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG15 (`bluecave-ng15` @ `4158fb8b0`, building)
+
+Features:
+- **Settings backup and restore** (Administration → Restore/Save/Upload Setting): scheduled or on-demand nvram + JFFS backups to `/jffs/backups` or a USB disk, newest 5 kept, files 0600; restore checks the model and refuses archives that write outside `/jffs`. Off by default; works on AiMesh nodes (`81f819890`)
+- **Tools → Health**: 48 h history every 5 min of CPU and radio temperatures, load, memory, wired uplink, backhaul state and signal, Wi-Fi clients; charts, reboot markers, CSV download; optional daily copy on `/jffs`. Works on AiMesh nodes (`596683d7f`)
+- **DNS ad-blocking** (LAN → Ad-blocking, router mode): blocklists (OISD, StevenBlack, AdGuard or custom) over verified HTTPS, strict domain checks, allowlist, daily update, `/jffs` copy for boot; about 46 bytes of RAM per blocked domain (`0cc42057e`)
+- **WireGuard client**: port forwards to tunneled devices now work (connection marks), IPv6 from tunneled devices is blocked by default or routed through the tunnel when it carries IPv6 (`68a32765d`)
+- **Signed releases**: the update check verifies a newer release's signature once a release key exists; `scripts/verify-release.sh` and `trial-boot.sh` verify before flashing (`147cee505`; key setup in [docs/SIGNING.md](docs/SIGNING.md))
+
+Security:
+- **samba 3.0.33 → 3.6.25** (Merlin's patched tree) with backports for CVE-2017-2619 (symlink race), CVE-2016-2123/2125 and CVE-2022-32742; SMB2 support; NTLMv1 and LANMAN off by default (`15c9cfcf4`..`2a8ba103d`)
+- **Fixed: root command injection through samba account names and passwords**: smbpasswd was called through a shell; now called directly, in both samba builds (`2a8ba103d`)
+
 ## [Unreleased] — NG14 (`bluecave-ng14` @ `bab09de62`, on trial since 2026-12-06; to be released together with NG13)
 
 Fewer open ports on an AiMesh node:

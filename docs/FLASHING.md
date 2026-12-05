@@ -40,6 +40,7 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | `bluecave-ng12` | NG11 + release link on the Firmware Upgrade page | ✅ Released as ng12-r5.2.9; permanent on the author's unit since 2026-12-06 |
 | `bluecave-ng13` | NG12 + security fixes for ASUS services, LED schedule, NTP server, custom DHCP options, DNS-over-TLS | 🔧 Built 2026-12-06, 8/8 QEMU tests; trial 16 ~1 h clean; released with NG14 |
 | `bluecave-ng14` | NG13 + fewer node ports, WireGuard client, SSH brute-force protection, syslog settings, pcre/libxml2 updates, lighttpd/samba backports | 🔧 Built 2026-12-06, 8/8 QEMU tests; on trial since 2026-12-06 (bank B); NG13 + NG14 to be released together |
+| `bluecave-ng15` | NG14 + backup/restore, health page, ad-blocking, samba 3.6, WireGuard client IPv6/port forwards, signed-release check | 🔧 Merged 2026-12-06, full build running |
 
 ## Before any flash
 

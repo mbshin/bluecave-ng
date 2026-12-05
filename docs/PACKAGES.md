@@ -16,7 +16,7 @@ _Collected 2026-11-27, updated 2026-12-04 (NG8). SWRT versions come from the loc
 | lighttpd | 1.4.39 + **NG14 backports** (CVE-2018-19052, escaping, header use-after-free, webdav) | 1.4.39 | Can't upgrade: prebuilt AiCloud modules depend on its structs | ~~P3~~ |
 | libevent | 2.0.21 | 2.0.21 | Same. On a node only lldpd links it (event core, no evdns) | — |
 | pcre | 8.31 → **8.45 (NG14)** | 8.31 | Only lighttpd/AiCloud link it; not running on a node | ~~P3~~ |
-| samba | 3.0.33 (smbd) / 3.5.8 (libsmbclient) + **NG14**: SMB1 write checks (CVE-2017-12163, CVE-2022-32742) | 3.5.8 / 3.6.x (OpenWrt) | Only if USB sharing is used. Badlock and CVE-2017-2619 remain until a 3.6 switch | P3 |
+| samba | 3.0.33 → **3.6.25 (NG15**, Merlin's patched tree + CVE-2017-2619, 2016-2123/2125, 2022-32742 backports; SMB2; NTLMv1 off) / 3.5.8 (libsmbclient for AiCloud) | 3.5.8 / 3.6.x | Only if USB sharing is used | ~~P3~~ |
 | iptables | 1.4.21 | 1.4.x / 1.8.11 | Keep 1.4.x (kernel 3.10) | — |
 | libxml2 | 2.7.7 → **2.13.9 (NG14)**, same `libxml2.so.2` | (in tree) | 2.14+ changes the soname | ~~P3~~ |
 | mbedtls | 2.6.0 | (not listed) | Used by what? Check | P2 |
