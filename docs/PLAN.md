@@ -67,7 +67,7 @@ Progress:
 - [x] NG10 (`bluecave-ng10`): update check against this project's releases, web UI / AiMesh firmware upgrade disabled (2026-12-05; released as ng10-r5.2.9)
 - [x] NG11 (`bluecave-ng11`): QR codes on the WireGuard page (permanent 2026-12-05; released as ng11-r5.2.9 2026-12-06)
 - [~] NG12 (`bluecave-ng12` @ `68fc8111ff`): the Firmware Upgrade page links to a newer NG release instead of ASUS's upgrade dialog. Page function tested in node (newer, latest, bad tag, empty); page script syntax-checked; full build OK (sha256 `737b64b8…`), elfcheck identical, 7/7 QEMU, page in the image syntax OK; trial 15 running since 2026-12-06 03:32
-- [~] NG13 (user: "apply all suggested"): security fixes from the ASUS-service audit (httpd login bypass in router mode, upload nvram allow-list, format string, IFTTT token CGI, QoS field validation, printer servers off by default, infosvr/wanduck bounds); LED off + night schedule; NTP server + custom DHCP options; DNS-over-TLS (stubby, router mode). Branches `ng13-sec`, `ng13-led`, `ng13-ntp`, `ng13-dot` on zeus01, to be merged into `bluecave-ng13`
+- [~] NG13 (user: "apply all suggested"): security fixes from the ASUS-service audit (httpd login bypass in router mode, upload nvram allow-list, format string, IFTTT token CGI, QoS field validation, printer servers off by default, infosvr/wanduck bounds); LED off + night schedule; NTP server + custom DHCP options; DNS-over-TLS (stubby, router mode). Merged into `bluecave-ng13` @ `f806bd12d` (one conflict in rc/ntp.c, both sides kept); full build running
 - [x] Release workflow runs the QEMU smoke tests (2026-12-04)
 - [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
 

@@ -2,9 +2,24 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG13 (in progress)
+## [Unreleased] — NG13 (`bluecave-ng13` @ `f806bd12d`, building)
 
-- Security fixes for ASUS's own services (web UI login bypass in router mode, and more), LED off / night schedule, NTP server, custom DHCP options, DNS-over-TLS. Details when merged
+Security fixes for ASUS's own services (from an audit of what listens on an AiMesh node):
+- **httpd: login bypass closed** (router mode; on a node the AiMesh check already blocked it). Details after release (`e3b57c00d`)
+- httpd: the VPN upload handler only sets its own two settings (`4b463ba27`)
+- infosvr: factory command feature compiled out, its buffer bounded (`b476a18e5`)
+- Format-string fixes across httpd, rc, shared and infosvr (11 files) (`64a23fd3b`)
+- IFTTT token page requires login; the token is never left empty. **IFTTT/Alexa account linking no longer works** (`1c9771a51`)
+- QoS: bandwidth limits and MACs validated before they reach the generated scripts (`d2cc046d3`)
+- **Printer servers (lpd, u2ec) off by default**; turn them on under USB → Printer Server (`4c3540e5c`)
+- wanduck: string handling bounded (`fe4112e80`)
+
+Features:
+- **LED off / night schedule** (Tools → Other Settings): ring and status light off always or during a daily window; survives reboots; not undone by the main router's brightness sync (`06fc98a0f`)
+- **NTP server for the LAN** (Administration → System, router mode), with optional redirect of LAN NTP to the router and DHCP option 42 (`e043a864b`)
+- **Custom DHCP options** (LAN → DHCP Server, router mode), strictly validated, bad lines skipped (`8fe131638`)
+- **DNS-over-TLS** (WAN page, router mode): stubby 0.4.3 / getdns 1.7.3 / libyaml 0.2.5 on OpenSSL 3.5, strict or opportunistic, presets for Cloudflare, Google, Quad9, CleanBrowsing, AdGuard, Mullvad (`9cc2f49d7`..`f806bd12d`)
+- Release workflow: 8th QEMU test (stubby, real DoT queries)
 
 ## [Unreleased] — NG12 (`bluecave-ng12`, on trial since 2026-12-06)
 

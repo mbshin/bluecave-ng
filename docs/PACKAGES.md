@@ -25,6 +25,8 @@ _Collected 2026-11-27, updated 2026-12-04 (NG8). SWRT versions come from the loc
 | **lldpd** | 0.9.8 (ASUS: `-s hostname`, bridge fix) | n/a | Runs on every AiMesh node. **NG7:** upstream fixes backported (CVE-2020-27827, CVE-2021-43612, CVE-2023-41910); not upgraded because AiMesh uses `lldpcli` and ASUS's `-s` clashes with upstream | ~~P1~~ |
 | **avahi** | 0.7 (ASUS: CNAME aliases, loopback) | n/a | mDNS, runs on nodes. **NG7:** 42 upstream avahi-core/common fixes backported (CVE-2017-6519, 2023 DoS bugs, CVE-2024-52615, parser bounds) | ~~P1~~ |
 | expat / jansson / libgcrypt | 2.0.1 / 2.7 / 1.5.1 | | expat only via avahi's local service files; jansson only lldpd (local JSON); libgcrypt only netatalk (USB, not running on a node) | — |
+| DNS-over-TLS | absent → **NG13**: getdns 1.7.3 (stub-only, static) with stubby 0.4.3, libyaml 0.2.5, on OpenSSL 3.5; only `/usr/sbin/stubby` installed (~150 KB in the image) | Merlin 384: getdns 1.5.2, stubby 0.3, libyaml 0.2.1 | Router mode only | — |
+| busybox ntpd | off → **NG13**: `CONFIG_NTPD` + server support for the LAN NTP server (router mode); ntpclient still does the router's own sync | Merlin 384: busybox ntpd | | — |
 | WireGuard | absent → **NG8**: wireguard-linux-compat module + wireguard-tools v1.0.20260223 | `wireguard-tools` 1.0.20210914 (plus kernel module on newer kernels) | Module built out of tree against the vendor 3.10.104 kernel; rc server via nvram `wgs_*`, no web UI yet. Module load and interface checked on the device; no handshake test yet | Feature |
 
 ## Porting reference: Merlin 384 branches
