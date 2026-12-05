@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG16 (`bluecave-ng16` @ `c5af710d0`, building)
+## [Unreleased] — NG16 (`bluecave-ng16` @ `c5af710d0`, built and QEMU-tested)
 
 - **SSH**: legacy algorithms pinned off in dropbear's build config, AES-GCM on, password-login switch can't lock you out when no key is set, optional idle timeout `sshd_idle_timeout` (`086dab615`)
 - **Kernel/network hardening** at boot (kptr/dmesg restrict, symlink/hardlink protection, no ICMP redirects or source routing, SYN cookies also on nodes); `nvram set ng_harden=0` turns it off (`7e84609e0`)
