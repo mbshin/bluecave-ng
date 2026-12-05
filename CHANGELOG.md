@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG15 (`bluecave-ng15` @ `4158fb8b0`, building)
+## [Unreleased] — NG15 (`bluecave-ng15` @ `4158fb8b0`, built and QEMU-tested)
 
 Features:
 - **Settings backup and restore** (Administration → Restore/Save/Upload Setting): scheduled or on-demand nvram + JFFS backups to `/jffs/backups` or a USB disk, newest 5 kept, files 0600; restore checks the model and refuses archives that write outside `/jffs`. Off by default; works on AiMesh nodes (`81f819890`)
