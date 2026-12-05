@@ -2,7 +2,8 @@ name: Release firmware (draft)
 
 # Builds a firmware commit, runs the QEMU smoke tests and creates a DRAFT
 # GitHub release with the .trx, its SHA-256, the static loader check, the
-# QEMU test log and the build log. A draft is not
+# QEMU test log, the build log, an SBOM with a CVE report and, with compare_to,
+# a comparison with an earlier release's image (docs/CI-CHECKS.md). A draft is not
 # public: review it, then publish it by hand on the Releases page.
 #
 # Signing (docs/SIGNING.md): if the repository secret RELEASE_SIGNING_KEY is
@@ -23,6 +24,10 @@ on:
       ng_ver:
         description: BLUECAVE_NG version number stamped into the image
         default: "1"
+      compare_to:
+        description: Optional release tag whose .trx the new image is compared with (scripts/imgdiff.py; attaches imgdiff.txt)
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -40,6 +45,7 @@ jobs:
       SRC_REF: ${{ inputs.ref }}
       TAG: ${{ inputs.tag }}
       NG_VER: ${{ inputs.ng_ver }}
+      COMPARE_TO: ${{ inputs.compare_to }}
     steps:
       - name: Validate inputs
         run: |
@@ -47,6 +53,7 @@ jobs:
           if [[ $SRC_REF =~ ^[0-9a-f]{7,39}$ ]]; then echo "short SHA: use the full 40-char SHA or a branch"; exit 1; fi
           [[ $TAG =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad tag"; exit 1; }
           [[ $NG_VER =~ ^[0-9]+$ ]] || { echo "bad ng_ver"; exit 1; }
+          [[ -z $COMPARE_TO || ( $COMPARE_TO =~ ^[A-Za-z0-9_.-]+$ && $COMPARE_TO != -* ) ]] || { echo "bad compare_to"; exit 1; }
 
       - name: Free disk space
         run: |
@@ -120,6 +127,51 @@ jobs:
           # pinned outside the workspace: the signing step checks nothing changed since
           echo "SUMS_SHA=$(sha256sum out/SHA256SUMS | cut -c1-64)" >> "$GITHUB_ENV"
 
+      # The checks below run before the QEMU step, while scripts/ is still as checked
+      # out (the QEMU step mounts the workspace into containers running the firmware's
+      # binaries). Their reports go to $RUNNER_TEMP/reports, outside the workspace.
+      # They are informational: they don't stop the release.
+      - name: Download comparison image
+        if: inputs.compare_to != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # data only: the .trx and its SHA256SUMS; nothing downloaded is executed
+          install -d "$RUNNER_TEMP/compare"
+          gh release download "$COMPARE_TO" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/compare" \
+            -p '3.0.0.4_*.trx' -p SHA256SUMS
+          (cd "$RUNNER_TEMP/compare" && sha256sum -c SHA256SUMS)
+
+      - name: Reproducibility check (imgdiff)
+        if: inputs.compare_to != ''
+        continue-on-error: true
+        run: |
+          install -d "$RUNNER_TEMP/reports"
+          OLD=$(ls "$RUNNER_TEMP"/compare/3.0.0.4_*.trx 2>/dev/null | head -1)
+          NEW=$(ls out/3.0.0.4_*.trx | head -1)
+          if [ -z "$OLD" ]; then echo "::warning::no .trx downloaded from $COMPARE_TO: no comparison"; exit 0; fi
+          rc=0
+          python3 -I scripts/imgdiff.py "$OLD" "$NEW" -o "$RUNNER_TEMP/reports/imgdiff.txt" > /dev/null || rc=$?
+          tail -9 "$RUNNER_TEMP/reports/imgdiff.txt" || true
+          { echo "### imgdiff vs $COMPARE_TO"; echo '```'; tail -9 "$RUNNER_TEMP/reports/imgdiff.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          case $rc in
+            0) ;;
+            1) echo "::warning::imgdiff: differences from $COMPARE_TO that are not build noise (expected if the source changed): see imgdiff.txt" ;;
+            *) echo "::warning::imgdiff failed (exit $rc)" ;;
+          esac
+
+      - name: SBOM and CVE report
+        continue-on-error: true
+        run: |
+          install -d "$RUNNER_TEMP/reports"
+          TRX=$(ls out/3.0.0.4_*.trx | head -1)
+          python3 -I scripts/sbom.py "$TRX" --src src -o "$RUNNER_TEMP/reports/sbom.json" -t "$RUNNER_TEMP/reports/sbom.txt"
+          # sends only package names and versions to api.osv.dev; never fails the release
+          python3 -I scripts/cvecheck.py "$RUNNER_TEMP/reports/sbom.json" -w docs/CVE-WAIVERS.md \
+            -o "$RUNNER_TEMP/reports/cve-report.txt" > /dev/null || echo "::warning::cvecheck failed"
+          head -6 "$RUNNER_TEMP/reports/cve-report.txt" || true
+
       - name: QEMU smoke tests
         run: |
           # the image's MIPS userspace under qemu-mips (scripts/qemu-smoke); any FAIL stops the release
@@ -181,5 +233,14 @@ jobs:
           ${SIGNOTE}
           - Changes: see [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)
           EOF
+          # informational reports, written outside the workspace before the QEMU step
+          REPORTS=()
+          for f in imgdiff.txt sbom.json cve-report.txt; do
+            [ -f "$RUNNER_TEMP/reports/$f" ] && REPORTS+=("$RUNNER_TEMP/reports/$f")
+          done
+          if [ -f "$RUNNER_TEMP/reports/imgdiff.txt" ]; then
+            echo "- Compared with ${COMPARE_TO}: $(grep '^result:' "$RUNNER_TEMP/reports/imgdiff.txt" | cut -d' ' -f2-) (\`imgdiff.txt\`, [docs/CI-CHECKS.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/CI-CHECKS.md))" >> notes.md
+          fi
           gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Blue Cave NG ${TAG}" \
-            --notes-file notes.md "$TRX" out/SHA256SUMS ${SIGFILE:+"$SIGFILE"} out/elfcheck.txt out/qemu-smoke.txt out/build.log
+            --notes-file notes.md "$TRX" out/SHA256SUMS ${SIGFILE:+"$SIGFILE"} out/elfcheck.txt out/qemu-smoke.txt out/build.log \
+            "${REPORTS[@]}"
