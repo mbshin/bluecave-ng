@@ -163,3 +163,4 @@
 | 2026-12-05 15:00 | ng10 release run failed at the new QEMU step: `avahi-mdns` used `ip netns add` (a mount), which Docker's AppArmor profile on GitHub runners blocks (zeus01 has no AppArmor). Test now holds the peer netns with `unshare -n sleep` and enters it via `/proc/<pid>/ns/net` (passes on zeus01); the workflow prints the last 20 lines of a failing test. Release re-run |
 | 2026-12-05 14:15 | **NG10 permanent** (user: "Permanent + release now"): `update_chk=0` on bank A; NG8 in bank B is the fallback |
 | 2026-12-05 ~15:50 | **ng10-r5.2.9 published** (Latest; includes NG9). GitHub image sha256 `e41a9adf…`; vs the trialled image only dates/hosts, `modules.dep`/tar ordering and `dh2048.pem` differ; elfcheck as ng8; 7/7 QEMU in the workflow |
+| 2026-12-05 18:40 | NG10 trial 13 capture done: 72 samples over 6 h clean (no reboot, segv 0, no oops in syslog, `eth1` up, `wlc=3/3` throughout, free 346–359 MB); result added to the ng10-r5.2.9 notes |
