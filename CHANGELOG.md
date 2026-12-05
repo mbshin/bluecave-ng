@@ -21,7 +21,7 @@ Features:
 - **DNS-over-TLS** (WAN page, router mode): stubby 0.4.3 / getdns 1.7.3 / libyaml 0.2.5 on OpenSSL 3.5, strict or opportunistic, presets for Cloudflare, Google, Quad9, CleanBrowsing, AdGuard, Mullvad (`9cc2f49d7`..`f806bd12d`)
 - Release workflow: 8th QEMU test (stubby, real DoT queries)
 
-## [Unreleased] — NG12 (`bluecave-ng12`, on trial since 2026-12-06)
+## [Unreleased] — NG12 (`bluecave-ng12`, permanent on the author's unit since 2026-12-06)
 
 - **Firmware Upgrade page** on NG: when *Check* finds a newer Blue Cave NG release, the page shows its tag with a link to the release instead of ASUS's "New Firmware Available" dialog, whose Upgrade button could only fail (web upgrades are refused since NG10). The tag is validated before it goes into the page (`a7bf7c007`)
 
