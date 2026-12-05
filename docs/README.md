@@ -19,7 +19,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 
 | Item | State |
 |---|---|
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → `bluecave-ng8` → `bluecave-ng9` (WireGuard page) → **`bluecave-ng10`** (safe update check; released, on the device) → `bluecave-ng11` (WireGuard QR codes, on trial) |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → `bluecave-ng8` → `bluecave-ng9` (WireGuard page) → **`bluecave-ng10`** (safe update check; released, on the device) → **`bluecave-ng11`** (WireGuard QR codes, on the device) |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
 | Device | **NG10** permanent on bank A since 2026-12-05; **NG8** on bank B (fallback) |
 | Releases | Public: ng1–ng4, [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5 (kernel) and NG6 (hostapd/wpa_supplicant)) [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) and **[ng10-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9) (Latest)**, which includes NG9 |
@@ -35,7 +35,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 ## Key facts
 
 - **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, runs **NG10** (`BLUECAVE_NG10_R5.2.9`, since 2026-12-05; NG8 from 2026-12-04; NG7 from 2026-12-03; was official 384_46630, before that 384_32948). It's a wireless AiMesh node under an ExpertWiFi EBG15.
-- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (A = NG10 permanent, B = NG11 on trial).
+- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (B = NG11 permanent, A = NG10 fallback).
 - **Kernel:** stays at **3.10.104**, because the vendor Wi-Fi and datapath blobs require it. The stock kernel was built with the same gcc 4.8.3 as our toolchain.
 - **Toolchain:** gcc 4.8.3 Linaro with uClibc 0.9.33.2. Host binaries are i386 and run under emulation on Apple Silicon.
 - **Merlin:** the `main` reference is 3006.102.9, which is Broadcom-only, so we take packages from it. The 384 branches share the Blue Cave's base.
