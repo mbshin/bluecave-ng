@@ -37,8 +37,8 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | `bluecave-ng9` | NG8 + WireGuard web page (VPN → WireGuard: clients, generated keys, downloadable configs) | 🔧 Built, QEMU-tested; 6 h trial clean 2026-12-04 (5 GHz backhaul stayed down, cable and 2.4 GHz up). Released only as part of ng10 |
 | **`bluecave-ng10`** | NG9 + update check against this project's releases (verified TLS, nothing sent); web UI / AiMesh firmware upgrade disabled | ✅ **Released [ng10-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9) (Latest)**; permanent on the author's unit since 2026-12-05 (bank A); update check and upgrade refusal checked on the device |
 | `bluecave-ng11` | NG10 + QR codes for WireGuard client configs | ✅ Released as ng11-r5.2.9; permanent on the author's unit since 2026-12-05 |
-| `bluecave-ng12` | NG11 + release link on the Firmware Upgrade page | ✅ Permanent on the author's unit since 2026-12-06; release after the 6 h check |
-| `bluecave-ng13` | NG12 + security fixes for ASUS services, LED schedule, NTP server, custom DHCP options, DNS-over-TLS | 🔧 Built 2026-12-06, 8/8 QEMU tests; trial after ng12 is released |
+| `bluecave-ng12` | NG11 + release link on the Firmware Upgrade page | ✅ Released as ng12-r5.2.9; permanent on the author's unit since 2026-12-06 |
+| `bluecave-ng13` | NG12 + security fixes for ASUS services, LED schedule, NTP server, custom DHCP options, DNS-over-TLS | 🔧 Built 2026-12-06, 8/8 QEMU tests; trial on the user's choice |
 
 ## Before any flash
 
