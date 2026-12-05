@@ -5,6 +5,12 @@
 #   scripts/trial-boot.sh <user@node> <image.trx>          # checks only
 #   scripts/trial-boot.sh <user@node> <image.trx> --yes    # write the other bank, arm, reboot
 #   scripts/trial-boot.sh <user@node> --rearm --yes        # other bank already holds it: arm + reboot
+#   scripts/trial-boot.sh --verify-only <image.trx>         # signature + image checks, no node contact
+#
+# Release images are checked first with scripts/verify-release.sh: SHA256SUMS
+# and SHA256SUMS.sig from the same release must sit next to the .trx and verify
+# with keys/release.pub (docs/SIGNING.md). For your own unsigned builds pass
+# --unsigned to skip that check (the CRC/layout/fit checks still run).
 #
 # Safety:
 # - the running bank stays the fallback: running B (update_chk=2) -> write A and
@@ -16,9 +22,11 @@
 #   restores the running bank's value and does NOT reboot
 # Any reboot or power cycle after the trial boot returns to the running bank.
 set -eu
-TARGET=$1; shift
-TRX=""; YES=0; REARM=0
-for a in "$@"; do case $a in --yes) YES=1;; --rearm) REARM=1;; *) TRX=$a;; esac; done
+TARGET=""; TRX=""; YES=0; REARM=0; UNSIGNED=0; VERIFY_ONLY=0; POS=()
+for a in "$@"; do case $a in --yes) YES=1;; --rearm) REARM=1;; --unsigned) UNSIGNED=1;; --verify-only) VERIFY_ONLY=1;;
+  -*) echo "unknown option: $a" >&2; exit 2;; *) POS+=("$a");; esac; done
+if [ $VERIFY_ONLY = 1 ]; then TRX=${POS[1]:-}; YES=0; REARM=0
+else TARGET=${POS[1]:-}; TRX=${POS[2]:-}; fi
 PORT=${PORT:-2022}; KEY=${KEY:-$HOME/.ssh/bluecave_rsa}
 BASE=(-p $PORT -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR)
 LEGACY=(-o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa)
@@ -26,16 +34,11 @@ node() { ssh "${BASE[@]}" "${LEGACY[@]}" "$TARGET" "$@"; }
 die() { echo "ABORT: $*" >&2; exit 1; }
 LEB=126976
 
-echo "== node state"
-STATE=$(node 'echo "fw=$(nvram get extendno) bank=$(sed -n "s/.*rootfsname=\([^ ]*\).*/\1/p" /proc/cmdline) update_chk=$(uboot_env --get --name update_chk) $(for v in /sys/class/ubi/ubi0_*; do printf "%s=%s " $(cat $v/name) $(cat $v/reserved_ebs); done) free_lebs=$(ubinfo /dev/ubi0 | sed -n "s/.*available logical eraseblocks: *\([0-9]*\).*/\1/p") tmp_kb=$(df /tmp | awk "NR==2{print \$4}")"') || die "can't reach $TARGET (official firmware expected)"
-echo "$STATE"
-if [[ $STATE == *bank=rootfsB* && $STATE == *update_chk=2\ * ]]; then NEW=A; ARM=3; KEEP=2
-elif [[ $STATE == *bank=rootfsA* && $STATE == *update_chk=0\ * ]]; then NEW=B; ARM=1; KEEP=0
-else die "running bank and update_chk don't match a committed state (B+2 or A+0); check by hand first"; fi
-echo "running bank stays the fallback; trial image goes to bank $NEW (update_chk=$ARM)"
-
 if [ $REARM = 0 ]; then
   [ -f "$TRX" ] || die "image not found: $TRX"
+  echo "== signature"
+  if [ $UNSIGNED = 1 ]; then echo "skipped (--unsigned): only for your own builds"
+  else "${0:A:h}/verify-release.sh" "$TRX" || die "release verification failed (own unsigned build? use --unsigned)"; fi
   WORK=$(mktemp -d); trap 'rm -rf $WORK' EXIT
   echo "== image checks"
   CHECK=$(python3 - "$TRX" "$WORK/fullimage.img" <<'EOF'
@@ -55,6 +58,19 @@ print(f"rootfs_lebs={math.ceil(used/LEB)} kernel_lebs={math.ceil(ksz/LEB)} size=
 EOF
 ) || die "image check failed"
   echo "$CHECK"
+fi
+if [ $VERIFY_ONLY = 1 ]; then echo "== verify-only OK (node not contacted; bank fit is checked on a real run)"; exit 0; fi
+[ -n "$TARGET" ] || die "usage: $0 <user@node> <image.trx> [--yes] | <user@node> --rearm --yes | --verify-only <image.trx>"
+
+echo "== node state"
+STATE=$(node 'echo "fw=$(nvram get extendno) bank=$(sed -n "s/.*rootfsname=\([^ ]*\).*/\1/p" /proc/cmdline) update_chk=$(uboot_env --get --name update_chk) $(for v in /sys/class/ubi/ubi0_*; do printf "%s=%s " $(cat $v/name) $(cat $v/reserved_ebs); done) free_lebs=$(ubinfo /dev/ubi0 | sed -n "s/.*available logical eraseblocks: *\([0-9]*\).*/\1/p") tmp_kb=$(df /tmp | awk "NR==2{print \$4}")"') || die "can't reach $TARGET (official firmware expected)"
+echo "$STATE"
+if [[ $STATE == *bank=rootfsB* && $STATE == *update_chk=2\ * ]]; then NEW=A; ARM=3; KEEP=2
+elif [[ $STATE == *bank=rootfsA* && $STATE == *update_chk=0\ * ]]; then NEW=B; ARM=1; KEEP=0
+else die "running bank and update_chk don't match a committed state (B+2 or A+0); check by hand first"; fi
+echo "running bank stays the fallback; trial image goes to bank $NEW (update_chk=$ARM)"
+
+if [ $REARM = 0 ]; then
   RL=${${CHECK#*rootfs_lebs=}%% *}; KL=${${CHECK#*kernel_lebs=}%% *}; SZ=${${CHECK#*size=}%% *}; SHA=${CHECK#*sha256=}
   RA=${${STATE#*rootfs$NEW=}%% *}; KA=${${STATE#*kernel$NEW=}%% *}; FREE=${${STATE#*free_lebs=}%% *}; TMP=${${STATE#*tmp_kb=}%% *}
   [ $RL -le $(( RA + FREE )) ] || die "rootfs needs $RL LEBs, bank $NEW has $RA + $FREE free"

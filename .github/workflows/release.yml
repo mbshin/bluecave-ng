@@ -4,6 +4,12 @@ name: Release firmware (draft)
 # GitHub release with the .trx, its SHA-256, the static loader check, the
 # QEMU test log and the build log. A draft is not
 # public: review it, then publish it by hand on the Releases page.
+#
+# Signing (docs/SIGNING.md): if the repository secret RELEASE_SIGNING_KEY is
+# set, SHA256SUMS is signed (Ed25519) and SHA256SUMS.sig is attached; the
+# signature must verify with keys/release.pub or the release fails. Without the
+# secret (forks) the release is built unsigned. keys/release.pub is also
+# compiled into the firmware so its update check can verify new releases.
 
 on:
   workflow_dispatch:
@@ -64,15 +70,28 @@ jobs:
           sudo chown -R 1000:1000 src
           mkdir -p out && sudo chown 1000:1000 out
 
+      - name: Release public key for the firmware
+        run: |
+          # raw 32-byte Ed25519 key as hex for the update check (BLUECAVE_NG_PUBKEY); empty if none committed
+          if [ -f keys/release.pub ]; then
+            der=$(openssl pkey -pubin -in keys/release.pub -outform DER | od -An -v -tx1 | tr -d ' \n')
+            [[ ${#der} == 88 && $der == 302a300506032b6570032100* ]] || { echo "keys/release.pub is not an Ed25519 public key"; exit 1; }
+            echo "BLUECAVE_NG_PUBKEY=${der:24}" >> "$GITHUB_ENV"
+            echo "release key: ${der:24}"
+          else
+            echo "BLUECAVE_NG_PUBKEY=" >> "$GITHUB_ENV"
+            echo "::notice::no keys/release.pub: the firmware's update check won't verify signatures"
+          fi
+
       - name: Build (make bluecave)
         run: |
           set -o pipefail
           docker run --rm --name bluecave-builder \
             -v "$PWD/src":/home/builder/src -v "$PWD/out":/out \
-            -e BLUECAVE_NG_VER="$NG_VER" bluecave-build bash -c '
+            -e BLUECAVE_NG_VER="$NG_VER" -e BLUECAVE_NG_PUBKEY="$BLUECAVE_NG_PUBKEY" bluecave-build bash -c '
               set -eo pipefail
               cd src/release/src-lantiq
-              make bluecave BLUECAVE_NG_VER="$BLUECAVE_NG_VER" 2>&1 | tee /out/build.log
+              make bluecave BLUECAVE_NG_VER="$BLUECAVE_NG_VER" ${BLUECAVE_NG_PUBKEY:+BLUECAVE_NG_PUBKEY="$BLUECAVE_NG_PUBKEY"} 2>&1 | tee /out/build.log
               find . -maxdepth 3 -name "3.0.0.4_*.trx" -newer Makefile -exec cp -v {} /out/ \;'
 
       - name: Static loader check
@@ -87,6 +106,8 @@ jobs:
           # libcrypto.so.3 needs libatomic.so.1 (see docs/OPENSSL-ABI.md §6); fail if missing
           if grep -q "libatomic.so.1:" out/elfcheck.txt; then echo "libatomic.so.1 missing"; exit 1; fi
           (cd out && sha256sum 3.0.0.4_*.trx > SHA256SUMS && cat SHA256SUMS)
+          # pinned outside the workspace: the signing step checks nothing changed since
+          echo "SUMS_SHA=$(sha256sum out/SHA256SUMS | cut -c1-64)" >> "$GITHUB_ENV"
 
       - name: QEMU smoke tests
         run: |
@@ -109,18 +130,41 @@ jobs:
           done
           exit $fail
 
+      - name: Sign SHA256SUMS
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          if [ -z "$RELEASE_SIGNING_KEY" ]; then
+            echo "::warning::RELEASE_SIGNING_KEY is not set: this release is NOT signed"
+            exit 0
+          fi
+          # sign only what this job built and tested, with the committed scripts and key
+          # (the QEMU step mounts the workspace read-write into a container)
+          git diff --quiet HEAD -- scripts keys || { echo "scripts/ or keys/ changed during the job"; exit 1; }
+          [ "$(sha256sum out/SHA256SUMS | cut -c1-64)" = "$SUMS_SHA" ] || { echo "SHA256SUMS changed since it was made"; exit 1; }
+          (cd out && sha256sum -c SHA256SUMS)
+          scripts/sign-release.sh out
+
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TRX=$(ls out/3.0.0.4_*.trx | head -1)
+          if [ -f out/SHA256SUMS.sig ]; then
+            SIGNOTE="- Signature: \`SHA256SUMS.sig\` (Ed25519 over \`SHA256SUMS\`, key [keys/release.pub](https://github.com/${GITHUB_REPOSITORY}/blob/main/keys/release.pub)). Verify before flashing: [docs/SIGNING.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/SIGNING.md)"
+            SIGFILE=out/SHA256SUMS.sig
+          else
+            SIGNOTE="- Signature: **none** (built without the release signing key)"
+            SIGFILE=""
+          fi
           cat > notes.md <<EOF
           **Experimental. Tested on one Blue Cave only. No warranty.** Read [docs/FLASHING.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/FLASHING.md) first: take a full NAND backup and use the one-shot trial boot (\`update_chk\`), not the web UI upgrade.
 
           - Firmware source: [${SRC_REPO}@${SRC_SHA}](https://github.com/${SRC_REPO}/commit/${SRC_FULL_SHA})
           - Image: \`$(basename "$TRX")\`
           - SHA-256: \`$(cut -d' ' -f1 out/SHA256SUMS)\`
+          ${SIGNOTE}
           - Changes: see [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)
           EOF
           gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Blue Cave NG ${TAG}" \
-            --notes-file notes.md "$TRX" out/SHA256SUMS out/elfcheck.txt out/qemu-smoke.txt out/build.log
+            --notes-file notes.md "$TRX" out/SHA256SUMS ${SIGFILE:+"$SIGFILE"} out/elfcheck.txt out/qemu-smoke.txt out/build.log

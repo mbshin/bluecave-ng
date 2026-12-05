@@ -50,6 +50,17 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 - [ ] Optional but strongly recommended: **UART console** (3.3 V, `ttyLTQ0` 115200 8N1) so a failed boot can be recovered.
 - [ ] Know the recovery path. ASUS **Rescue Mode**: power off, hold Reset, power on and keep holding until the LED blinks slowly. Then use the ASUS Firmware Restoration utility or TFTP to `192.168.1.1` with stock `3.0.0.4.384.46630`. Test this **with the stock image first**, if possible.
 
+## Verify the download
+
+Releases are signed (see [SIGNING.md](SIGNING.md)): download the `.trx`, `SHA256SUMS` and `SHA256SUMS.sig` of the same release into one directory and check them before anything else:
+
+```sh
+scripts/verify-release.sh path/to/3.0.0.4_….trx          # or the openssl/sha256sum commands in SIGNING.md
+scripts/trial-boot.sh --verify-only path/to/3.0.0.4_….trx # same, plus CRC/layout checks; no router needed
+```
+
+Releases up to ng14 predate signing and only have `SHA256SUMS`. For them, and for your own builds, use `--unsigned` with `trial-boot.sh`.
+
 ## How to flash
 
 1. Download the artifact: Actions → run → **bluecave-&lt;sha&gt;** → unzip → `*.trx`.
@@ -89,7 +100,10 @@ The NAND has kernelA/rootfsA and kernelB/rootfsB on UBI. The updater writes the 
 scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx          # dry run: node + image checks only
 scripts/trial-boot.sh <admin-user>@<bluecave-ip> image.trx --yes    # upload, verify, write the other bank, arm, reboot
 scripts/trial-boot.sh <admin-user>@<bluecave-ip> --rearm --yes      # the other bank already holds the image: arm + reboot
+scripts/trial-boot.sh --verify-only image.trx                         # signature + image checks only, no router
 ```
+
+Before contacting the node it verifies the release signature with `scripts/verify-release.sh`. `SHA256SUMS` and `SHA256SUMS.sig` must sit next to the `.trx`. If verification fails, it aborts. Pass `--unsigned` for your own builds or for pre-signing releases.
 
 The running bank is the fallback. Running B with `update_chk=2`: it writes A and arms `update_chk=3`. Running A with `update_chk=0`: it writes B and arms `update_chk=1`. Any other state: it refuses. It checks the `.trx` CRC, layout and fit (against the target bank's volumes + free LEBs), verifies size + SHA-256 on the node, and after `upgrade` immediately sets and reads back the one-shot value. If arming fails it restores the running bank's value and doesn't reboot. To keep a good trial, set `update_chk` to the new bank's permanent value (0 = A, 2 = B) on the running node. Run `scripts/trial-capture.sh` alongside it. The steps it automates are below.
 
