@@ -12,7 +12,8 @@ Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each r
 
 | Release | Contents | Tested (author's unit: AiMesh node, wired backhaul) |
 |---|---|---|
-| [**ng8-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) (latest) | NG7 + **WireGuard server** (module + `wg`, nvram-driven, off by default), **DNSFilter**, remaining **Merlin user hooks**, **Tools → Other Settings** page; for router-mode users | Permanent on the author's unit since 2026-12-04 after a clean 6 h trial; WireGuard module/interface checked on the device. Not tested: WireGuard handshake, router mode, new pages in a browser |
+| [**ng10-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9) (latest) | NG8 + **WireGuard web page** (VPN → WireGuard: clients, router-generated keys, downloadable configs; NG9), **safe update check** against this project's releases (verified TLS, nothing sent) and **web UI / AiMesh firmware upgrade disabled** (NG10) | Permanent on the author's unit since 2026-12-05; NG9 6 h trial clean; update check and upgrade refusal checked on the device; QEMU tests in the release workflow. Not tested: the WireGuard page in a browser, a WireGuard handshake, router mode |
+| [**ng8-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) | NG7 + **WireGuard server** (module + `wg`, nvram-driven, off by default), **DNSFilter**, remaining **Merlin user hooks**, **Tools → Other Settings** page; for router-mode users | Permanent on the author's unit 2026-12-04 to 2026-12-05 after a clean 6 h trial; WireGuard module/interface checked on the device. Not tested: WireGuard handshake, router mode, new pages in a browser |
 | [**ng7-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) | NG4 + **kernel** 3.10.105–108 stable fixes, SegmentSmack/FragmentSmack, FragAttacks; **hostapd/wpa_supplicant** CVE fixes; **lldpd** and **avahi** upstream security fixes (backported) | Permanent 2026-12-03 to 2026-12-04 (~1 h 55 min capture clean, then replaced by the NG8 trial). Backhauls, lldpd neighbors and mDNS checked on the device |
 | [**ng4-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng4-r5.2.9) | NG3 + **openvpn 2.7.9** (2.4-compatible defaults), **sqlite 3.42.0**, busybox security fixes | Running permanently since 2026-12-02; openvpn starts on the device. VPN server, dnsmasq, miniupnpd only run in router mode: QEMU-tested |
 | [**ng3-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng3-r5.2.9) | NG2 + **curl 8.17.0**, **zlib 1.3.2**, **miniupnpd 2.3.11** | Running permanently since 2026-12-01; HTTPS with curl 8.17 checked on the device. miniupnpd only runs in router mode: QEMU-tested |
@@ -21,9 +22,9 @@ Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each r
 
 Not tested in any release: router mode, USB, VPN server, upgrading through the web UI. The web UI shows the version as `…BLUECAVE_NG<n>_R5.2.9-g<commit>`.
 
-### NG8 features (router mode, all off by default)
+### Router-mode features (NG8 and later, all off by default)
 
-- **WireGuard server** (no web page yet; over SSH). The router makes its own key pair on first start:
+- **WireGuard server**: since ng10, set it up in the web UI under **VPN → WireGuard** (add a client, *Apply*, then open its *Config* to copy or download it). Over SSH instead, the router makes its own key pair on first start:
   ```sh
   nvram set wgs_enable=1 wgs_addr=10.6.0.1/24 wgs_port=51820; nvram commit
   mkdir -p /jffs/configs/wireguard        # one [Peer] block per client (wg setconf format)
@@ -32,6 +33,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
   nvram get wgs_pub                       # server public key for the client
   ```
   Client: `Address = 10.6.0.2/32`, endpoint = the router's WAN address (or DDNS name) port 51820, `AllowedIPs = 10.6.0.0/24` plus your LAN, or `0.0.0.0/0` for all traffic. The firewall opens the port and NATs tunnel traffic to the WAN. Not yet tested with a real peer; reports welcome.
+- **Firmware updates** (ng10+): *Administration → Firmware Upgrade → Check* tells you when a newer Blue Cave NG release exists; install it with the trial boot ([docs/FLASHING.md](docs/FLASHING.md)). Upgrading from the web UI is disabled.
 - **DNSFilter**: web UI → *LAN* → *DNSFilter*.
 - **Tools → Other Settings**: TCP connection limit and conntrack timeouts.
 - **Merlin user scripts**: `/jffs/scripts/*` and `/jffs/configs/*` hooks as in Asuswrt-Merlin 384 (turn on *Administration → System → Enable JFFS custom scripts and configs*).
@@ -41,7 +43,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | Repo | Contents |
 |---|---|
 | **this repo** | Docs, Docker build environment, build, check, trial-boot and release scripts |
-| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng8`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng8) = NG8 (released), [`bluecave-ng9`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng9) = NG9 (in progress: WireGuard web page), [`bluecave-ng10`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng10) = NG10 (in progress: safe update check), [`bluecave-ng11`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng11) = NG11 (in progress: WireGuard QR codes), [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (released; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
+| [mbshin/bluecave-asuswrt](https://github.com/mbshin/bluecave-asuswrt) | Firmware source: a fork of SWRT-dev/bluecave-asuswrt. Branches: [`bluecave-ng8`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng8) = NG8 (released), [`bluecave-ng9`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng9) = NG9 (WireGuard web page; released in ng10), [`bluecave-ng10`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng10) = NG10 (released), [`bluecave-ng11`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng11) = NG11 (in progress: WireGuard QR codes), [`bluecave-ng7`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng7) = NG7 (released; includes NG5 [`bluecave-ng5`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng5) and NG6 [`bluecave-ng6`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng6)), [`bluecave-ng4`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng4) = NG4, [`bluecave-ng3`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng3) = NG3, [`bluecave-ng2`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng2) = NG2, [`bluecave-ng-ossl35`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng-ossl35) = NG1, [`bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng) = dropbear/SSH work on OpenSSL 1.0 |
 
 ## Status
 
@@ -58,10 +60,10 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
-| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG8 permanent since 2026-12-04** (bank B); NG10 on one-shot trial in bank A |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG10 permanent since 2026-12-05** (bank A), NG8 in bank B as fallback |
 | **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
-| **WireGuard web page** (clients, generated keys, downloadable configs) | 🔧 NG9: 6 h trial clean; ships with NG10 |
-| **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | 🔧 NG10 (`bluecave-ng10`): on trial on the author's unit since 2026-12-05; checked on the device |
+| **WireGuard web page** (clients, generated keys, downloadable configs) | ✅ NG9, released in ng10 |
+| **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | ✅ NG10 |
 | **QR codes** for WireGuard client configs | 🔧 NG11 (`bluecave-ng11`): built and QEMU-tested, not yet trialled |
 | Merlin traffic history (cstats), Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have) |
 | Remaining old packages (samba, lighttpd, pcre, libgcrypt, iptables, …) | Not used on an AiMesh node (router-mode or USB services); left as they are |
