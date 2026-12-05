@@ -102,6 +102,7 @@ jobs:
                  sh -c "apk add -q qemu-mips $p >/dev/null && sh /w/scripts/qemu-smoke/$n.sh" >> out/qemu-smoke.txt 2>&1; then
               tail -1 out/qemu-smoke.txt
             else
+              tail -20 out/qemu-smoke.txt
               echo "$n: FAILED" | tee -a out/qemu-smoke.txt; fail=1
             fi
           done

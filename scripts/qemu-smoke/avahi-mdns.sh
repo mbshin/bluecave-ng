@@ -17,12 +17,16 @@ set -eu
 R=${ROOT:-/w/newroot}
 Q="qemu-mips -L $R -E LD_LIBRARY_PATH=/lib:/usr/lib"
 fail=0
-# peer end in its own netns (nsenter: `ip -n`/`ip netns exec` remount /sys,
-# which rootless Docker refuses)
-N="nsenter --net=/var/run/netns/peer"
-ip netns add peer
+# peer end in its own netns, held by a sleeping process and entered through
+# /proc (no mounts: `ip netns add` needs one, which Docker's AppArmor profile
+# on GitHub runners blocks; `ip -n`/`ip netns exec` remount /sys, which
+# rootless Docker refuses)
+unshare -n sleep 600 & P=$!
+sleep 1
+N="nsenter --net=/proc/$P/ns/net"
+trap 'kill $P 2>/dev/null' EXIT
 ip link add va0 type veth peer name va1
-ip link set va1 netns peer
+ip link set va1 netns $P
 ip addr add 10.77.0.1/24 dev va0; ip link set va0 up multicast on
 $N ip addr add 10.77.0.2/24 dev va1; $N ip link set va1 up multicast on; $N ip link set lo up
 $N ip route add 224.0.0.0/4 dev va1
