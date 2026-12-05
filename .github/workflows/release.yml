@@ -94,7 +94,8 @@ jobs:
           fail=0
           : > out/qemu-smoke.txt
           for t in "openvpn-compat:openssl" "dnsmasq-router:bind-tools" "curl-https:" "miniupnpd-config:" \
-                   "lldpd-frames:python3 iproute2" "avahi-mdns:python3 iproute2" "wireguard-tools:"; do
+                   "lldpd-frames:python3 iproute2" "avahi-mdns:python3 iproute2" "wireguard-tools:" \
+                   "stubby-dot:bind-tools"; do
             n=${t%%:*}; p=${t#*:}
             echo "== $n" | tee -a out/qemu-smoke.txt
             if docker run --rm --user 0 --cap-add NET_ADMIN --cap-add NET_RAW --cap-add SYS_ADMIN \

@@ -17,6 +17,7 @@ docker run --rm --user 0 -v $PWD:/w:Z alpine:3.20 sh -c 'apk add -q qemu-mips &&
 | `lldpd-frames.sh` | lldpd + lldpcli on a veth pair with well-formed and malformed LLDP/CDP/SONMP frames (NG7 backports) |
 | `avahi-mdns.sh` | avahi-daemon with an AiMesh node's config and ASUS aliases: startup, aliases, survives (qemu-user drops `IP_PKTINFO`, so the packet parser isn't covered) |
 | `wireguard-tools.sh` | `wg` key generation, `wireguard.ko` present without vermagic, rc service (NG8; the kernel side only on the device) |
+| `stubby-dot.sh` | stubby (DNS-over-TLS, NG13): config check, real DoT queries to 1.1.1.1 with strict authentication, wrong-hostname rejection. Needs network; skipped on images without stubby |
 | `shim10-abi-test.c` | The OpenSSL 1.0 ABI as the prebuilt blobs use it (DT_NEEDED on `lib*.so.1.0.0` first). Cross-compile with the tree's toolchain, linking `libssl.so.1.0.0 libcrypto.so.1.0.0 libssl.so.3 libcrypto.so.3` in that order. Don't use `--unresolved-symbols=ignore-*`: on non-PIC MIPS that binds calls to address 0 |
 
 None of this proves the image boots (kernel, nvram, radios, AiMesh). It only proves userspace loads and the crypto works.
