@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-05: the author's Blue Cave runs **NG11 from bank B** (permanent, `update_chk=2`) with **NG10 in bank A** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-05: the author's Blue Cave runs **NG11 from bank B** (permanent, `update_chk=2`) with **NG12 on trial in bank A** (booted once; any reboot returns to NG11). Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
