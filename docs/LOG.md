@@ -159,3 +159,4 @@
 | 2026-12-05 ~03:00 | Node rebooted on its own (back to NG8, as designed) and got a new DHCP address; found by the user |
 | 2026-12-05 12:35 | **NG10 trial 13** (user: "Switch to NG10 trial now"): bank A (NG9 overwritten), boot OK 12:38; on the device the update check reached GitHub with verified TLS (flag 3 = latest) and `webs_upgrade.sh` refused. 6 h capture started |
 | 2026-12-05 12:45 | Backhaul state is not firmware-dependent: NG7/NG8 trials `wlc=2/2`, NG9 `2/3`, NG8 after the 03:00 reboot `3/3`, NG10 `3/3` (cable only, like official). AiMesh/EBG15 decides per boot; not a regression |
+| 2026-12-05 13:00 | **NG11** (user: "Later, as NG11"): QR codes on the WireGuard page with qrcode-generator 2.0.4 (MIT; npm tarball integrity-checked, reviewed: no network/eval), `85479fabe3`. Full build OK, elfcheck identical, 7/7 QEMU; QR generation tested in node with the original and the build-minified library |

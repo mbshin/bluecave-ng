@@ -65,6 +65,7 @@ Progress:
 - [x] NG8 (`bluecave-ng8`): WireGuard server, DNSFilter, remaining Merlin 384 user hooks, Tools → Other Settings (2026-12-04; released as ng8-r5.2.9)
 - [~] NG9 (`bluecave-ng9`): WireGuard web page with client management. 6 h trial clean; released with NG10
 - [~] NG10 (`bluecave-ng10`): update check against this project's releases, web UI / AiMesh firmware upgrade disabled. On trial since 2026-12-05 (includes NG9)
+- [~] NG11 (`bluecave-ng11`): QR codes on the WireGuard page. Built, QEMU-tested; trial after the ng10 release
 - [x] Release workflow runs the QEMU smoke tests (2026-12-04)
 - [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
 
