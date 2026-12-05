@@ -2,6 +2,16 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG16 (`bluecave-ng16` @ `c5af710d0`, building)
+
+- **SSH**: legacy algorithms pinned off in dropbear's build config, AES-GCM on, password-login switch can't lock you out when no key is set, optional idle timeout `sshd_idle_timeout` (`086dab615`)
+- **Kernel/network hardening** at boot (kptr/dmesg restrict, symlink/hardlink protection, no ICMP redirects or source routing, SYN cookies also on nodes); `nvram set ng_harden=0` turns it off (`7e84609e0`)
+- **Softcenter removed** (SWRT app store; the source of NG13's login bypass) and **AiCloud removed** (lighttpd, WebDAV, Smart Sync): image 2.7 MB smaller, 275 files fewer (`7f9280ccf`, `5c2840305`)
+- **Samba page**: SMB protocol (SMB1+SMB2 / SMB2 only / SMB1 only), NTLMv1 switch, master browser and WINS options (`d7d0765ba`)
+- **Tools → Traffic** (router mode): per-device traffic counts that include hardware-accelerated flows, today / month / history (`235869585`)
+- **WPA3** (opt-in, separate build flag `NG_WPA3=y`, off in normal builds): WPA2/WPA3 mixed or WPA3-only on the main 2.4/5 GHz networks, with hostapd's Dragonblood fixes backported (`f3eb2e8b3`)
+- Not in NG16: netatalk (Time Machine) and minidlna (media server) security fixes; the work was stopped by the model's safeguards and remains to be done
+
 ## [Unreleased] — NG15 (`bluecave-ng15` @ `4158fb8b0`, built and QEMU-tested)
 
 Features:
@@ -15,7 +25,7 @@ Security:
 - **samba 3.0.33 → 3.6.25** (Merlin's patched tree) with backports for CVE-2017-2619 (symlink race), CVE-2016-2123/2125 and CVE-2022-32742; SMB2 support; NTLMv1 and LANMAN off by default (`15c9cfcf4`..`2a8ba103d`)
 - **Fixed: root command injection through samba account names and passwords**: smbpasswd was called through a shell; now called directly, in both samba builds (`2a8ba103d`)
 
-## [Unreleased] — NG14 (`bluecave-ng14` @ `bab09de62`, on trial since 2026-12-06; to be released together with NG13)
+## [ng14-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng14-r5.2.9) — 2026-12-06 — NG14 (`bluecave-ng14` @ `bab09de62`; includes NG13)
 
 Fewer open ports on an AiMesh node:
 - Lantiq's Wi-Fi log server (tcp 2008, no login) only starts with `wave_logserver=1` (`e733b7fdd`)
@@ -35,7 +45,7 @@ Security updates for USB / AiCloud packages:
 Fixes:
 - WireGuard server: its masquerade rule was lost when the nat table was restored (NG8 bug) (`769f3cb5f`)
 
-## [Unreleased] — NG13 (`bluecave-ng13` @ `f806bd12d`, on trial since 2026-12-06)
+## NG13 (`bluecave-ng13` @ `f806bd12d`; released in ng14-r5.2.9)
 
 Security fixes for ASUS's own services (from an audit of what listens on an AiMesh node):
 - **httpd: login bypass closed** (router mode; on a node the AiMesh check already blocked it). Details after release (`e3b57c00d`)

@@ -71,7 +71,7 @@ Progress:
 - [~] NG14 (user: "apply all suggested"; release together with NG13): fewer node ports, WireGuard client, SSH brute-force protection, remote syslog settings, pcre 8.45, libxml2 2.13.9, lighttpd and samba backports, WireGuard server NAT fix. Four agents (`ng14-ports`, `ng14-wgc`, `ng14-usb`, `ng14-extras`) merged into `bluecave-ng14` @ `bab09de62`; full build OK (sha256 `2ecf566c…`), elfcheck identical, 8/8 QEMU, lighttpd traversal refused (403) with the image's binary; next a trial. Open: samba 3.6 switch
 - [~] NG15 (user: "All six"): backup/restore, Health page, DNS ad-blocking, samba 3.6.25, WireGuard client IPv6 + port forwards, signed releases. Six agents (`ng15-*`) merged into `bluecave-ng15` @ `4158fb8b0` (additive conflicts in rc Makefile/services.c/rc.h, both sides kept); full build OK (sha256 `b1eac9ad…`, 352 KB smaller than NG14), elfcheck identical, 8/8 QEMU; image's smbd 3.6.25 served a file over SMB1 under QEMU. Signing needs the owner's key
 - [x] Release workflow runs the QEMU smoke tests (2026-12-04)
-- [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages
+- [ ] Not planned: Merlin Wi-Fi survey, VPN status pages (per-device traffic: NG16)
 
 Order is by exposure on the WAN and LAN.
 
