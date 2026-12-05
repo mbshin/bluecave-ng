@@ -65,7 +65,7 @@ Progress:
 - [x] NG8 (`bluecave-ng8`): WireGuard server, DNSFilter, remaining Merlin 384 user hooks, Tools → Other Settings (2026-12-04; released as ng8-r5.2.9)
 - [x] NG9 (`bluecave-ng9`): WireGuard web page with client management (released in ng10)
 - [x] NG10 (`bluecave-ng10`): update check against this project's releases, web UI / AiMesh firmware upgrade disabled (2026-12-05; released as ng10-r5.2.9)
-- [~] NG11 (`bluecave-ng11`): QR codes on the WireGuard page. Built, QEMU-tested; trial 14 from 2026-12-05 18:42, **permanent** 19:13 (user: "ng11 permanent"), release notes drafted; release pending the user's choice
+- [x] NG11 (`bluecave-ng11`): QR codes on the WireGuard page (permanent 2026-12-05; released as ng11-r5.2.9 2026-12-06)
 - [~] NG12 (`bluecave-ng12` @ `68fc8111ff`): the Firmware Upgrade page links to a newer NG release instead of ASUS's upgrade dialog. Page function tested in node (newer, latest, bad tag, empty); page script syntax-checked; full build OK (sha256 `737b64b8…`), elfcheck identical, 7/7 QEMU, page in the image syntax OK; trial on the user's choice
 - [x] Release workflow runs the QEMU smoke tests (2026-12-04)
 - [ ] Not planned: Merlin cstats traffic history, Wi-Fi survey, VPN status pages

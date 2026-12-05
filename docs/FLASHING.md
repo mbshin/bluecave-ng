@@ -36,7 +36,7 @@ The user can't rewire or change the network. (2026-11-29: the Blue Cave turned o
 | **`bluecave-ng8`** | NG7 + WireGuard server, DNSFilter, Merlin user hooks, Other Settings page (all off by default) | ✅ Released [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9); 6 h trial clean, permanent 2026-12-04, now the fallback (bank B); `wireguard.ko` load and `wg0` create/configure checked on the device. Not tested: handshake with a peer, router mode, DNSFilter |
 | `bluecave-ng9` | NG8 + WireGuard web page (VPN → WireGuard: clients, generated keys, downloadable configs) | 🔧 Built, QEMU-tested; 6 h trial clean 2026-12-04 (5 GHz backhaul stayed down, cable and 2.4 GHz up). Released only as part of ng10 |
 | **`bluecave-ng10`** | NG9 + update check against this project's releases (verified TLS, nothing sent); web UI / AiMesh firmware upgrade disabled | ✅ **Released [ng10-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9) (Latest)**; permanent on the author's unit since 2026-12-05 (bank A); update check and upgrade refusal checked on the device |
-| `bluecave-ng11` | NG10 + QR codes for WireGuard client configs | ✅ Permanent on the author's unit since 2026-12-05; not yet released |
+| `bluecave-ng11` | NG10 + QR codes for WireGuard client configs | ✅ Released as ng11-r5.2.9; permanent on the author's unit since 2026-12-05 |
 
 ## Before any flash
 

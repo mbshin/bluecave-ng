@@ -6,7 +6,7 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 
 - **Firmware Upgrade page** on NG: when *Check* finds a newer Blue Cave NG release, the page shows its tag with a link to the release instead of ASUS's "New Firmware Available" dialog, whose Upgrade button could only fail (web upgrades are refused since NG10). The tag is validated before it goes into the page (`a7bf7c007`)
 
-## [Unreleased] — NG11 (`bluecave-ng11`, permanent on the author's unit since 2026-12-05)
+## [ng11-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng11-r5.2.9) — 2026-12-06 — NG11 (`bluecave-ng11` @ `85479fabe3`)
 
 - **QR code** for each WireGuard client config on the WireGuard page, for the phone apps' "Create from QR code". Library: qrcode-generator 2.0.4 (MIT, unmodified, integrity-checked npm tarball) as `www/js/qrcode.js` (`85479fabe3`)
 
