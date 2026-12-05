@@ -158,3 +158,4 @@
 | 2026-12-04 11:54 | NG9 trial 12 capture done: 72 samples clean (segv 0, no oops, free 347–354 MB); `wlc=2/3` throughout (5 GHz backhaul not up, 2.4 GHz and cable up) |
 | 2026-12-05 ~03:00 | Node rebooted on its own (back to NG8, as designed) and got a new DHCP address; found by the user |
 | 2026-12-05 12:35 | **NG10 trial 13** (user: "Switch to NG10 trial now"): bank A (NG9 overwritten), boot OK 12:38; on the device the update check reached GitHub with verified TLS (flag 3 = latest) and `webs_upgrade.sh` refused. 6 h capture started |
+| 2026-12-05 12:45 | Backhaul state is not firmware-dependent: NG7/NG8 trials `wlc=2/2`, NG9 `2/3`, NG8 after the 03:00 reboot `3/3`, NG10 `3/3` (cable only, like official). AiMesh/EBG15 decides per boot; not a regression |
