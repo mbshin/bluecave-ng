@@ -15,15 +15,15 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 | [REVIEW-STEP1.md](REVIEW-STEP1.md) | Independent pre-flash review and condition status |
 | [LOG.md](LOG.md) | Dated log of everything done, external changes and how to undo them |
 
-## Status (2026-12-03)
+## Status (2026-12-06)
 
 | Item | State |
 |---|---|
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng7` → `bluecave-ng8` → `bluecave-ng9` (WireGuard page) → **`bluecave-ng10`** (safe update check; released, on the device) → **`bluecave-ng11`** (WireGuard QR codes, released, on the device) → `bluecave-ng12` (release link on the Firmware Upgrade page, released, on the device) → `bluecave-ng13` (security fixes, LED schedule, NTP server, DHCP options, DNS-over-TLS; on trial) → `bluecave-ng14` (node ports, WireGuard client, SSH protection, USB packages; on trial) → `bluecave-ng15` (backup, health, ad-blocking, samba 3.6, WireGuard IPv6, signing; built) |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng17` (released as ng17-r5.2.9, permanent on the device) → `bluecave-ng18` → `bluecave-ng19` → **`bluecave-ng20`** (on trial); NG21 in agent branches `ng21-*` on zeus01 |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
-| Device | **NG10** permanent on bank A since 2026-12-05; **NG8** on bank B (fallback) |
-| Releases | Public: ng1–ng4, [ng7-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5 (kernel) and NG6 (hostapd/wpa_supplicant)) [ng8-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) and [ng10-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9), which includes NG9, [ng11-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng11-r5.2.9), **[ng12-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng12-r5.2.9) (Latest)** |
-| Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; all pass on NG9; also run by the release workflow) |
+| Device | **NG17** permanent on bank B since 2026-12-06 13:58; **NG20** one-shot trial on bank A (any reboot returns to NG17) |
+| Releases | Public: ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, **[ng17-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng17-r5.2.9) (Latest)**; NG18–NG20 built, not released |
+| Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; 8 tests, all pass on NG20; also run by the release workflow); CVE report with kernel records sorted by built files ([CI-CHECKS](CI-CHECKS.md)) |
 | Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |
 | Router access | SSH LAN-only on **port 2022** (EBG15 setting, synced to the node), key `~/.ssh/bluecave_rsa` |
 | Survey and NAND backup | Done: `backup/` (**still to copy off this Mac**) |
@@ -34,7 +34,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 
 ## Key facts
 
-- **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, runs **NG10** (`BLUECAVE_NG10_R5.2.9`, since 2026-12-05; NG8 from 2026-12-04; NG7 from 2026-12-03; was official 384_46630, before that 384_32948). It's a wireless AiMesh node under an ExpertWiFi EBG15.
+- **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, runs **NG17** permanently (`BLUECAVE_NG17_R5.2.9`, since 2026-12-06) with **NG20** on a one-shot trial; earlier NG10 (12-05), NG8 (12-04), NG7 (12-03), official 384_46630 before that. It's an AiMesh node (wired backhaul) under an ExpertWiFi EBG15.
 - **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (A = NG20 on trial, B = NG17 permanent).
 - **Kernel:** stays at **3.10.104**, because the vendor Wi-Fi and datapath blobs require it. The stock kernel was built with the same gcc 4.8.3 as our toolchain.
 - **Toolchain:** gcc 4.8.3 Linaro with uClibc 0.9.33.2. Host binaries are i386 and run under emulation on Apple Silicon.

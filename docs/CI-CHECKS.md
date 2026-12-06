@@ -65,6 +65,8 @@ Limits: a compiled file is not a reachable one (a record in a function this conf
 
 NG18 image (`407573149c`), map from vulns.git `22d2a6bbc921` (2026-12-06): 3122 kernel records; 712 open, 58 waived (the NG18 rows), 1939 not built, 413 not present. The NG18 hand triage (same map, NG17 tree) had 725 built and 474 not present: 54 of those "not present" records are for files 3.10 has under an older name and are built here, among them 29 CIFS client records (`fs/smb/client/` = `fs/cifs/`, `cifs.ko` is in the image); 11 move to not built because `ntfs.ko` and `ip_gre.ko` are built but not shipped.
 
+With the NG19/NG20 waivers (same NG18 SBOM and kernel file list): 692 open, 78 waived; outside the kernel 22 open (15 BlueZ, from its prebuilt bluetoothd), 561 waived.
+
 Tests (offline, fixture records): `python3 -I scripts/test_cvecheck.py`.
 
 NG16 image (`c5af710d01`), outside the kernel: 872 open with the old script and waivers; 545 open (16 of them needs-review), 283 waived, 12 fixed per Debian and 137 advisories folded after the script fixes and the NG17 triage of samba (186 → 9 open), hostapd/wpa_supplicant (30/30 → 2/4), avahi, lldpd, dnsmasq, openssl, openvpn, miniupnpd, sqlite and zlib. The SBOM now also lists wpa_supplicant 0.6.10 and ncurses 5.9. busybox, expat, curl, glib, libevent, uClibc, netatalk and minidlna are not triaged yet.

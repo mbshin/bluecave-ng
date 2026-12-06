@@ -2,6 +2,32 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## Unreleased — NG18 to NG20 (`bluecave-ng20` @ `c6b1130ad`; NG20 on trial on the author's unit)
+
+### NG20 (`c6b1130ad`)
+Kernel (23 backports, network-reachable or Bluetooth):
+- **TCP/IP**: ACK of unsent bytes (CVE-2023-52881, the new field sits in existing `tcp_sock` padding so the struct keeps its size for the binary modules), challenge ACK for RSTs in SYN-RECEIVED, fragment reassembly (GSO state, partially authenticated reassembly), ICMP/UDP route-lookup fixes, IPv6 extension header and AH6 bounds, LLC (`587562050`…`368d6fab9`)
+- **Bluetooth**: BlueBorne (CVE-2017-1000251), CVE-2017-1000410, CVE-2019-3459/3460, CVE-2020-12352 and five L2CAP state checks; af_unix GC race (CVE-2024-26923). KNOB (CVE-2019-9506) still open (NG21)
+
+### NG19 (`84aff3959`)
+- **Conntrack helpers as modules**: SIP, H.323, RTSP and FTP helpers (and their NAT parts) are loadable modules; a node loads only FTP, router-mode firewall loads the others when enabled (`ddf0bda13`, `7b9bac553`)
+- **hostapd / wpa_supplicant 2.6**: PMF STA entry kept on unprotected Authentication (CVE-2019-5062), PEAP requires Phase 2 (CVE-2023-52160), PMKID from message 1/4 only for the matching network (CVE-2026-78807)
+- **busybox tar**: deferred link creation, unsafe link targets and listed file names (CVE-2011-5325, CVE-2025-46394 and related); settings-restore archive check updated
+- **smartdns** built from source (was a static prebuilt), and DoT/DoH upstream certificates are checked once the clock is set (`ng_smartdns_verify=0` turns the check off) (`08fe2b0a4`, `2ac6f2009`)
+- libical: only libical and libicalvcal installed
+
+### NG18 (`407573149`)
+- **Kernel**: 34 backports (SIP/H.323 conntrack and NAT parsers, IPv6 extension headers and RA/MLD, PPP/PPPoE, slhc, L2TP, cfg80211, L2CAP length checks); ATM support off (no DSL on the Blue Cave)
+- **OpenSSL 3.5.9 → 3.5.10**, plus the unreleased DTLS handshake-fragment fix (CVE-2026-95690); **dbus 1.8.8 → 1.14.10** with the 1.16.4 security fixes
+- **Bluetooth off once the router is set up** (`ng_bt_keep=1` keeps the stock behaviour); bluetoothd loads only the plugins Blue Cave uses; 15 unused BlueZ tools no longer shipped
+- **uClibc resolver** fixes, rebuilt into the toolchain's `libc.so.0` (CVE-2016-2224, CVE-2021-43523, CVE-2022-30295)
+- **Media (USB, off by default)**: minidlna 1.2.1 → 1.3.3 with ASUS changes carried forward and parser fixes, libexif 0.6.26, flac 1.4.3, libid3tag Debian patches, ffmpeg backports
+- **Other packages**: sqlite 3.54.1 (no FTS/R-Tree), dnsmasq upstream master `6aee2a4`, ncurses 6.6, socat 1.8.1.3, e2fsprogs, zlib, libusb, iptables, json-c, lz4, lzo, jansson, libffi, pppd/rp-pppoe, samba (nmbd/smbd bounds, winreg SaveKey/RestoreKey off)
+
+Tested: NG18 trial 1 h 5 min clean; NG20 trial running (6 h capture). All three: full build, loader check against the previous image, 8/8 QEMU tests.
+
+CI: kernel CVE records classified by the files their fixes touch (`scripts/kernel-files.py`, `data/kernel-cve-files.json`): of 3122 records for 3.10.104, 1939 touch nothing built and 413 files 3.10 doesn't have; 692 open after the NG20 waivers.
+
 ## [ng17-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng17-r5.2.9) — 2026-12-06 — NG17 (`bluecave-ng17` @ `f9bc5b4a9`; includes NG15 and NG16)
 
 Security:

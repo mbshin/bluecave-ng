@@ -1,18 +1,18 @@
 # Package Inventory: SWRT 5.2.9 vs Merlin NG
 
-_Collected 2026-11-27, updated 2026-12-04 (NG8). SWRT versions come from the local tree (`release/src/router/`, shared by `src-lantiq` through a symlink). Merlin versions come from `RMerl/asuswrt-merlin.ng@main` (tag 3006.102.9 era)._
+_Collected 2026-11-27, updated 2026-12-06 (NG20). SWRT versions come from the local tree (`release/src/router/`, shared by `src-lantiq` through a symlink). Merlin versions come from `RMerl/asuswrt-merlin.ng@main` (tag 3006.102.9 era)._
 
 | Package | SWRT 5.2.9 (Blue Cave) | Merlin NG `main` | Gap | Priority |
 |---|---|---|---|---|
-| **OpenSSL** | **1.0.2u-fips (Dec 2019)** | **3.5.9** (Sep 2026). 1.1 and compat shims also in tree | EOL since 2019, many CVEs | **P0** |
-| **dnsmasq** | 2.84 → **2.93 (done, NG2 `fe326466e6` + `23f4f72622`)** | 2.93 | Router mode only; Merlin's `exit(0)` on send failure removed | ~~P0~~ |
+| **OpenSSL** | **1.0.2u-fips (Dec 2019)** → 3.5.9 (NG1) → **3.5.10 (NG18)** | **3.5.9** (Sep 2026). 1.1 and compat shims also in tree | EOL since 2019, many CVEs | **P0** |
+| **dnsmasq** | 2.84 → **2.93 (done, NG2 `fe326466e6` + `23f4f72622`)**; upstream master `6aee2a4` since NG18 | 2.93 | Router mode only; Merlin's `exit(0)` on send failure removed | ~~P0~~ |
 | **dropbear** | 2019.78 → **2026.94 (done, commit 9923cbafb)** | 2026.94 | Several CVEs, no ed25519, old ciphers | ~~P0~~ |
 | **curl** | 7.67.0 → **8.17.0 (NG3)** | 8.17.0 | Dozens of CVEs | ~~P1~~ |
 | **miniupnpd** | 1.9 → **2.3.11 (NG3)** | 2.3.11 (plus `miniupnpd-igdv2`) | Router mode only. Don't build with `--nvgfn`/`--aurasync`: Merlin's code passes unvalidated SOAP strings to those handlers | ~~P1~~ |
 | openvpn | 2.4.7 → **2.7.9 (NG4)** | 2.7.9 | Built with 2.4-compatible defaults (compat-mode 2.4.7, static-key allowed, OpenSSL legacy provider) so ASUS's prebuilt `libvpn` configs keep working | ~~P1~~ |
 | zlib | 1.2.5 → **1.3.2 (NG3)** | 1.3.2 | CVE-2018-25032, CVE-2022-37434 | ~~P1~~ |
 | busybox | 1.25.1 + **Merlin's security patches (NG4)** | 1.25.1 (with Merlin patches) | udhcp, awk, lineedit, bunzip2/gunzip CVEs | ~~P2~~ |
-| sqlite | 3.7.2 → **3.42.0 (NG4)** | 3.42.0 | Mostly local exposure | ~~P2~~ |
+| sqlite | 3.7.2 → **3.42.0 (NG4)** → **3.54.1 (NG18**, no FTS/R-Tree) | 3.42.0 | Mostly local exposure | ~~P2~~ |
 | lighttpd | 1.4.39 + **NG14 backports** (CVE-2018-19052, escaping, header use-after-free, webdav) | 1.4.39 | Can't upgrade: prebuilt AiCloud modules depend on its structs | ~~P3~~ |
 | libevent | 2.0.21 | 2.0.21 | Same. On a node only lldpd links it (event core, no evdns) | — |
 | pcre | 8.31 → **8.45 (NG14)** | 8.31 | Only lighttpd/AiCloud link it; not running on a node | ~~P3~~ |
@@ -28,6 +28,12 @@ _Collected 2026-11-27, updated 2026-12-04 (NG8). SWRT versions come from the loc
 | DNS-over-TLS | absent → **NG13**: getdns 1.7.3 (stub-only, static) with stubby 0.4.3, libyaml 0.2.5, on OpenSSL 3.5; only `/usr/sbin/stubby` installed (~150 KB in the image) | Merlin 384: getdns 1.5.2, stubby 0.3, libyaml 0.2.1 | Router mode only | — |
 | busybox ntpd | off → **NG13**: `CONFIG_NTPD` + server support for the LAN NTP server (router mode); ntpclient still does the router's own sync | Merlin 384: busybox ntpd | | — |
 | WireGuard | absent → **NG8**: wireguard-linux-compat module + wireguard-tools v1.0.20260223 | `wireguard-tools` 1.0.20210914 (plus kernel module on newer kernels) | Module built out of tree against the vendor 3.10.104 kernel; rc server via nvram `wgs_*`, no web UI yet. Module load and interface checked on the device; no handshake test yet | Feature |
+| dbus | 1.8.8 → **1.14.10 (NG18**, with the 1.16.4 security fixes) | | Used by bluetoothd and avahi | ~~P2~~ |
+| BlueZ | 5.41 **prebuilt** binaries (source in tree) | | Only for ASUS app setup; off after setup since NG18 (`ng_bt_keep`). Can't switch to the source: the ASUS AQIS BLE-setup code (`profiles/aqis/bleencrypt`) bluetoothd needs isn't in the GPL tree (NG21 check) | — |
+| minidlna (+ libexif, flac, libid3tag, ffmpeg) | 1.2.1 → **1.3.3 (NG18)**, libexif 0.6.26, flac 1.4.3 | | USB media server, off by default since NG17 | ~~P2~~ |
+| ncurses / socat | 6.0 → **6.6**, 1.7.3.2 → **1.8.1.3 (NG18)** | | | — |
+| smartdns | static prebuilt → **built from source (NG19)**, certificate checks after NTP | | Router mode | ~~P2~~ |
+| expat / curl | 2.0.1 → **2.11.0**, 8.17.0 → **8.23.0 (NG17)** | | | ~~P1~~ |
 
 ## Porting reference: Merlin 384 branches
 

@@ -118,10 +118,13 @@ For each package: diff the SWRT version against the Merlin version, take Merlin'
 | AiMesh incompatible with newer ASUS nodes | Test against your other nodes. AiMesh protocol code is closed source in ASUS GPL |
 | One-person upstream (SWRT) disappears | Your fork stands alone after Phase 2 |
 
-## Next actions (2026-11-29)
+## Next actions (2026-12-06)
 
-1. Rebuild with the 5 GHz fix (`9168c9d4e7`), run `elfcheck` + QEMU smoke, check the generated `hostapd_wlan2.conf` logic, then a **second trial boot** (with the user's OK).
-2. If both bands, both backhauls and clients work: soak for hours to days, compare the web UI with the official firmware (*AiMesh router detect* page seen in trial 1), then decide on committing bank A.
-3. Copy `backup/` off this Mac. Consider a 3.3 V USB-UART adapter.
-4. Phase 3: dnsmasq 2.84 → 2.93, curl, miniupnpd, openvpn.
-5. Phase 6: first GitHub release once a build passes a full trial (user wants it public; repos already are).
+Phases 0–3 and 6 are done (releases ng1 to ng17-r5.2.9); the work now goes one NG version at a time (see [HANDOFF](HANDOFF.md) and [LOG](LOG.md)).
+
+1. Finish the NG20 6 h trial; make it permanent and/or release NG18–NG20 only on the owner's choice.
+2. NG21: KNOB and the remaining kernel Bluetooth records (bluetoothd itself can't be rebuilt: ASUS's BLE-setup code is missing from the GPL tree), remaining kernel network and USB/filesystem records, openvpn/samba/dnsmasq.
+3. Owner: create the release signing key ([SIGNING](SIGNING.md)); WPA3 test build with a WPA3 device.
+4. Copy `backup/` off this Mac.
+
+Earlier next actions (2026-11-29) are done: 5 GHz fix and second trial, soak and bank commit, Phase 3 packages, first public release.
