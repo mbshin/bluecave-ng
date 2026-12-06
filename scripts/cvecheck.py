@@ -27,11 +27,22 @@ package is mapped (OSV_MAP below) to what OSV does cover:
             don't count.
           - Debian advisories (DSA/DLA/DTSA) repeat the per-CVE DEBIAN-CVE
             records of the same package and are folded, not counted.
-  Linux   the kernel's own CNA records (thousands for 3.10): counted, not listed.
+  Linux   the kernel's own CNA records (thousands for 3.10). With
+          --kernel-files (kernel-files.py: the source files compiled into the
+          image) each record is matched by the files its fix touches
+          (data/kernel-cve-files.json, from the kernel CNA's vulns.git):
+          - "not built": none of its files is compiled (or, for a record
+            that names only headers, included); waived automatically
+          - "not present": none of its files exists in this kernel tree
+            (added later, other architectures); waived automatically
+          - the rest (built, or no file data) is listed as open.
+          Without --kernel-files the records are only counted.
 
 Packages without a mapping are reported as "not covered". CVEs listed in the
 waiver file (backported fixes, not applicable) are reported as waived; rows
-with status "needs-review" stay open and are marked as such.
+with status "needs-review" stay open and are marked as such. Kernel rule rows
+(`files:PREFIX ...` in the CVE column) apply to every built kernel record whose
+files all start with one of the prefixes.
 
 Informational: exits 0 even when vulnerabilities are found or OSV can't be
 reached (the report says so); 2 only for usage errors.
@@ -40,6 +51,7 @@ reached (the report says so); 2 only for usage errors.
 import argparse
 import concurrent.futures
 import datetime
+import fnmatch
 import json
 import math
 import os
@@ -50,6 +62,8 @@ import urllib.request
 
 OSV = "https://api.osv.dev/v1"
 UA = "bluecave-ng-cvecheck/1"
+HERE = os.path.dirname(os.path.abspath(__file__))
+KERNEL_MAP = os.path.join(HERE, "..", "data", "kernel-cve-files.json")
 
 # package -> list of (ecosystem, name, version template). {v} is the version,
 # {u} the version with dots as underscores.
@@ -370,6 +384,144 @@ def evaluate(found, details, waivers):
     return open_rows, waived_rows, per_pkg, fixed_rows, folded
 
 
+# ---------------------------------------------------------------- kernel
+
+KSRC = (".c", ".S", ".s")
+KAUTO = ("not-built", "not-present")
+
+
+def load_kernel_map(path):
+    """kernel-cvemap.py output -> ({cve: [paths]}, meta)."""
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+    paths = d["paths"]
+    cves = {c: [paths[i] for i in ix] for c, ix in d["cves"].items()}
+    return cves, {k: v for k, v in d.items() if k not in ("paths", "cves")}
+
+
+def load_kernel_files(path):
+    """kernel-files.py output -> {"kernel", "built", "headers", "present" (None if not recorded), ...}."""
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+    if not d.get("built"):
+        raise ValueError("%s: no built files" % path)
+    aliases = d.get("aliases") or {}
+    dirs = {""}
+    for f in d["built"]:
+        parts = f.split("/")[:-1]
+        dirs |= {"/".join(parts[:i]) for i in range(1, len(parts) + 1)}
+    return {"kernel": d.get("kernel"), "built": set(d["built"]), "headers": set(d.get("headers", [])),
+            "built_dirs": dirs,
+            "present": set(d["present"]) | set(aliases) if "present" in d else None,
+            "aliases": aliases, "not_shipped": d.get("modules_not_shipped", [])}
+
+
+def kernel_class(files, kf):
+    """How a kernel record naming `files` relates to the image: "built" (a listed
+    .c/.S file is compiled, or a listed header is included by one), "not-built",
+    "not-present" (no listed file exists in the tree) or "unknown" (no files, or
+    only Makefiles/Kconfig/dts in a directory with compiled code; in one without,
+    e.g. arch/arm64/Kconfig, they are "not-built"). A file that exists only under an
+    older name (kf["aliases"], from kernel-files.py) is checked under that name."""
+    if not files:
+        return "unknown"
+    files = [kf.get("aliases", {}).get(f, f) for f in files]
+    src = [f for f in files if f.endswith(KSRC)]
+    hdr = [f for f in files if f.endswith(".h")]
+    if any(f in kf["built"] for f in src):
+        return "built"
+    if any(f in kf["headers"] or f in kf["built"] for f in hdr):
+        return "built"      # a header compiled code includes, even when the record's .c files aren't built
+    if kf["present"] is not None and not any(f in kf["present"] for f in files):
+        return "not-present"
+    if not src and not hdr:
+        dirs = kf.get("built_dirs", {""})
+        return "unknown" if any(os.path.dirname(f) in dirs for f in files) else "not-built"
+    return "not-built"
+
+
+def load_rules(path):
+    """Kernel rule rows `| linux | files:net/sched/ net/core/rtnetlink.c | status | note |`
+    -> [(patterns, status, note)], in table order."""
+    rules = []
+    if not path or not os.path.exists(path):
+        return rules
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and cells[0].strip("`") == "linux" and cells[1].strip("`").startswith("files:"):
+                pats = [p for p in re.split(r"[,\s]+", cells[1].strip("`")[6:]) if p.strip("`")]
+                if pats:
+                    rules.append(([p.strip("`") for p in pats], cells[2], cells[3] if len(cells) > 3 else ""))
+    return rules
+
+
+def rule_matches(pat, f):
+    if pat.endswith("/"):
+        return f.startswith(pat)
+    return fnmatch.fnmatchcase(f, pat)
+
+
+def rule_for(rules, files, aliases=None):
+    """The first rule whose patterns cover every file that decides the record: its
+    .c/.S files, or its headers when it names none. A file also matches under its
+    older name in this tree (aliases). -> (status, note) or None."""
+    key = [f for f in files if f.endswith(KSRC)] or [f for f in files if f.endswith(".h")] or files
+    aliases = aliases or {}
+    for pats, status, note in rules:
+        if key and all(any(rule_matches(p, f) or (f in aliases and rule_matches(p, aliases[f])) for p in pats)
+                       for f in key):
+            return status, "[files:%s] %s" % (" ".join(pats), note)
+    return None
+
+
+def kernel_area(files):
+    """Subsystem of a record for grouping: net/netfilter, fs/ext4, drivers/net/ppp, ..."""
+    f = next((f for f in files if f.endswith(KSRC)), files[0] if files else "")
+    parts = os.path.dirname(f).split("/")
+    n = 3 if parts[0] in ("drivers", "sound", "arch") or parts[2:3] == ["netfilter"] else 2
+    return "/".join(parts[:n]) or "?"
+
+
+def evaluate_kernel(name, ver, d, details, waivers, rules, kmap, kf):
+    """Classify the kernel's records. Explicit waiver rows first, then the
+    automatic "not built"/"not present" classes, then rule rows; the rest is open.
+    Returns (open_rows, waived_rows, auto, classes, (name, ver, n_open, n_waived, top));
+    open rows carry (..., class, files); auto is {class: [cve]}; classes {cve: class}."""
+    open_rows, waived_rows = [], []
+    auto = {c: [] for c in KAUTO}
+    classes = {}
+    top = None
+    for cve, e in sorted(d.items()):
+        files = kmap.get(cve)
+        cls = "unmapped" if files is None else kernel_class(files, kf)
+        files = files or []
+        vs = [details[i] for i in e["ids"] if i in details]
+        sc = max([s for s in map(score, vs) if s is not None], default=None)
+        summ = next((v.get("summary") or v.get("details", "") for v in vs if v.get("summary") or v.get("details")), "")
+        summ = " ".join(summ.replace("In the Linux kernel, the following vulnerability has been resolved:", "")
+                        .split())[:110]
+        row = (sc, cve, name, ver, "+".join(sorted(e["sources"])), summ)
+        wv = waived(waivers, name, cve, ver)
+        if not wv and cls in auto:
+            auto[cls].append(cve)
+            classes[cve] = cls
+            continue
+        if not wv:
+            wv = rule_for(rules, files, kf.get("aliases"))
+        if wv and not needs_review(wv):
+            waived_rows.append(row + (wv,))
+            classes[cve] = "waived"
+            continue
+        if wv:
+            row = row[:5] + ("[needs review: %s] %s" % (wv[1][:60], row[5]),)
+        open_rows.append(row + (cls, files))
+        classes[cve] = "open-" + cls
+        if sc is not None and (top is None or sc > top):
+            top = sc
+    return open_rows, waived_rows, auto, classes, (name, ver, len(open_rows), len(waived_rows), top)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -380,6 +532,10 @@ def main():
     ap.add_argument("-o", "--output", help="also write the report here")
     ap.add_argument("--timeout", type=float, default=30)
     ap.add_argument("--max-list", type=int, default=60, help="open findings listed in full (rest counted)")
+    ap.add_argument("--kernel-files", help="kernel-files.py output for this image: classify the kernel records "
+                                           "by the files they touch (without it they are only counted)")
+    ap.add_argument("--kernel-map", default=KERNEL_MAP, help="kernel-cvemap.py output (default: %(default)s)")
+    ap.add_argument("--kernel-tsv", help="with --kernel-files: write every kernel record's class and files here")
     args = ap.parse_args()
 
     with open(args.sbom, encoding="utf-8") as f:
@@ -387,13 +543,23 @@ def main():
     comps = [(c["name"], c.get("version")) for c in bom.get("components", [])]
     fw = ((bom.get("metadata") or {}).get("component") or {}).get("version", "?")
     waivers = load_waivers(args.waivers)
+    rules = load_rules(args.waivers)
 
     lines = []
     out = lines.append
     out("CVE check (OSV.dev) for Blue Cave NG %s, %s" % (fw, datetime.datetime.now(datetime.timezone.utc)
                                                            .strftime("%Y-%m-%d %H:%M UTC")))
-    out("waivers: %s (%d entries)" % (os.path.relpath(args.waivers) if os.path.exists(args.waivers)
-                                     else "none", len(waivers)))
+    out("waivers: %s (%d entries, %d kernel file rules)" % (os.path.relpath(args.waivers) if os.path.exists(args.waivers)
+                                                            else "none", len(waivers), len(rules)))
+    kmap = kf = None
+    kmeta = {}
+    if args.kernel_files:
+        try:
+            kf = load_kernel_files(args.kernel_files)
+            kmap, kmeta = load_kernel_map(args.kernel_map)
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as ex:
+            out("kernel: file data could not be read (%s); kernel records only counted" % ex)
+            kmap = kf = None
     out("")
 
     queries, owners = [], []
@@ -462,9 +628,26 @@ def main():
                 kernel[(name, ver)] = len(r)
         except (urllib.error.URLError, OSError, ValueError, KeyError) as ex:
             kernel_error = str(ex)
+
+    # with file data, the kernel records that stay open get details (score, summary) too
+    kres = {}
+    if kf is not None:
+        want = sorted({i for (n, v), d in found.items() if n == "linux" for cve, e in d.items()
+                       if waived(waivers, n, cve, v) or cve not in kmap or kernel_class(kmap[cve], kf) not in KAUTO
+                       for i in e["ids"]})
+        for vid, v in pool.map(fetch, want):
+            if v is None:
+                errors += 1
+            else:
+                details[vid] = v
+        for key in [k for k in found if k[0] == "linux"]:
+            kres[key] = evaluate_kernel(key[0], key[1], found.pop(key), details, waivers, rules, kmap, kf)
     pool.shutdown()
 
     open_rows, waived_rows, pkgs, fixed_rows, folded = evaluate(found, details, waivers)
+    k_open = [r for res in kres.values() for r in res[0]]
+    waived_rows += [r for res in kres.values() for r in res[1]]
+    pkgs += [res[4] for res in kres.values()]
     per_pkg = []
     for name, ver, n_open, n_waived, top in pkgs:
         srcs = "+".join(sorted({eco for (n, v, eco) in owners if (n, v) == (name, ver)}))
@@ -488,8 +671,30 @@ def main():
             out("note: Debian %s versions use epoch %s, OSV_MAP queries epoch %d: fix the template"
                 % (deb, "/".join(map(str, sorted(eps))), ours))
     for (name, ver), n in kernel.items():
-        out("kernel %s: %d OSV records (Linux CNA, mostly drivers/subsystems not built here); not listed, "
-            "%d waived" % (ver, n, sum(1 for r in waived_rows if r[2] == "linux")))
+        if (name, ver) in kres:
+            ko, kw, auto, classes, _ = kres[(name, ver)]
+            n_rule = sum(1 for r in kw if r[6][1].startswith("[files:"))
+            out("kernel %s: %d OSV records (Linux CNA), matched by the files they touch (%s, vulns.git %s %s; "
+                "%s: %d source files built%s):" % (
+                    ver, n, os.path.basename(args.kernel_map), str(kmeta.get("commit", "?"))[:12],
+                    str(kmeta.get("commit_date", "?"))[:10], os.path.basename(args.kernel_files), len(kf["built"]),
+                    ", %d modules built but not in the image" % len(kf["not_shipped"]) if kf["not_shipped"] else ""))
+            out("  %d open (%d needs review, %d without file data, %d only build files), %d waived (%d by file rule), "
+                "%d not built, %d not present in %s" % (
+                    len(ko), sum(1 for r in ko if r[5].startswith("[needs review")),
+                    sum(1 for r in ko if r[6] == "unmapped"), sum(1 for r in ko if r[6] == "unknown"),
+                    len(kw), n_rule, len(auto["not-built"]), len(auto["not-present"]),
+                    kf["kernel"] or ver) + ("" if kf["present"] is not None else " (no presence data: counted as not built)"))
+            if kf["kernel"] and kf["kernel"] != ver:
+                out("  note: the kernel files are for %s, the SBOM says %s" % (kf["kernel"], ver))
+            if args.kernel_tsv:
+                with open(args.kernel_tsv, "w", encoding="utf-8") as f:
+                    for cve in sorted(classes, key=lambda c: (int(c.split("-")[1]), int(c.split("-")[2]))
+                                      if re.fullmatch(r"CVE-\d+-\d+", c) else (0, 0)):
+                        f.write("%s\t%s\t%s\n" % (cve, classes[cve], " ".join(kmap.get(cve, []))))
+        else:
+            out("kernel %s: %d OSV records (Linux CNA, mostly drivers/subsystems not built here); not listed "
+                "(no --kernel-files), %d waived" % (ver, n, sum(1 for r in waived_rows if r[2] == "linux")))
     if kernel_error:
         out("kernel: the OSV query failed (%s); not checked" % kernel_error)
     if errors:
@@ -507,12 +712,24 @@ def main():
     if len(open_rows) > args.max_list:
         rest = open_rows[args.max_list:]
         out("  ... %d more: %s" % (len(rest), " ".join("%s(%s)" % (r[1], r[2]) for r in rest)))
+    if kres:
+        out("")
+        out("kernel open (built code, by subsystem; files from the kernel CNA record):")
+        areas = {}
+        for r in k_open:
+            area = kernel_area([kf["aliases"].get(f, f) for f in r[7]]) if r[6] != "unmapped" else "(no file data)"
+            areas.setdefault(area, []).append(r)
+        for a in sorted(areas, key=lambda a: (-len(areas[a]), a)):
+            out("  %s (%d)" % (a, len(areas[a])))
+            for r in sorted(areas[a], key=lambda r: (-(r[0] or 0), r[1])):
+                out("    %-16s %4s  %s" % (r[1], "%.1f" % r[0] if r[0] is not None else "-", r[5]))
     out("")
     out("waived (%s):" % os.path.basename(args.waivers))
     for r in sorted(waived_rows, key=lambda r: (r[2], r[1])):
         out("  %-16s %-12s %-14s %s" % (r[1], r[2], r[6][0], r[6][1][:90]))
     unmatched = sorted({"%s %s" % (k[1], k[0].split("@")[0]) for k in waivers} -
-                       {"%s %s" % (r[1], r[2]) for r in waived_rows + open_rows})
+                       {"%s %s" % (r[1], r[2]) for r in waived_rows + open_rows + k_open} -
+                       {"%s linux" % c for res in kres.values() for c in res[3]})
     if unmatched:
         out("  (waivers with no matching OSV record for this image: %d)" % len(unmatched))
     out("")

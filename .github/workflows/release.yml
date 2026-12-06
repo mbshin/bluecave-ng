@@ -167,10 +167,14 @@ jobs:
           install -d "$RUNNER_TEMP/reports"
           TRX=$(ls out/3.0.0.4_*.trx | head -1)
           python3 -I scripts/sbom.py "$TRX" --src src -o "$RUNNER_TEMP/reports/sbom.json" -t "$RUNNER_TEMP/reports/sbom.txt"
+          # kernel source files compiled into the image (kbuild .cmd files, parsed only), for the kernel CVE records
+          python3 -I scripts/kernel-files.py src/release/src-lantiq/linux/linux-3.10.104 --rootfs imgroot \
+            -o "$RUNNER_TEMP/kernel-files.json" || echo "::warning::kernel-files failed"
           # sends only package names and versions to api.osv.dev; never fails the release
           python3 -I scripts/cvecheck.py "$RUNNER_TEMP/reports/sbom.json" -w docs/CVE-WAIVERS.md \
+            --kernel-files "$RUNNER_TEMP/kernel-files.json" \
             -o "$RUNNER_TEMP/reports/cve-report.txt" > /dev/null || echo "::warning::cvecheck failed"
-          head -6 "$RUNNER_TEMP/reports/cve-report.txt" || true
+          head -7 "$RUNNER_TEMP/reports/cve-report.txt" || true
 
       - name: QEMU smoke tests
         run: |
