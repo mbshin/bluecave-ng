@@ -52,7 +52,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 | dropbear 2026.94 + `rc/ssh.c` | ✅ Since NG1 | none |
 | Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ✅ `ng1`–`ng4`, `ng7`, `ng8`, `ng10`, `ng11`, `ng12`, `ng14-r5.2.9` (Latest; includes NG13) public | Add trial 17's 6 h result to the ng14 notes; NG15 trial (user chose "NG15 next"); NG16 build + tests |
+| Release | ✅ `ng1`–`ng4`, `ng7`, `ng8`, `ng10`, `ng11`, `ng12`, `ng14`, `ng17-r5.2.9` (Latest; includes NG15, NG16) public | Add trial 19's 6 h result to the ng17 notes; NG17 permanent on the user's choice |
 | dnsmasq / curl / zlib / miniupnpd / openvpn / sqlite / busybox | ✅ NG2–NG4 | none |
 | Kernel, hostapd/wpa_supplicant, lldpd, avahi security fixes | ✅ NG5–NG7 | none |
 | NG8: WireGuard, DNSFilter, Merlin hooks, Other Settings | ✅ Released ng8-r5.2.9, permanent on the device | Handshake / router-mode tests with the user |

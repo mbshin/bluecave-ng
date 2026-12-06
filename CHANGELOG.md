@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG17 (`bluecave-ng17` @ `6eaea28b5`, on trial since 2026-12-06)
+## [ng17-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng17-r5.2.9) — 2026-12-06 — NG17 (`bluecave-ng17` @ `f9bc5b4a9`; includes NG15 and NG16)
 
 Security:
 - **expat 2.0.1 → 2.11.0** (avahi and dbus; 67 → 5 known CVEs), small uClibc port (`482723125`, `c8cc6ffd8`, `7ef53c6df`)
@@ -21,7 +21,7 @@ Size: toolchain libraries stripped (5.1 → 1.5 MB on disk) (`ac8bc1e07`)
 
 CI: CVE report with Debian version matching, de-duplication and evidence-based waivers (545 open instead of 872); see [docs/CVE-WAIVERS.md](docs/CVE-WAIVERS.md)
 
-## [Unreleased] — NG16 (`bluecave-ng16` @ `c5af710d0`, built and QEMU-tested)
+## NG16 (`bluecave-ng16` @ `c5af710d0`; released in ng17-r5.2.9)
 
 - **SSH**: legacy algorithms pinned off in dropbear's build config, AES-GCM on, password-login switch can't lock you out when no key is set, optional idle timeout `sshd_idle_timeout` (`086dab615`)
 - **Kernel/network hardening** at boot (kptr/dmesg restrict, symlink/hardlink protection, no ICMP redirects or source routing, SYN cookies also on nodes); `nvram set ng_harden=0` turns it off (`7e84609e0`)
@@ -31,7 +31,7 @@ CI: CVE report with Debian version matching, de-duplication and evidence-based w
 - **WPA3** (opt-in, separate build flag `NG_WPA3=y`, off in normal builds): WPA2/WPA3 mixed or WPA3-only on the main 2.4/5 GHz networks, with hostapd's Dragonblood fixes backported (`f3eb2e8b3`)
 - Not in NG16: netatalk (Time Machine) and minidlna (media server) security fixes; the work was stopped by the model's safeguards and remains to be done
 
-## [Unreleased] — NG15 (`bluecave-ng15` @ `4158fb8b0`, built and QEMU-tested)
+## NG15 (`bluecave-ng15` @ `4158fb8b0`; released in ng17-r5.2.9)
 
 Features:
 - **Settings backup and restore** (Administration → Restore/Save/Upload Setting): scheduled or on-demand nvram + JFFS backups to `/jffs/backups` or a USB disk, newest 5 kept, files 0600; restore checks the model and refuses archives that write outside `/jffs`. Off by default; works on AiMesh nodes (`81f819890`)
