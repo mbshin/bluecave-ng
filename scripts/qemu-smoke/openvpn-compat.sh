@@ -13,7 +13,9 @@
 #     'apk add -q qemu-mips openssl && sh /w/openvpn-compat.sh'
 set -eu
 R=${ROOT:-/w/newroot}
-O="qemu-mips -L $R $R/usr/sbin/openvpn"
+# /usr/lib first: qemu -L falls back to the host for paths missing in $R, and
+# alpine's openssl package now installs an x86 /lib/libz.so.1 (the image has it in /usr/lib)
+O="qemu-mips -L $R -E LD_LIBRARY_PATH=/usr/lib:/lib $R/usr/sbin/openvpn"
 T=$(mktemp -d); cd $T
 echo "== version"; $O --version 2>&1 | head -1
 # PKI (host openssl)
