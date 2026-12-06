@@ -122,7 +122,7 @@ For each package: diff the SWRT version against the Merlin version, take Merlin'
 
 Phases 0–3 and 6 are done (releases ng1 to ng17-r5.2.9); the work now goes one NG version at a time (see [HANDOFF](HANDOFF.md) and [LOG](LOG.md)).
 
-1. Finish the NG20 6 h trial; make it permanent and/or release NG18–NG20 only on the owner's choice.
+1. NG20 permanent and released as ng20-r5.2.9 (2026-12-06); the 6 h capture finishes around 00:20.
 2. NG21: KNOB and the remaining kernel Bluetooth records (bluetoothd itself can't be rebuilt: ASUS's BLE-setup code is missing from the GPL tree), remaining kernel network and USB/filesystem records, openvpn/samba/dnsmasq.
 3. Owner: create the release signing key ([SIGNING](SIGNING.md)); WPA3 test build with a WPA3 device.
 4. Copy `backup/` off this Mac.

@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## Unreleased — NG18 to NG20 (`bluecave-ng20` @ `c6b1130ad`; NG20 on trial on the author's unit)
+## [ng20-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng20-r5.2.9) — 2026-12-06 — NG20 (`bluecave-ng20` @ `c6b1130ad`; includes NG18 and NG19)
 
 ### NG20 (`c6b1130ad`)
 Kernel (23 backports, network-reachable or Bluetooth):
@@ -17,14 +17,14 @@ Kernel (23 backports, network-reachable or Bluetooth):
 - libical: only libical and libicalvcal installed
 
 ### NG18 (`407573149`)
-- **Kernel**: 34 backports (SIP/H.323 conntrack and NAT parsers, IPv6 extension headers and RA/MLD, PPP/PPPoE, slhc, L2TP, cfg80211, L2CAP length checks); ATM support off (no DSL on the Blue Cave)
+- **Kernel**: 32 backports covering 34 CVEs (SIP/H.323 conntrack and NAT parsers, IPv6 extension headers and RA/MLD, PPP/PPPoE, slhc, L2TP, cfg80211, L2CAP length checks); ATM support off (no DSL on the Blue Cave)
 - **OpenSSL 3.5.9 → 3.5.10**, plus the unreleased DTLS handshake-fragment fix (CVE-2026-95690); **dbus 1.8.8 → 1.14.10** with the 1.16.4 security fixes
 - **Bluetooth off once the router is set up** (`ng_bt_keep=1` keeps the stock behaviour); bluetoothd loads only the plugins Blue Cave uses; 15 unused BlueZ tools no longer shipped
 - **uClibc resolver** fixes, rebuilt into the toolchain's `libc.so.0` (CVE-2016-2224, CVE-2021-43523, CVE-2022-30295)
 - **Media (USB, off by default)**: minidlna 1.2.1 → 1.3.3 with ASUS changes carried forward and parser fixes, libexif 0.6.26, flac 1.4.3, libid3tag Debian patches, ffmpeg backports
 - **Other packages**: sqlite 3.54.1 (no FTS/R-Tree), dnsmasq upstream master `6aee2a4`, ncurses 6.6, socat 1.8.1.3, e2fsprogs, zlib, libusb, iptables, json-c, lz4, lzo, jansson, libffi, pppd/rp-pppoe, samba (nmbd/smbd bounds, winreg SaveKey/RestoreKey off)
 
-Tested: NG18 trial 1 h 5 min clean; NG20 trial running (6 h capture). All three: full build, loader check against the previous image, 8/8 QEMU tests.
+Tested: NG18 trial 1 h 5 min clean; NG20 1 h 50 min clean on its trial, then made permanent (6 h capture continuing). All three: full build, loader check against the previous image, 8/8 QEMU tests.
 
 CI: kernel CVE records classified by the files their fixes touch (`scripts/kernel-files.py`, `data/kernel-cve-files.json`): of 3122 records for 3.10.104, 1939 touch nothing built and 413 files 3.10 doesn't have; 692 open after the NG20 waivers.
 
