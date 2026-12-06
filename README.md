@@ -65,7 +65,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
-| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG20 permanent since 2026-12-06 18:55** (bank A); bank B holds the NG21 trial |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG21 permanent since 2026-12-07 05:45** (bank B); NG20 in bank A as the fallback |
 | **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
 | **WireGuard web page** (clients, generated keys, downloadable configs) | ✅ NG9, released in ng10 |
 | **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | ✅ NG10 |
@@ -86,7 +86,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **NG18**: 32 kernel backports, OpenSSL 3.5.10, dbus 1.14, Bluetooth off after setup, uClibc resolver fixes, minidlna 1.3.3 and media libraries, sqlite 3.54.1, dnsmasq master | ✅ Trial 1 h 5 min clean; released in ng20 |
 | **NG19**: conntrack helpers as modules, hostapd/wpa_supplicant and busybox tar fixes, smartdns from source with certificate checks | ✅ Released in ng20 |
 | **NG20**: 23 kernel backports (TCP/IP, BlueBorne and other L2CAP fixes) | ✅ Permanent on the author's unit; release ng20-r5.2.9 (includes NG18, NG19) |
-| **NG21**: KNOB and kernel Bluetooth records, remaining kernel network and USB/filesystem records, openvpn 2.7.10 | 🔧 On trial on the author's unit (bank B) |
+| **NG21**: KNOB and kernel Bluetooth records, remaining kernel network and USB/filesystem records, openvpn 2.7.10 | ✅ Permanent on the author's unit; not released yet |
 | BlueZ bluetoothd (13 open CVEs) | ⛔ Can't be rebuilt: ASUS's BLE-setup service code (`profiles/aqis/bleencrypt`) is not in the GPL tree, only in the prebuilt binary. Mitigation: Bluetooth off once set up (NG18) |
 | Release CI: file-by-file image comparison, SBOM and OSV CVE report ([CI-CHECKS](docs/CI-CHECKS.md)) | ✅ In the release workflow |
 | Merlin Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have). Per-device traffic: NG16 (Tools → Traffic); ASUS's Traffic Analyzer (BWDPI) is also in the build |
