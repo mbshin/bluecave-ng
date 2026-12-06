@@ -2,6 +2,25 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## [Unreleased] — NG17 (`bluecave-ng17` @ `6eaea28b5`, building)
+
+Security:
+- **expat 2.0.1 → 2.11.0** (avahi and dbus; 67 → 5 known CVEs), small uClibc port (`482723125`, `c8cc6ffd8`, `7ef53c6df`)
+- **curl 8.17.0 → 8.23.0** (61 CVEs fixed upstream; none reachable from the NG update check or ad-blocker) (`3a42422bc`)
+- **busybox**: DHCP client packet length (WAN), FAT/HFS+/NTFS label probing of USB disks, passwd/group parsing (`34dc57c33`, `ae08640bc`, `e6f51e300`)
+- **libevent**: five upstream CVE fixes (`5cb0a15d8`)
+- **lldpd**: VLAN decapsulation over-read, reachable from the LAN on every node (`e6169a92c`)
+- **samba 3.6**: SMB2 IOCTL reply size capped (`6eaea28b5`)
+- **Router's own DNS lookups go through dnsmasq** after the clock is set (random query IDs and ports instead of uClibc's predictable ones); router mode, `ng_local_resolver=0` turns it off (`47ea876c0`)
+- **Media server (DLNA) off by default; Time Machine (netatalk 3.0.5) no longer built** (`b1f6a2351`, `868ba0014`). Existing installs keep their media-server setting
+
+Fixes:
+- **avahi (mDNS) could stay stopped after boot** since NG16 removed AiCloud (whose WebDAV start used to bring it back); the watchdog now restarts it (`bf0538cc6`)
+
+Size: toolchain libraries stripped (5.1 → 1.5 MB on disk) (`ac8bc1e07`)
+
+CI: CVE report with Debian version matching, de-duplication and evidence-based waivers (545 open instead of 872); see [docs/CVE-WAIVERS.md](docs/CVE-WAIVERS.md)
+
 ## [Unreleased] — NG16 (`bluecave-ng16` @ `c5af710d0`, built and QEMU-tested)
 
 - **SSH**: legacy algorithms pinned off in dropbear's build config, AES-GCM on, password-login switch can't lock you out when no key is set, optional idle timeout `sshd_idle_timeout` (`086dab615`)
