@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## [Unreleased] — NG17 (`bluecave-ng17` @ `6eaea28b5`, building)
+## [Unreleased] — NG17 (`bluecave-ng17` @ `6eaea28b5`, built and QEMU-tested)
 
 Security:
 - **expat 2.0.1 → 2.11.0** (avahi and dbus; 67 → 5 known CVEs), small uClibc port (`482723125`, `c8cc6ffd8`, `7ef53c6df`)
