@@ -119,6 +119,8 @@ SONAME_VERSION = {
 
 
 def read(path, limit=64 << 20):
+    if not path:
+        return b""
     try:
         with open(path, "rb") as f:
             return f.read(limit)
@@ -126,8 +128,40 @@ def read(path, limit=64 << 20):
         return b""
 
 
+def in_root(root, path, depth=0):
+    """`path` (inside the extracted rootfs) with symlinks resolved inside
+    `root`: an absolute link target is taken relative to the image, not the
+    host. None for a dangling link or a loop."""
+    root = os.path.abspath(root)
+    rel = os.path.relpath(os.path.abspath(path), root).split(os.sep)
+    cur = root
+    for i, part in enumerate(rel):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            cur = os.path.dirname(cur) if cur != root else root
+            continue
+        nxt = os.path.join(cur, part)
+        if os.path.islink(nxt):
+            if depth > 40:
+                return None
+            t = os.readlink(nxt)
+            t = os.path.join(root, t.lstrip("/")) if t.startswith("/") else os.path.join(cur, t)
+            nxt = in_root(root, os.path.join(t, *rel[i + 1:]) if rel[i + 1:] else t, depth + 1)
+            return nxt
+        cur = nxt
+    return cur if os.path.lexists(cur) else None
+
+
 def find_files(root, pattern):
-    return sorted(p for p in glob.glob(os.path.join(root, pattern)) if os.path.isfile(p) or os.path.islink(p))
+    """Regular files (or symlinks to one inside the image) matching `pattern`.
+    Dangling links, e.g. left behind by a removed package, don't count."""
+    out = []
+    for p in sorted(glob.glob(os.path.join(root, pattern))):
+        real = in_root(root, p)
+        if real and os.path.isfile(real) and not os.path.islink(real):
+            out.append(p)
+    return out
 
 
 SRC_VERSION_RES = [
@@ -172,19 +206,25 @@ def detect(root, src):
         if not paths:
             continue
         version = evidence = None
+        others = []  # (version, evidence) of further copies with another version
         for p in paths:
-            data = read(p)
-            for rx in regexes:
+            data = read(in_root(root, p))
+            # once a version is known, only the first (most specific) regex
+            # looks for another copy of the package in a different version,
+            # e.g. a second, older wpa_supplicant for WAN 802.1X
+            for rx in regexes[:1] if version else regexes:
                 m = re.search(rx, data)
                 if m:
-                    version = m.group(1).decode("ascii")
+                    v = m.group(1).decode("ascii")
                     if name == "libxml2":  # LIBXML_VERSION_STRING "21309"
-                        version = "%d.%d.%d" % (int(version[0]), int(version[1:3]), int(version[3:]))
-                    evidence = "string %r in /%s" % (m.group(0).strip(b"\0").decode("ascii", "replace")[:60],
-                                                     os.path.relpath(p, root))
+                        v = "%d.%d.%d" % (int(v[0]), int(v[1:3]), int(v[3:]))
+                    ev = "string %r in /%s" % (m.group(0).strip(b"\0").decode("ascii", "replace")[:60],
+                                               os.path.relpath(p, root))
+                    if not version:
+                        version, evidence = v, ev
+                    elif v != version and v not in [o[0] for o in others]:
+                        others.append((v, ev))
                     break
-            if version:
-                break
         if not version and name in SONAME_VERSION:
             rx, fn = SONAME_VERSION[name]
             for p in paths:
@@ -200,6 +240,8 @@ def detect(root, src):
                 evidence = "present in image (/%s), version not found%s" % (
                     os.path.relpath(paths[0], root), "; candidates: " + where if where else "")
         comps.append({"name": name, "version": version, "cpe": cpe, "evidence": evidence})
+        for v, ev in others:
+            comps.append({"name": name, "version": v, "cpe": cpe, "evidence": ev + " (second copy)"})
     return comps
 
 
@@ -217,7 +259,7 @@ def firmware_version(root, trx):
         m = re.search(r"BLUECAVE_(NG\d+_R[\d.]+_\d+-g[0-9a-f]+)", os.path.basename(trx))
         if m:
             return m.group(1)
-    data = read(os.path.join(root, "usr/lib/libshared.so"))
+    data = read(in_root(root, os.path.join(root, "usr/lib/libshared.so")))
     m = re.search(rb"BLUECAVE_(NG\d+_R[\d.]+-g[0-9a-f]+)", data)
     return m.group(1).decode() if m else "unknown"
 

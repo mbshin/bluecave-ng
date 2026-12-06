@@ -17,10 +17,21 @@ package is mapped (OSV_MAP below) to what OSV does cover:
           Debian's versions (with Debian's epoch). Approximate: Debian's
           ranges start at 0, so CVEs in code added after our version are
           listed too, and fixes Debian backported count as later versions.
+          Two corrections are applied locally to Debian-only findings:
+          - "fixed per Debian": a Debian release fixed it in the first
+            upload (-1) of an upstream version that is ours or older, so
+            the fix is in that upstream release. OSV itself compares
+            "2.93" < "2.93-1" and matches any Debian release that has no
+            fix yet, so these were listed as open. Later revisions and
+            security uploads (2.6-7, +deb12u1) are Debian patches and
+            don't count.
+          - Debian advisories (DSA/DLA/DTSA) repeat the per-CVE DEBIAN-CVE
+            records of the same package and are folded, not counted.
   Linux   the kernel's own CNA records (thousands for 3.10): counted, not listed.
 
 Packages without a mapping are reported as "not covered". CVEs listed in the
-waiver file (backported fixes, not applicable) are reported as waived.
+waiver file (backported fixes, not applicable) are reported as waived; rows
+with status "needs-review" stay open and are marked as such.
 
 Informational: exits 0 even when vulnerabilities are found or OSV can't be
 reached (the report says so); 2 only for usage errors.
@@ -177,6 +188,101 @@ def querybatch(queries, timeout, max_pages=20):
     return out
 
 
+DEBIAN_ADVISORY = re.compile(r"^(DSA|DLA|DTSA)-")
+
+
+def _dpkg_order(c):
+    if c == "":
+        return 0
+    if c == "~":
+        return -1
+    if c.isalpha():
+        return ord(c)
+    return ord(c) + 256
+
+
+def dpkg_cmp_part(a, b):
+    """dpkg's verrevcmp for an upstream version or revision string."""
+    i = j = 0
+    while i < len(a) or j < len(b):
+        while (i < len(a) and not a[i].isdigit()) or (j < len(b) and not b[j].isdigit()):
+            ac = _dpkg_order(a[i] if i < len(a) and not a[i].isdigit() else "")
+            bc = _dpkg_order(b[j] if j < len(b) and not b[j].isdigit() else "")
+            if ac != bc:
+                return -1 if ac < bc else 1
+            i += 1
+            j += 1
+        while i < len(a) and a[i] == "0":
+            i += 1
+        while j < len(b) and b[j] == "0":
+            j += 1
+        first_diff = 0
+        while i < len(a) and j < len(b) and a[i].isdigit() and b[j].isdigit():
+            if not first_diff:
+                first_diff = (a[i] > b[j]) - (a[i] < b[j])
+            i += 1
+            j += 1
+        if i < len(a) and a[i].isdigit():
+            return 1
+        if j < len(b) and b[j].isdigit():
+            return -1
+        if first_diff:
+            return first_diff
+    return 0
+
+
+def split_debian(v):
+    """'2:4.1.17+dfsg-2+deb8u1' -> (2, '4.1.17+dfsg', '2+deb8u1')."""
+    epoch = 0
+    m = re.match(r"(\d+):(.*)$", v)
+    if m:
+        epoch, v = int(m.group(1)), m.group(2)
+    up, _, rev = v.rpartition("-")
+    if not up:
+        up, rev = rev, ""
+    return epoch, up, rev
+
+
+def debian_fixed(v, debian_pkg, version):
+    """The Debian version that shows `version` (our upstream version) has the
+    fix for Debian record `v`, or None. Only the first upload (-1) of a new
+    upstream version counts, and only when that version is ours or older:
+    such an upload shows the fix is in that upstream release. A later
+    revision (2.4-1.1, 2.6-7, +debNuM, ~bpo) is a Debian patch on an old
+    version and says nothing about later upstream releases (Debian's KRACK
+    fix was 2.4-1.1, upstream only fixed it in 2.7)."""
+    for a in (v or {}).get("affected", []) or []:
+        pkg = a.get("package") or {}
+        if not str(pkg.get("ecosystem", "")).startswith("Debian") or pkg.get("name") != debian_pkg:
+            continue
+        for r in a.get("ranges", []) or []:
+            for e in r.get("events", []) or []:
+                fixed = e.get("fixed")
+                if not fixed:
+                    continue
+                _, up, rev = split_debian(fixed)
+                if rev not in ("1", "0.1"):
+                    continue
+                up = re.sub(r"[+~](dfsg|ds|repack)\d*$", "", up)
+                if dpkg_cmp_part(version, up) >= 0:
+                    return fixed
+    return None
+
+
+def debian_epochs(vulns, debian_pkg):
+    """Epochs used by the fixed versions of `debian_pkg` in these records."""
+    out = set()
+    for v in vulns:
+        for a in v.get("affected", []) or []:
+            pkg = a.get("package") or {}
+            if str(pkg.get("ecosystem", "")).startswith("Debian") and pkg.get("name") == debian_pkg:
+                for r in a.get("ranges", []) or []:
+                    for e in r.get("events", []) or []:
+                        if e.get("fixed"):
+                            out.add(split_debian(e["fixed"])[0])
+    return out
+
+
 def cve_of(vid, v=None):
     """The CVE id for an OSV id (DEBIAN-CVE-2020-1234 -> CVE-2020-1234)."""
     m = re.search(r"CVE-\d{4}-\d+", vid)
@@ -191,22 +297,77 @@ def cve_of(vid, v=None):
 # ---------------------------------------------------------------- waivers
 
 def load_waivers(path):
-    """Markdown table rows `| package | CVE-... | status | note |` -> {(pkg, cve): (status, note)}."""
+    """Markdown table rows `| package | CVE-... | status | note |` -> {(pkg, cve): (status, note)}.
+    package: one or more SBOM names (`name` or `name@version`) or `*`; the
+    id may also be an OSV id (OSV-2022-312) for records without a CVE."""
     w = {}
     if not path or not os.path.exists(path):
         return w
     with open(path, encoding="utf-8") as f:
         for line in f:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) >= 3 and re.fullmatch(r"CVE-\d{4}-\d+", cells[1]):
+            if len(cells) >= 3 and re.fullmatch(r"(CVE|OSV)-\d{4}-\d+", cells[1]):
                 for pkg in re.split(r"[,\s]+", cells[0].strip("`")):
                     if pkg:
                         w[(pkg, cells[1])] = (cells[2], cells[3] if len(cells) > 3 else "")
     return w
 
 
-def waived(w, pkg, cve):
-    return w.get((pkg, cve)) or w.get(("*", cve))
+def waived(w, pkg, cve, ver=None):
+    """The waiver for `cve` in `pkg`: a row for `pkg@ver` (only that version
+    of the package, when the image has two) wins over one for `pkg` or `*`."""
+    return (ver and w.get(("%s@%s" % (pkg, ver), cve))) or w.get((pkg, cve)) or w.get(("*", cve))
+
+
+def needs_review(wv):
+    return bool(wv) and wv[0].lower().replace(" ", "-").startswith("needs-review")
+
+
+def debian_name(name):
+    return next((pkg for eco, pkg, _ in OSV_MAP.get(name, []) if eco == "Debian"), None)
+
+
+def evaluate(found, details, waivers):
+    """Classify the findings of each package.
+
+    found: {(name, ver): {key: {"sources": set, "ids": set}}}, key = CVE id
+    (or the OSV id when it has no CVE); details: {osv_id: record}.
+    Returns (open_rows, waived_rows, per_pkg, debian_fixed_rows, folded);
+    rows are (score, key, name, ver, sources, summary[, extra])."""
+    open_rows, waived_rows, per_pkg, fixed_rows = [], [], [], []
+    folded = 0
+    for (name, ver), d in found.items():
+        n_open = n_waived = 0
+        top = None
+        deb = debian_name(name)
+        for cve, e in d.items():
+            if name != "linux" and all(DEBIAN_ADVISORY.match(i) for i in e["ids"]):
+                folded += 1
+                continue
+            vs = [details[i] for i in e["ids"] if i in details]
+            sc = max([s for s in map(score, vs) if s is not None], default=None)
+            summ = next((v.get("summary") or v.get("details", "") for v in vs if v.get("summary") or v.get("details")), "")
+            summ = " ".join(summ.split())[:110]
+            row = (sc, cve, name, ver, "+".join(sorted(e["sources"])), summ)
+            if name != "linux" and deb and ver and e["sources"] == {"Debian"}:
+                fx = next(filter(None, (debian_fixed(details.get(i), deb, ver) for i in sorted(e["ids"]))), None)
+                if fx:
+                    fixed_rows.append(row + (fx,))
+                    continue
+            wv = waived(waivers, name, cve, ver)
+            if wv and not needs_review(wv):
+                n_waived += 1
+                waived_rows.append(row + (wv,))
+            else:
+                n_open += 1
+                if name != "linux":
+                    if wv:
+                        row = row[:5] + ("[needs review: %s] %s" % (wv[1][:60], row[5]),)
+                    open_rows.append(row)
+                    if sc is not None and (top is None or sc > top):
+                        top = sc
+        per_pkg.append((name, ver, n_open, n_waived, top))
+    return open_rows, waived_rows, per_pkg, fixed_rows, folded
 
 
 # ---------------------------------------------------------------- main
@@ -303,33 +464,29 @@ def main():
             kernel_error = str(ex)
     pool.shutdown()
 
-    open_rows, waived_rows, per_pkg = [], [], []
-    for (name, ver), d in found.items():
-        n_open = n_waived = 0
-        top = None
-        for cve, e in d.items():
-            vs = [details[i] for i in e["ids"] if i in details]
-            sc = max([s for s in map(score, vs) if s is not None], default=None)
-            summ = next((v.get("summary") or v.get("details", "") for v in vs if v.get("summary") or v.get("details")), "")
-            summ = " ".join(summ.split())[:110]
-            row = (sc, cve, name, ver, "+".join(sorted(e["sources"])), summ)
-            wv = waived(waivers, name, cve)
-            if wv:
-                n_waived += 1
-                waived_rows.append(row + (wv,))
-            else:
-                n_open += 1
-                if name != "linux":
-                    open_rows.append(row)
-                    if sc is not None and (top is None or sc > top):
-                        top = sc
+    open_rows, waived_rows, pkgs, fixed_rows, folded = evaluate(found, details, waivers)
+    per_pkg = []
+    for name, ver, n_open, n_waived, top in pkgs:
         srcs = "+".join(sorted({eco for (n, v, eco) in owners if (n, v) == (name, ver)}))
         per_pkg.append((name, ver, srcs, n_open, n_waived, top))
 
     total_open = sum(p[3] for p in per_pkg if p[0] != "linux")
+    n_review = sum(1 for r in open_rows if r[5].startswith("[needs review"))
     out("summary: %d packages in the SBOM, %d checked, %d not covered; %d open vulnerabilities outside the "
-        "kernel, %d waived" % (len(comps), len(per_pkg), len(not_covered), total_open,
-                               sum(p[4] for p in per_pkg)))
+        "kernel (%d marked needs review), %d waived" % (len(comps), len(per_pkg), len(not_covered), total_open,
+                                                         n_review, sum(p[4] for p in per_pkg)))
+    out("not counted: %d fixed per Debian versions (listed below), %d Debian advisories (DSA/DLA) folded "
+        "into their CVE records" % (len(fixed_rows), folded))
+    for name, ver, srcs, _, _, _ in per_pkg:
+        deb = debian_name(name)
+        tmpl = next((t for eco, _, t in OSV_MAP.get(name, []) if eco == "Debian"), "")
+        if not deb or not ver:
+            continue
+        ours = split_debian(tmpl.format(v=ver, u=ver))[0]
+        eps = debian_epochs([details[i] for e in found[(name, ver)].values() for i in e["ids"] if i in details], deb)
+        if eps and ours not in eps:
+            out("note: Debian %s versions use epoch %s, OSV_MAP queries epoch %d: fix the template"
+                % (deb, "/".join(map(str, sorted(eps))), ours))
     for (name, ver), n in kernel.items():
         out("kernel %s: %d OSV records (Linux CNA, mostly drivers/subsystems not built here); not listed, "
             "%d waived" % (ver, n, sum(1 for r in waived_rows if r[2] == "linux")))
@@ -354,10 +511,15 @@ def main():
     out("waived (%s):" % os.path.basename(args.waivers))
     for r in sorted(waived_rows, key=lambda r: (r[2], r[1])):
         out("  %-16s %-12s %-14s %s" % (r[1], r[2], r[6][0], r[6][1][:90]))
-    unmatched = sorted({"%s %s" % k[::-1] for k in waivers} -
-                       {"%s %s" % (r[1], r[2]) for r in waived_rows})
+    unmatched = sorted({"%s %s" % (k[1], k[0].split("@")[0]) for k in waivers} -
+                       {"%s %s" % (r[1], r[2]) for r in waived_rows + open_rows})
     if unmatched:
         out("  (waivers with no matching OSV record for this image: %d)" % len(unmatched))
+    out("")
+    out("fixed per Debian (Debian-only finding; Debian imported an upstream version with the fix (-1 upload) that is ours or older):")
+    for name in sorted({r[2] for r in fixed_rows}):
+        rows = sorted((r for r in fixed_rows if r[2] == name), key=lambda r: r[1])
+        out("  %-16s %s" % (name, " ".join("%s(%s)" % (r[1], r[6]) for r in rows)))
     out("")
     out("not covered (no OSV mapping or no version): %s" % ", ".join(not_covered))
     return finish(lines, args.output)

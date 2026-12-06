@@ -34,6 +34,8 @@ docker run --rm -v "$PWD/scripts":/s:ro -v "$PWD/out":/img:ro alpine:3.20 sh -c 
 
 `sbom.py IMAGE.trx --src src -o sbom.json -t sbom.txt` lists the third-party packages in the image: version strings in the extracted rootfs (`BusyBox v1.25.1`, `OpenSSL 3.5.9`, `libcurl/8.17.0`...), the kernel banner, library file names, and for packages without a version string the firmware source tree (`release/src/router/<pkg>-<version>`, `configure`, `configure.ac`). Output: CycloneDX 1.5 JSON (`sbom.json`, with `pkg:generic` purls, CPEs and the evidence for each version) and a table. The workflow attaches `sbom.json`. To add a package, add a row to `PACKAGES`.
 
+Symlinks are resolved inside the extracted image (an absolute target is relative to the rootfs, not the host), so a link left behind by a removed package doesn't list it. When a package's first regex finds another version in one of its other files, the second copy is listed too (NG16: `/usr/sbin/wpa_supplicant` 0.6.10, the WAN 802.1X client, next to the 2.6 build; `libncurses.so.5`).
+
 ## CVE report (`scripts/cvecheck.py`)
 
 `cvecheck.py sbom.json -w docs/CVE-WAIVERS.md -o cve-report.txt` asks [OSV.dev](https://osv.dev) (`/v1/querybatch`, no key; only package names and versions are sent) for known vulnerabilities and attaches `cve-report.txt`. OSV has no ecosystem for C tarballs, so each package is mapped (`OSV_MAP`) to:
@@ -42,4 +44,15 @@ docker run --rm -v "$PWD/scripts":/s:ro -v "$PWD/out":/img:ro alpine:3.20 sh -c 
 - **Debian**: the Debian source package with Debian's epoch (approximate: Debian ranges start at 0, so CVEs in code added after our version are listed too): busybox, openvpn, pcre, glib, netatalk, ...; samba, lighttpd, dnsmasq, hostapd and others use both.
 - **Linux**: the kernel CNA records, only counted (thousands for 3.10).
 
-Packages without a mapping are listed as "not covered". CVEs fixed in this project without a version change go in [CVE-WAIVERS.md](CVE-WAIVERS.md) and are reported as waived. Network errors give a report saying OSV couldn't be queried; the script still exits 0.
+Two corrections cut the Debian noise (both only for findings that came from Debian alone; a GIT hit is kept):
+
+- **Fixed per Debian**: OSV compares our upstream version without a Debian revision (`2.93` sorts before `2.93-1`) and matches any Debian release that has no fix yet, so CVEs fixed in our version were listed. When a Debian release fixed the CVE in the first upload (`-1`) of an upstream version that is ours or older, the finding is listed under "fixed per Debian" and not counted. Later revisions and security uploads (`2.6-7`, `+deb12u1`, `1~deb11u2`) are Debian patches on an old version and don't count (Debian fixed KRACK in `2.4-1.1`; upstream only in 2.7).
+- **Debian advisories** (DSA/DLA/DTSA) repeat the per-CVE `DEBIAN-CVE-*` records of the same package; they are folded and only counted.
+
+The report also notes when Debian's versions use a different epoch than the `OSV_MAP` template (a missing epoch makes every record match; a wrong one hides records).
+
+Debian ranges still start at 0, so CVEs in code that is newer than our version, not built or not configured are listed: those are triaged in [CVE-WAIVERS.md](CVE-WAIVERS.md) (`not-applicable`, with the evidence). CVEs fixed in this project without a version change are `backported` there. Both are reported as waived; `needs-review` rows stay open and are marked. A waiver row can name `name@version` when the image has two copies of a package. Packages without a mapping are listed as "not covered". Network errors give a report saying OSV couldn't be queried; the script still exits 0.
+
+Tests (offline, fixture records): `python3 -I scripts/test_cvecheck.py`.
+
+NG16 image (`c5af710d01`), outside the kernel: 872 open with the old script and waivers; 545 open (16 of them needs-review), 283 waived, 12 fixed per Debian and 137 advisories folded after the script fixes and the NG17 triage of samba (186 → 9 open), hostapd/wpa_supplicant (30/30 → 2/4), avahi, lldpd, dnsmasq, openssl, openvpn, miniupnpd, sqlite and zlib. The SBOM now also lists wpa_supplicant 0.6.10 and ncurses 5.9. busybox, expat, curl, glib, libevent, uClibc, netatalk and minidlna are not triaged yet.
