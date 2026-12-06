@@ -21,7 +21,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 |---|---|
 | Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng17` (released as ng17-r5.2.9, permanent on the device) → `bluecave-ng18` → `bluecave-ng19` → **`bluecave-ng20`** (released as ng20-r5.2.9, permanent on the device); NG21 in agent branches `ng21-*` on zeus01 |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
-| Device | **NG21** permanent on bank B since 2026-12-07 05:45; **NG20** on bank A (fallback) |
+| Device | **NG21** permanent on bank B since 2026-12-07 05:45; **NG22** one-shot trial on bank A since 2026-12-07 05:53 (any reboot returns to NG21) |
 | Releases | Public: ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, **[ng20-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng20-r5.2.9) (Latest; includes NG18, NG19)** |
 | Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; 8 tests, all pass on NG20; also run by the release workflow); CVE report with kernel records sorted by built files ([CI-CHECKS](CI-CHECKS.md)) |
 | Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |
@@ -35,7 +35,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 ## Key facts
 
 - **Device:** Blue Cave at `<bluecave-ip>` (DHCP), MAC `<bluecave-mac>`, runs **NG21** (`BLUECAVE_NG21_R5.2.9`, permanent since 2026-12-07 05:45); earlier NG20 (12-06), NG17 (12-06), NG10 (12-05), NG8 (12-04), NG7 (12-03), official 384_46630 before that. It's an AiMesh node (wired backhaul) under an ExpertWiFi EBG15.
-- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (A = NG20 fallback, B = NG21 permanent).
+- **Hardware:** GRX350 (GRX500 rev 1.2), interAptiv @ 800 MHz, 450 MB RAM, NAND with **dual boot banks A/B** (A = NG22 on trial, B = NG21 permanent).
 - **Kernel:** stays at **3.10.104**, because the vendor Wi-Fi and datapath blobs require it. The stock kernel was built with the same gcc 4.8.3 as our toolchain.
 - **Toolchain:** gcc 4.8.3 Linaro with uClibc 0.9.33.2. Host binaries are i386 and run under emulation on Apple Silicon.
 - **Merlin:** the `main` reference is 3006.102.9, which is Broadcom-only, so we take packages from it. The 384 branches share the Blue Cave's base.

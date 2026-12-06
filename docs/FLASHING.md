@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-06: the author's Blue Cave runs **NG21 from bank B** (permanent since 2026-12-07 05:45, `update_chk=2`, after 1 h 18 min clean on its trial) with **NG20 in bank A** as the fallback. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-06: the author's Blue Cave runs **NG21 from bank B** (permanent since 2026-12-07 05:45, `update_chk=2`, after 1 h 18 min clean on its trial) and the **NG22 trial in bank A** since 2026-12-07 05:53 (booted once; any reboot returns to NG21). NG20 is no longer on the device. Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 

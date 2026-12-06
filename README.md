@@ -65,7 +65,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
-| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG21 permanent since 2026-12-07 05:45** (bank B); NG20 in bank A as the fallback |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG21 permanent since 2026-12-07 05:45** (bank B); bank A holds the NG22 trial |
 | **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
 | **WireGuard web page** (clients, generated keys, downloadable configs) | ✅ NG9, released in ng10 |
 | **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | ✅ NG10 |
