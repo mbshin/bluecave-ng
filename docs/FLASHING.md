@@ -1,6 +1,6 @@
 # Flashing a Build to the Blue Cave
 
-> Status 2026-12-06: the author's Blue Cave runs **NG12 from bank A** (permanent, `update_chk=0`) with **NG14 on trial in bank B** (booted once; any reboot returns to NG12). Both were installed with the one-shot trial boot below and committed by hand after a good trial.
+> Status 2026-12-06: the author's Blue Cave runs **NG12 from bank A** (permanent, `update_chk=0`) with **NG17 on trial in bank B** (booted once; any reboot returns to NG12). Both were installed with the one-shot trial boot below and committed by hand after a good trial.
 
 ## Single-device reality
 
