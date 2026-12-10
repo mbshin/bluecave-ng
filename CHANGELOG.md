@@ -2,6 +2,15 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## Unreleased — NG24 (`bluecave-ng24` @ `6623799f3`)
+
+- **dropbear 2026.94 → 2026.95**: CVE-2026-146431 (ECDSA signing timing leak: a host or user ECDSA key could be recovered over the network from about 1–2k signatures on 32-bit), plus the other 2026.95 fixes (authorized_keys permission check regression, `permitopen`/`restrict` now also cover unix stream forwards, scp setuid/escaping fixes, `getusershell()` overflow, channel and ECC point validation). Existing host keys are kept; new ECDSA host keys are P-384
+- **curl 8.23.0 → 8.24.0** (19 CVEs). Upstream dropped NTLM (`--enable-ntlm` removed; nothing in the firmware sources uses it) and the OpenSSL common-name fallback: servers need a subjectAltName
+- **dbus**: CVE-2026-143951 (a forged signal could complete a pending method call in libdbus clients) and CVE-2026-143952 (dbus-daemon) backported from 1.16.6
+- **libid3tag**: id3_parse_latin1() size overflow (CVE-2026-145361; USB media server only)
+- **Kernel**: ext4 xattr out-of-bounds memmove (CVE-2026-143477), `IPV6_ADDRFORM` socket option removed as upstream did (CVE-2026-143466; nothing in the image uses it), L2CAP EFS (CVE-2026-143770), ip6mr info leak (CVE-2026-143583)
+- samba 3.6.25: the four new records (AD DC, winbind, reauthentication, SMB3 signing) don't apply to this build
+
 ## Unreleased — NG21 to NG23 (`bluecave-ng23` @ `965ac196d`; NG23 permanent on the author's unit)
 
 ### NG23 (`965ac196d`)
