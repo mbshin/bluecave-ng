@@ -15,7 +15,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). Nothing is in progress.
 
-- **Device:** NG24 permanent on bank A since 04:54 (`update_chk=0`); **NG23 on bank B is the fallback** (`uboot_env --set --name update_chk --value 2`, reboot). Trial 25 capture `backup/trial25-20261211` (1 h). ECDSA SSH host key kept as is (user: "Keep as is"); the ng24 notes tell other users how to regenerate it.
+- **Device:** NG24 permanent on bank A since 04:54 (`update_chk=0`); **NG23 on bank B is the fallback** (`uboot_env --set --name update_chk --value 2`, reboot). Trial 25 capture `backup/trial25-20261211`: 1 h clean (11 samples). ECDSA SSH host key kept as is (user: "Keep as is"); the ng24 notes tell other users how to regenerate it.
 - **Releases:** **`ng24-r5.2.9`** (Latest, sha256 `0badc0df…`, run 48632874686) and `ng23-r5.2.9` (NG21–NG23, sha256 `e032b406…`), both published 2026-12-11; each release image = the trialled one per imgdiff (0 unexplained).
 - **Firmware source:** `bluecave-ng24` @ `6623799f3` on the fork (dropbear 2026.95, curl 8.24.0, dbus/libid3tag fixes, 4 kernel backports on top of NG23).
 - **CVE state** (ng24 release report): outside the kernel only the 14 needs-review records (13 BlueZ in the prebuilt bluetoothd, dnsmasq OSV-2022-312); kernel ~21 needs-review with reasons (docs/CVE-WAIVERS.md). `data/kernel-cve-files.json` refreshed from vulns.git `0aa7ab527` (2026-12-10).
