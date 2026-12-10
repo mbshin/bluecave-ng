@@ -13,11 +13,11 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 ## Next (2026-12-11)
 
-- **NG23** (`bluecave-ng23` @ `965ac196d`, image `out/zeus01/965ac196dd/`, sha256 `271f0d32…`) is built and QEMU-tested but **not yet on the device**. Next step on the user's explicit choice: one-shot trial (running A with `update_chk=0` → `trial-boot.sh` writes B, overwriting NG21) + 6 h `trial-capture.sh`.
+- **NG23 trial 24 running** (user: "Trial NG23 now", 2026-12-11 ~04:00): NG23 in bank B (NG21 overwritten), `update_chk=0`, so any reboot returns to NG22 on A. Device checks at 140 s passed (see LOG). 6 h capture `backup/trial24-20261211` ends ~10:00. Next: permanent/release only on the user's choice.
 - **Release:** latest published is `ng20-r5.2.9`. User chose to wait until NG23 has had its trial, then release NG21–NG23 together (notes template: CHANGELOG "Unreleased — NG21 to NG23").
 - **Open, needs the user:** remove Bluetooth entirely (13 BlueZ CVEs in the prebuilt bluetoothd); signing key (docs/SIGNING.md); WPA3 test. About 20 kernel records stay needs-review with reasons (docs/CVE-WAIVERS.md).
 - **Load average** ~8 with both wireless backhauls up (wlc 2/2) and ~5.8 with 2/3: each mtlk driver thread sits in D state. Not a regression.
-- **Cleanup candidates on zeus01:** merged worktree `kwork23-kleft`, scratch dirs `ng21-*`, `ng22-*`, `ng23-kleft`, old `trees/` (keep the newest).
+- zeus01 cleaned 2026-12-11 (only `trees/965ac196dd` left; 287 GB free).
 
 ## History (2026-12-04 to 12-07)
 
