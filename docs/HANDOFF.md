@@ -1,17 +1,25 @@
-# Handoff — 2026-12-05
+# Handoff — 2026-12-11
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
 ## TL;DR
 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
-- **Running NG10 permanently** since 2026-12-05 14:15: bank A = `BLUECAVE_NG10_R5.2.9-ga9eacb4` (`update_chk=0`); **bank B = NG8** `BLUECAVE_NG8_R5.2.9-ge02e279` (fallback: `uboot_env --set --name update_chk --value 2`, reboot). The node's DHCP address changed on 2026-12-05; find it by MAC (`private/NETWORK.md`).
+- **Running NG22 permanently** since 2026-12-11: bank A = `BLUECAVE_NG22_R5.2.9-g7f337d4` (`update_chk=0`); **bank B = NG21** `BLUECAVE_NG21_R5.2.9-g3f2ae6a` (fallback: `uboot_env --set --name update_chk --value 2`, reboot). Find the node by MAC (`private/NETWORK.md`).
 - **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → `bluecave-ng8` @ `e02e27921b` (WireGuard, DNSFilter, Merlin hooks, Other Settings) → `bluecave-ng9` @ `2764c764ef` (WireGuard page) → **`bluecave-ng10` @ `a9eacb4509`** (safe update check) → `bluecave-ng11` @ `85479fabe3` (WireGuard QR codes, not trialled). Kernel edits are done on zeus01 (macOS case-folding).
 - **Releases:** ng1–ng4, [`ng7-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5, NG6), [`ng8-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) and **[`ng10-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9), [`ng11-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng11-r5.2.9), [`ng12-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng12-r5.2.9) (Latest, 2026-12-06)**, which includes NG9. The release workflow runs the 7 QEMU tests.
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
-## Now (2026-12-04)
+## Next (2026-12-11)
+
+- **NG23** (`bluecave-ng23` @ `965ac196d`, image `out/zeus01/965ac196dd/`, sha256 `271f0d32…`) is built and QEMU-tested but **not yet on the device**. Next step on the user's explicit choice: one-shot trial (running A with `update_chk=0` → `trial-boot.sh` writes B, overwriting NG21) + 6 h `trial-capture.sh`.
+- **Release:** latest published is `ng20-r5.2.9`. User chose to wait until NG23 has had its trial, then release NG21–NG23 together (notes template: CHANGELOG "Unreleased — NG21 to NG23").
+- **Open, needs the user:** remove Bluetooth entirely (13 BlueZ CVEs in the prebuilt bluetoothd); signing key (docs/SIGNING.md); WPA3 test. About 20 kernel records stay needs-review with reasons (docs/CVE-WAIVERS.md).
+- **Load average** ~8 with both wireless backhauls up (wlc 2/2) and ~5.8 with 2/3: each mtlk driver thread sits in D state. Not a regression.
+- **Cleanup candidates on zeus01:** merged worktree `kwork23-kleft`, scratch dirs `ng21-*`, `ng22-*`, `ng23-kleft`, old `trees/` (keep the newest).
+
+## History (2026-12-04 to 12-07)
 
 - **NG8 permanent and released** as ng8-r5.2.9. Trial 11: 6 h capture clean (`backup/trial11-20261203/`); `wireguard.ko` load and `wg0` create/configure checked by hand. NG7's 6 h capture got ~1 h 55 min (23 samples, clean) before the NG8 trial replaced it; added to the ng7 notes.
 - **NG8 history:** Merlin hooks `34ceb5b1c`, Other Settings page `8e4ef7c17`, WireGuard `b6df0c83a` + `4f1838192`, DNSFilter `3f0912359` + `e02e27921`, NG8 label `1be7acfbb`. WireGuard and DNSFilter came from parallel agents on `ng8-wireguard` / `ng8-dnsfilter` (shallow zeus01 worktrees `kwork-wg`, `kwork-dnsf`), applied as tree diffs.
