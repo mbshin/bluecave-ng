@@ -11,7 +11,7 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 - **Kernel**: ext4 xattr out-of-bounds memmove (CVE-2026-143477), `IPV6_ADDRFORM` socket option removed as upstream did (CVE-2026-143466; nothing in the image uses it), L2CAP EFS (CVE-2026-143770), ip6mr info leak (CVE-2026-143583)
 - samba 3.6.25: the four new records (AD DC, winbind, reauthentication, SMB3 signing) don't apply to this build
 
-## Unreleased — NG21 to NG23 (`bluecave-ng23` @ `965ac196d`; NG23 permanent on the author's unit)
+## [ng23-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) — 2026-12-11 — NG23 (`bluecave-ng23` @ `965ac196d`; includes NG21 and NG22)
 
 ### NG23 (`965ac196d`)
 - **Kernel**: the last open records with a safe 3.10 fix: fcntl SIGIO/SIGURG to process groups under RCU (CVE-2026-52946), UDP lookup falls back to the primary hash when the secondary lookup misses (CVE-2024-57974), mac80211 TX failure path (CVE-2026-98325), signal job control, mqueue notification cleanup, ubifs error path
@@ -25,7 +25,7 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 - **openvpn 2.7.9 → 2.7.10** (CVE-2026-142094: a UDP packet from 0.0.0.0 could crash the server before authentication; CVE-2026-142125; CVE-2026-135412)
 - BlueZ's prebuilt bluetoothd can't be rebuilt (ASUS's BLE setup code is not in the GPL tree); its records stay open, Bluetooth is off after setup since NG18
 
-Tested: NG20 6 h clean; NG21 1 h 30 min clean, then permanent; NG22 6 h clean, then permanent; NG23 on its one-shot trial since 2026-12-11 (clean at boot). Each: full build, loader check identical to the previous NG, 8/8 QEMU tests; agents ran their changes in QEMU test kernels where practical (ext4/ext2 mounts, CIFS against Samba, IPv6 and socket checks, signals and locks). Kernel CVE records open: 692 before NG21, about 20 after NG23 (each with a reason).
+Tested: NG20 6 h clean; NG21 1 h 30 min clean, then permanent; NG22 6 h clean, then permanent; NG23 48 min clean (10 samples), permanent after 23 min; release image = trialled one per imgdiff (2314 identical, 0 unexplained). Each: full build, loader check identical to the previous NG, 8/8 QEMU tests; agents ran their changes in QEMU test kernels where practical (ext4/ext2 mounts, CIFS against Samba, IPv6 and socket checks, signals and locks). Kernel CVE records open: 692 before NG21, about 20 after NG23 (each with a reason).
 
 ## [ng20-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng20-r5.2.9) — 2026-12-06 — NG20 (`bluecave-ng20` @ `c6b1130ad`; includes NG18 and NG19)
 

@@ -15,7 +15,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 - **NG23 permanent on bank B** since 2026-12-11 04:17 (`update_chk=2`, user: "permanent ng23"; trial 24 from ~03:53); **NG22 on bank A is the fallback** (`uboot_env --set --name update_chk --value 0`, reboot). 6 h capture `backup/trial24-20261211` ends ~10:00. Next: release ng23-r5.2.9 (NG21–NG23) on the user's choice.
 - **NG24**: `bluecave-ng24` @ `6623799f3` (pushed) = dropbear 2026.95, curl 8.24.0, dbus and libid3tag fixes, 4 kernel backports; full build running. Plan (user, 2026-12-11): release ng23 now, NG24 with a 1 h trial, permanent, release, then **stop** (no NG25). Keep the ECDSA host key.
-- **Release:** latest published is `ng20-r5.2.9`. User chose to wait until NG23 has had its trial, then release NG21–NG23 together (notes template: CHANGELOG "Unreleased — NG21 to NG23").
+- **Release:** latest published is **`ng23-r5.2.9`** (2026-12-11, NG21–NG23). User chose to wait until NG23 has had its trial, then release NG21–NG23 together (notes template: CHANGELOG "Unreleased — NG21 to NG23").
 - **Open, needs the user:** remove Bluetooth entirely (13 BlueZ CVEs in the prebuilt bluetoothd); signing key (docs/SIGNING.md); WPA3 test. About 20 kernel records stay needs-review with reasons (docs/CVE-WAIVERS.md).
 - **Load average** ~8 with both wireless backhauls up (wlc 2/2) and ~5.8 with 2/3: each mtlk driver thread sits in D state. Not a regression.
 - zeus01 cleaned 2026-12-11 (only `trees/965ac196dd` left; 287 GB free).
