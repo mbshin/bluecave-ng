@@ -1,4 +1,4 @@
-# Handoff — 2026-12-11
+# Handoff — 2026-12-11 (final for this round)
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
@@ -11,14 +11,17 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
-## Next (2026-12-11)
+## State (2026-12-11): round finished
 
-- **NG23 permanent on bank B** since 2026-12-11 04:17 (`update_chk=2`, user: "permanent ng23"; trial 24 from ~03:53); **NG22 on bank A is the fallback** (`uboot_env --set --name update_chk --value 0`, reboot). 6 h capture `backup/trial24-20261211` ends ~10:00. Next: release ng23-r5.2.9 (NG21–NG23) on the user's choice.
-- **NG24**: `bluecave-ng24` @ `6623799f3` (pushed) = dropbear 2026.95, curl 8.24.0, dbus and libid3tag fixes, 4 kernel backports; full build running. Plan (user, 2026-12-11): release ng23 now, NG24 with a 1 h trial, permanent, release, then **stop** (no NG25). Keep the ECDSA host key.
-- **Release:** latest published is **`ng23-r5.2.9`** (2026-12-11, NG21–NG23). User chose to wait until NG23 has had its trial, then release NG21–NG23 together (notes template: CHANGELOG "Unreleased — NG21 to NG23").
-- **Open, needs the user:** remove Bluetooth entirely (13 BlueZ CVEs in the prebuilt bluetoothd); signing key (docs/SIGNING.md); WPA3 test. About 20 kernel records stay needs-review with reasons (docs/CVE-WAIVERS.md).
-- **Load average** ~8 with both wireless backhauls up (wlc 2/2) and ~5.8 with 2/3: each mtlk driver thread sits in D state. Not a regression.
-- zeus01 cleaned 2026-12-11 (only `trees/965ac196dd` left; 287 GB free).
+The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). Nothing is in progress.
+
+- **Device:** NG24 permanent on bank A since 04:54 (`update_chk=0`); **NG23 on bank B is the fallback** (`uboot_env --set --name update_chk --value 2`, reboot). Trial 25 capture `backup/trial25-20261211` (1 h). ECDSA SSH host key kept as is (user: "Keep as is"); the ng24 notes tell other users how to regenerate it.
+- **Releases:** **`ng24-r5.2.9`** (Latest, sha256 `0badc0df…`, run 48632874686) and `ng23-r5.2.9` (NG21–NG23, sha256 `e032b406…`), both published 2026-12-11; each release image = the trialled one per imgdiff (0 unexplained).
+- **Firmware source:** `bluecave-ng24` @ `6623799f3` on the fork (dropbear 2026.95, curl 8.24.0, dbus/libid3tag fixes, 4 kernel backports on top of NG23).
+- **CVE state** (ng24 release report): outside the kernel only the 14 needs-review records (13 BlueZ in the prebuilt bluetoothd, dnsmasq OSV-2022-312); kernel ~21 needs-review with reasons (docs/CVE-WAIVERS.md). `data/kernel-cve-files.json` refreshed from vulns.git `0aa7ab527` (2026-12-10).
+- **If work resumes:** rerun the recount (`out/ng24-cve/` shows how: sbom.py + kernel-files.py + cvecheck.py against the newest image, in a container on zeus01). Open decisions for the user: remove Bluetooth entirely (only used for phone-app setup after a factory reset), the release signing key (docs/SIGNING.md), a WPA3 test; turn off SSH on the main router when done.
+- **zeus01:** cleaned; only `coord/`, `docker/`, `kwork` (at `bluecave-ng24`), `repo.git`, `out/`, `trees/6623799f31`, `warm` and remote-build's own files remain (291 GB free). Old scratch scripts are in `coord/archive-scratch-texts-*.tgz`. The old `~/bluecave-build/src` tree mentioned under "Fast local builds" below was removed: use `scripts/remote-build.sh`.
+- **Load average** ~8 with both wireless backhauls up (wlc 2/2): each mtlk driver thread sits in D state. Not a regression.
 
 ## History (2026-12-04 to 12-07)
 

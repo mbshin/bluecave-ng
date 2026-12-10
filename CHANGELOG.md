@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## Unreleased — NG24 (`bluecave-ng24` @ `6623799f3`)
+## [ng24-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) — 2026-12-11 — NG24 (`bluecave-ng24` @ `6623799f3`)
 
 - **dropbear 2026.94 → 2026.95**: CVE-2026-146431 (ECDSA signing timing leak: a host or user ECDSA key could be recovered over the network from about 1–2k signatures on 32-bit), plus the other 2026.95 fixes (authorized_keys permission check regression, `permitopen`/`restrict` now also cover unix stream forwards, scp setuid/escaping fixes, `getusershell()` overflow, channel and ECC point validation). Existing host keys are kept; new ECDSA host keys are P-384
 - **curl 8.23.0 → 8.24.0** (19 CVEs). Upstream dropped NTLM (`--enable-ntlm` removed; nothing in the firmware sources uses it) and the OpenSSL common-name fallback: servers need a subjectAltName
