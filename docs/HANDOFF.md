@@ -14,6 +14,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 ## Next (2026-12-11)
 
 - **NG23 trial 24 running** (user: "Trial NG23 now", 2026-12-11 ~04:00): NG23 in bank B (NG21 overwritten), `update_chk=0`, so any reboot returns to NG22 on A. Device checks at 140 s passed (see LOG). 6 h capture `backup/trial24-20261211` ends ~10:00. Next: permanent/release only on the user's choice.
+- **NG24 in progress** (user: "All of it"): agents `ng24-{ssh,libs,samba,kernel}` on zeus01 worktrees `kwork24-*` from `bluecave-ng23`: dropbear 2026.95 (CVE-2026-146431), dbus/curl/libid3tag, samba 3.6 records, 7 new kernel records. Recount in `out/ng24-cve/`. Next: merge into `bluecave-ng24`, full build, QEMU, waivers; trial only on the user's choice.
 - **Release:** latest published is `ng20-r5.2.9`. User chose to wait until NG23 has had its trial, then release NG21–NG23 together (notes template: CHANGELOG "Unreleased — NG21 to NG23").
 - **Open, needs the user:** remove Bluetooth entirely (13 BlueZ CVEs in the prebuilt bluetoothd); signing key (docs/SIGNING.md); WPA3 test. About 20 kernel records stay needs-review with reasons (docs/CVE-WAIVERS.md).
 - **Load average** ~8 with both wireless backhauls up (wlc 2/2) and ~5.8 with 2/3: each mtlk driver thread sits in D state. Not a regression.
