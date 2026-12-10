@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## Unreleased — NG21 to NG23 (`bluecave-ng23` @ `965ac196d`; NG22 permanent on the author's unit, NG23 on trial)
+## Unreleased — NG21 to NG23 (`bluecave-ng23` @ `965ac196d`; NG23 permanent on the author's unit)
 
 ### NG23 (`965ac196d`)
 - **Kernel**: the last open records with a safe 3.10 fix: fcntl SIGIO/SIGURG to process groups under RCU (CVE-2026-52946), UDP lookup falls back to the primary hash when the secondary lookup misses (CVE-2024-57974), mac80211 TX failure path (CVE-2026-98325), signal job control, mqueue notification cleanup, ubifs error path
