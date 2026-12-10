@@ -2,7 +2,7 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## Unreleased — NG21 to NG23 (`bluecave-ng23` @ `965ac196d`; NG21 permanent, NG22 on trial on the author's unit)
+## Unreleased — NG21 to NG23 (`bluecave-ng23` @ `965ac196d`; NG22 permanent on the author's unit, NG23 not yet trialled)
 
 ### NG23 (`965ac196d`)
 - **Kernel**: the last open records with a safe 3.10 fix: fcntl SIGIO/SIGURG to process groups under RCU (CVE-2026-52946), UDP lookup falls back to the primary hash when the secondary lookup misses (CVE-2024-57974), mac80211 TX failure path (CVE-2026-98325), signal job control, mqueue notification cleanup, ubifs error path
@@ -16,7 +16,7 @@ Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github
 - **openvpn 2.7.9 → 2.7.10** (CVE-2026-142094: a UDP packet from 0.0.0.0 could crash the server before authentication; CVE-2026-142125; CVE-2026-135412)
 - BlueZ's prebuilt bluetoothd can't be rebuilt (ASUS's BLE setup code is not in the GPL tree); its records stay open, Bluetooth is off after setup since NG18
 
-Tested: NG20 6 h clean; NG21 1 h 30 min clean, then permanent; NG22 trial running. Each: full build, loader check identical to the previous NG, 8/8 QEMU tests; agents ran their changes in QEMU test kernels where practical (ext4/ext2 mounts, CIFS against Samba, IPv6 and socket checks, signals and locks). Kernel CVE records open: 692 before NG21, about 20 after NG23 (each with a reason).
+Tested: NG20 6 h clean; NG21 1 h 30 min clean, then permanent; NG22 6 h clean, then permanent; NG23 not yet on a device. Each: full build, loader check identical to the previous NG, 8/8 QEMU tests; agents ran their changes in QEMU test kernels where practical (ext4/ext2 mounts, CIFS against Samba, IPv6 and socket checks, signals and locks). Kernel CVE records open: 692 before NG21, about 20 after NG23 (each with a reason).
 
 ## [ng20-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng20-r5.2.9) — 2026-12-06 — NG20 (`bluecave-ng20` @ `c6b1130ad`; includes NG18 and NG19)
 
