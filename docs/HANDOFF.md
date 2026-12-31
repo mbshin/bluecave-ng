@@ -15,9 +15,12 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 - **What the log shows:** the reboot at Sat 03:00 on 12-26 was the weekly reboot schedule (`reboot_schedule=00000010300`), not a fault. After it, the vendor Wi-Fi firmware crashed (`APP_FATAL`) at 06:55, 07:05 and 07:09; from the third crash the system stalled (RCU stalls, no watchdog heartbeat, log lines held back for up to 90 min), and reloading the Wi-Fi firmware failed twice (`HW_LOAD_FIRMWARE failed(-2)`). Last log line: 09:14:03. Nothing more until the user power-cycled it on 12-31 ~17:36.
 - **Now:** NG24 on bank A (`update_chk=0`), `eth1` up, `wlc` 2/3, no new recovery events in the first 6 min.
-- **Probably not an NG regression, not proven:** the same Wi-Fi recovery ran once on official firmware (2026-11-29 baseline) and once in the trial 22/23 captures (12-07 04:20); those recovered. What is new is the failed recovery. The crash is in Intel's prebuilt firmware.
+- **Cause (corrected; an earlier version of this page said "probably not an NG regression"): most likely our own Health sampler**, added in NG15 (`596683d7f3`, released since ng17). `health_sample` runs `iwpriv <radio> gTemperature` every 5 min (`rc/health.c` `radio_temp()`). The crashes at 06:55:00 (wlan0 stopped 3 s before) and 07:05:01 (wlan2 stopped 29 s before) both start with that request timing out (message `0x42C`, assert group 29 / file 23 / line 1435). The same request and assert occur at 12-07 04:20:00 in the trial 22 capture (recovered).
+- **Not proven:** that those two crashes led to the full hang. One CPU stalled about 20 s after the second recovery, and the third crash (07:09:57) has a different assert (48/0/139). **Unknown:** why the node's APs were stopped and started so often that morning (often about every 10 min).
+- **Official firmware:** its one recovery (2026-11-29) had a different request (`0x442`) and assert (7/10/121), so it is not the same fault.
 - **Why it stayed down:** a hang, not a panic, so `panic=1` didn't reboot it.
-- **Next actions (user's choice):** watch for `rcvry_initiate_task` in `/jffs/syslog.log`; possible fix is a health check that reboots the node when the Wi-Fi recovery fails. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
+- **Workaround:** `nvram set health_enable=0; nvram commit; service restart_health` (or *Tools → Health*); survives a reboot.
+- **NG25 plan:** no Wi-Fi temperature reads in `health.c`; guard the stock `gTemperature` call in `httpd/sysinfo.c` (System Information page); reboot the node when the Wi-Fi recovery fails, as a backup. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
 - **SSH:** port **2022**. Open one connection at a time: several at once are reset by the brute-force protection.
 
 ## State (2026-12-11): round finished
@@ -74,7 +77,7 @@ The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). N
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG24 on bank A (permanent), NG23 on bank B (fallback) | Watch for another Wi-Fi firmware crash (see the outage above) |
+| Device | NG24 on bank A (permanent), NG23 on bank B (fallback) | NG25: remove the Health sampler's Wi-Fi temperature reads (see the outage above) |
 | 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
 | OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.95 + `rc/ssh.c` | ✅ Since NG1 (2026.95 in NG24) | none |

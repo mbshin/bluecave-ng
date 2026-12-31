@@ -21,7 +21,7 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 |---|---|
 | Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng17` (released as ng17-r5.2.9) → `bluecave-ng18` → `bluecave-ng19` → `bluecave-ng20` (released as ng20-r5.2.9) → `bluecave-ng21` → `bluecave-ng22` → `bluecave-ng23` (released as ng23-r5.2.9) → **`bluecave-ng24`** (released as ng24-r5.2.9, permanent on the device) |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
-| Device | **NG24** permanent on bank A since 2026-12-11; **NG23** on bank B as the fallback. Hung on 2026-12-26 after a Wi-Fi firmware crash, back after a reboot on 12-31 ([HANDOFF](HANDOFF.md)) |
+| Device | **NG24** permanent on bank A since 2026-12-11; **NG23** on bank B as the fallback. Hung on 2026-12-26 after Wi-Fi firmware crashes most likely triggered by our Health sampler, back after a reboot on 12-31 ([HANDOFF](HANDOFF.md)) |
 | Releases | Public: ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [ng23-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22), **[ng24-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (Latest)** |
 | Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; 8 tests, all pass on NG24; also run by the release workflow); CVE report with kernel records sorted by built files ([CI-CHECKS](CI-CHECKS.md)) |
 | Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |

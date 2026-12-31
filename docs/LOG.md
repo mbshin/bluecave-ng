@@ -240,3 +240,4 @@
 | 17:40–17:42 | Read-only check over SSH (port 2022): `eth1` up, main router reachable, 2.4 GHz backhaul up, 5 GHz not connected (`wlc` 2/3), free 347–355 MB, load ~5.8, no oops or segfault since boot. Several SSH connections at once were reset by the brute-force protection |
 | 17:42 | Logs saved to `backup/outage-20261231/` (gitignored). Same recovery event found once on official firmware (2026-11-29) and once in the trial 22/23 captures, both recovered. No settings changed |
 | after | Docs brought up to date (NG20–NG22 references → NG24 / ng24-r5.2.9) |
+| later | **Cause found, earlier note corrected:** the crashes at 06:55 and 07:05 were triggered by the Health sampler (NG15, `rc/health.c`) asking a stopped radio for its temperature; same assert on 12-07 04:20:00. The official-firmware event of 2026-11-29 is a different assert. Known issue and workaround (`health_enable=0`) added to the README. **NG25 started** (user: "go") |
