@@ -1,5 +1,7 @@
 # Router and Network Notes
 
+> **Current state (2026-12-31):** the Blue Cave runs NG24, is **wired** to the EBG15 (`eth1`), and takes SSH on **port 2022** (add `-p 2022`; no `+ssh-rsa` options needed). Its address is DHCP and changes across reboots: find it by MAC. It reboots every Saturday at 03:00 (`reboot_schedule`). The sections below are the original survey.
+
 ## Network (as found 2026-11-27)
 
 | Device | Model | IP | MAC | Firmware | Notes |

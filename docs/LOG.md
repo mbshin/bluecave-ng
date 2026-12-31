@@ -229,3 +229,14 @@
 | 2026-12-11 05:50 | **NG24 1 h check finished clean** (`backup/trial25-20261211`, 11 samples): no reboot, no segfaults or kernel oopses, wired uplink up throughout, both wireless backhauls up (wlc 2/2), free memory 349–355 MB. |
 | 2026-12-05 19:20 | **NG12 started** (user: "go" to the proposed NG12): on NG the Firmware Upgrade page showed ASUS's "New Firmware Available" dialog whose Upgrade button can only fail; now a message with a link to the release (`a7bf7c007`), NG12 label (`68fc8111f`). Function tested in node, page script syntax OK. Full build started on zeus01 |
 | 2026-12-05 | NG12 full build OK (`68fc8111ff`, sha256 `737b64b8…`), elfcheck identical, 7/7 QEMU tests pass, `ng_show_result` present and the page script in the image passes `node --check` |
+
+## 2026-12-31
+
+| Time (KST) | What |
+|---|---|
+| 12-26 03:00 | (from the node's log) Weekly scheduled reboot (`reboot_schedule`, Saturday 03:00) after 7.0 days up |
+| 12-26 06:55–09:14 | (from the node's log) Vendor Wi-Fi firmware crashed at 06:55, 07:05 and 07:09 (`APP_FATAL`, FAST recovery). After the third: RCU stalls, watchdog restarted for no heartbeat, `HW_LOAD_FIRMWARE failed(-2)` / `MMB restore failed` at 09:10 and 09:13. Last line 09:14:03, then nothing until 12-31 |
+| ~17:36 | User found the Blue Cave off and rebooted it. Back on NG24, bank A (`update_chk=0`), at a new DHCP address |
+| 17:40–17:42 | Read-only check over SSH (port 2022): `eth1` up, main router reachable, 2.4 GHz backhaul up, 5 GHz not connected (`wlc` 2/3), free 347–355 MB, load ~5.8, no oops or segfault since boot. Several SSH connections at once were reset by the brute-force protection |
+| 17:42 | Logs saved to `backup/outage-20261231/` (gitignored). Same recovery event found once on official firmware (2026-11-29) and once in the trial 22/23 captures, both recovered. No settings changed |
+| after | Docs brought up to date (NG20–NG22 references → NG24 / ng24-r5.2.9) |

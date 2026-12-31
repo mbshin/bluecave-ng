@@ -1,4 +1,4 @@
-# Handoff — 2026-12-11 (final for this round)
+# Handoff — 2026-12-31 (outage and reboot; firmware round finished 2026-12-11)
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
@@ -6,14 +6,23 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
 - **Running NG24 permanently** since 2026-12-11 04:54: bank A = `BLUECAVE_NG24_R5.2.9-g6623799` (`update_chk=0`); **bank B = NG23** `BLUECAVE_NG23_R5.2.9-g965ac19` (fallback: `uboot_env --set --name update_chk --value 2`, reboot). Find the node by MAC (`private/NETWORK.md`).
-- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → `bluecave-ng8` @ `e02e27921b` (WireGuard, DNSFilter, Merlin hooks, Other Settings) → `bluecave-ng9` @ `2764c764ef` (WireGuard page) → **`bluecave-ng10` @ `a9eacb4509`** (safe update check) → `bluecave-ng11` @ `85479fabe3` (WireGuard QR codes, not trialled). Kernel edits are done on zeus01 (macOS case-folding).
-- **Releases:** ng1–ng4, [`ng7-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng7-r5.2.9) (includes NG5, NG6), [`ng8-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng8-r5.2.9) and **[`ng10-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng10-r5.2.9), [`ng11-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng11-r5.2.9), [`ng12-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng12-r5.2.9) (Latest, 2026-12-06)**, which includes NG9. The release workflow runs the 7 QEMU tests.
+- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → `bluecave-ng8` @ `e02e27921b` (WireGuard, DNSFilter, Merlin hooks, Other Settings) → `bluecave-ng9` @ `2764c764ef` (WireGuard page) → **`bluecave-ng10` @ `a9eacb4509`** (safe update check) → `bluecave-ng11` @ `85479fabe3` (WireGuard QR codes) → … → **`bluecave-ng24` @ `6623799f3`** (current; NG12–NG24 in [CHANGELOG](../CHANGELOG.md)). Kernel edits are done on zeus01 (macOS case-folding).
+- **Releases:** ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [`ng23-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22) and **[`ng24-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (Latest, 2026-12-11)**. The release workflow runs the 8 QEMU tests.
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
+## Outage 2026-12-26 to 12-31: Wi-Fi firmware crash
+
+- **What the log shows:** the reboot at Sat 03:00 on 12-26 was the weekly reboot schedule (`reboot_schedule=00000010300`), not a fault. After it, the vendor Wi-Fi firmware crashed (`APP_FATAL`) at 06:55, 07:05 and 07:09; from the third crash the system stalled (RCU stalls, no watchdog heartbeat, log lines held back for up to 90 min), and reloading the Wi-Fi firmware failed twice (`HW_LOAD_FIRMWARE failed(-2)`). Last log line: 09:14:03. Nothing more until the user power-cycled it on 12-31 ~17:36.
+- **Now:** NG24 on bank A (`update_chk=0`), `eth1` up, `wlc` 2/3, no new recovery events in the first 6 min.
+- **Probably not an NG regression, not proven:** the same Wi-Fi recovery ran once on official firmware (2026-11-29 baseline) and once in the trial 22/23 captures (12-07 04:20); those recovered. What is new is the failed recovery. The crash is in Intel's prebuilt firmware.
+- **Why it stayed down:** a hang, not a panic, so `panic=1` didn't reboot it.
+- **Next actions (user's choice):** watch for `rcvry_initiate_task` in `/jffs/syslog.log`; possible fix is a health check that reboots the node when the Wi-Fi recovery fails. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
+- **SSH:** port **2022**. Open one connection at a time: several at once are reset by the brute-force protection.
+
 ## State (2026-12-11): round finished
 
-The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). Nothing is in progress.
+The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). No build or trial is in progress.
 
 - **Device:** NG24 permanent on bank A since 04:54 (`update_chk=0`); **NG23 on bank B is the fallback** (`uboot_env --set --name update_chk --value 2`, reboot). Trial 25 capture `backup/trial25-20261211`: 1 h clean (11 samples). ECDSA SSH host key kept as is (user: "Keep as is"); the ng24 notes tell other users how to regenerate it.
 - **Releases:** **`ng24-r5.2.9`** (Latest, sha256 `0badc0df…`, run 48632874686) and `ng23-r5.2.9` (NG21–NG23, sha256 `e032b406…`), both published 2026-12-11; each release image = the trialled one per imgdiff (0 unexplained).
@@ -65,13 +74,13 @@ The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). N
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG10 on bank A (permanent), NG8 on bank B (fallback) | none |
+| Device | NG24 on bank A (permanent), NG23 on bank B (fallback) | Watch for another Wi-Fi firmware crash (see the outage above) |
 | 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
 | OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
-| dropbear 2026.94 + `rc/ssh.c` | ✅ Since NG1 | none |
+| dropbear 2026.95 + `rc/ssh.c` | ✅ Since NG1 (2026.95 in NG24) | none |
 | Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ✅ `ng1`–`ng4`, `ng7`, `ng8`, `ng10`, `ng11`, `ng12`, `ng14`, `ng17-r5.2.9` (Latest; includes NG15, NG16) public | Add trial 19's 6 h result to the ng17 notes (NG17 already permanent) |
+| Release | ✅ `ng1`–`ng4`, `ng7`, `ng8`, `ng10`, `ng11`, `ng12`, `ng14`, `ng17`, `ng20`, `ng23`, `ng24-r5.2.9` (Latest) public | none |
 | dnsmasq / curl / zlib / miniupnpd / openvpn / sqlite / busybox | ✅ NG2–NG4 | none |
 | Kernel, hostapd/wpa_supplicant, lldpd, avahi security fixes | ✅ NG5–NG7 | none |
 | NG8: WireGuard, DNSFilter, Merlin hooks, Other Settings | ✅ Released ng8-r5.2.9, permanent on the device | Handshake / router-mode tests with the user |

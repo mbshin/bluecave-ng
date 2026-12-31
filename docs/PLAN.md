@@ -67,11 +67,14 @@ Progress:
 - [x] NG10 (`bluecave-ng10`): update check against this project's releases, web UI / AiMesh firmware upgrade disabled (2026-12-05; released as ng10-r5.2.9)
 - [x] NG11 (`bluecave-ng11`): QR codes on the WireGuard page (permanent 2026-12-05; released as ng11-r5.2.9 2026-12-06)
 - [x] NG12 (`bluecave-ng12`): release link on the Firmware Upgrade page (permanent and released as ng12-r5.2.9, 2026-12-06)
-- [~] NG13 (user: "apply all suggested"): security fixes from the ASUS-service audit (httpd login bypass in router mode, upload nvram allow-list, format string, IFTTT token CGI, QoS field validation, printer servers off by default, infosvr/wanduck bounds); LED off + night schedule; NTP server + custom DHCP options; DNS-over-TLS (stubby, router mode). Merged into `bluecave-ng13` @ `f806bd12d` (one conflict in rc/ntp.c, both sides kept); full build OK (sha256 `ea9a45c7…`, +168 KB), elfcheck identical, 8/8 QEMU incl. real DoT through stubby, busybox ntpd serves time under QEMU; trial 16 since 2026-12-06 05:19 (device checks passed)
-- [~] NG14 (user: "apply all suggested"; release together with NG13): fewer node ports, WireGuard client, SSH brute-force protection, remote syslog settings, pcre 8.45, libxml2 2.13.9, lighttpd and samba backports, WireGuard server NAT fix. Four agents (`ng14-ports`, `ng14-wgc`, `ng14-usb`, `ng14-extras`) merged into `bluecave-ng14` @ `bab09de62`; full build OK (sha256 `2ecf566c…`), elfcheck identical, 8/8 QEMU, lighttpd traversal refused (403) with the image's binary; next a trial. Open: samba 3.6 switch
-- [~] NG16 (user: "go all"): SSH and sysctl hardening, softcenter + AiCloud removed, samba page, per-device traffic, opt-in WPA3; on trial since 2026-12-06 08:51 (avahi regression found → fixed in NG17)
-- [~] NG17: expat/curl/busybox/libevent/lldpd/samba fixes, own DNS via dnsmasq, media server off, no Time Machine, avahi watchdog, stripped libs; full build OK (33.4 MB, −1.46 MB vs NG16), 8/8 QEMU; trial on the user's choice
-- [~] NG15 (user: "All six"): backup/restore, Health page, DNS ad-blocking, samba 3.6.25, WireGuard client IPv6 + port forwards, signed releases. Six agents (`ng15-*`) merged into `bluecave-ng15` @ `4158fb8b0` (additive conflicts in rc Makefile/services.c/rc.h, both sides kept); full build OK (sha256 `b1eac9ad…`, 352 KB smaller than NG14), elfcheck identical, 8/8 QEMU; image's smbd 3.6.25 served a file over SMB1 under QEMU. Signing needs the owner's key
+- [x] NG13 (released in ng14-r5.2.9) (user: "apply all suggested"): security fixes from the ASUS-service audit (httpd login bypass in router mode, upload nvram allow-list, format string, IFTTT token CGI, QoS field validation, printer servers off by default, infosvr/wanduck bounds); LED off + night schedule; NTP server + custom DHCP options; DNS-over-TLS (stubby, router mode). Merged into `bluecave-ng13` @ `f806bd12d` (one conflict in rc/ntp.c, both sides kept); full build OK (sha256 `ea9a45c7…`, +168 KB), elfcheck identical, 8/8 QEMU incl. real DoT through stubby, busybox ntpd serves time under QEMU; trial 16 since 2026-12-06 05:19 (device checks passed)
+- [x] NG14 (released in ng14-r5.2.9) (user: "apply all suggested"; release together with NG13): fewer node ports, WireGuard client, SSH brute-force protection, remote syslog settings, pcre 8.45, libxml2 2.13.9, lighttpd and samba backports, WireGuard server NAT fix. Four agents (`ng14-ports`, `ng14-wgc`, `ng14-usb`, `ng14-extras`) merged into `bluecave-ng14` @ `bab09de62`; full build OK (sha256 `2ecf566c…`), elfcheck identical, 8/8 QEMU, lighttpd traversal refused (403) with the image's binary; next a trial. Open: samba 3.6 switch
+- [x] NG16 (released in ng17-r5.2.9) (user: "go all"): SSH and sysctl hardening, softcenter + AiCloud removed, samba page, per-device traffic, opt-in WPA3; on trial since 2026-12-06 08:51 (avahi regression found → fixed in NG17)
+- [x] NG17 (released in ng17-r5.2.9): expat/curl/busybox/libevent/lldpd/samba fixes, own DNS via dnsmasq, media server off, no Time Machine, avahi watchdog, stripped libs; full build OK (33.4 MB, −1.46 MB vs NG16), 8/8 QEMU; trial on the user's choice
+- [x] NG15 (released in ng17-r5.2.9) (user: "All six"): backup/restore, Health page, DNS ad-blocking, samba 3.6.25, WireGuard client IPv6 + port forwards, signed releases. Six agents (`ng15-*`) merged into `bluecave-ng15` @ `4158fb8b0` (additive conflicts in rc Makefile/services.c/rc.h, both sides kept); full build OK (sha256 `b1eac9ad…`, 352 KB smaller than NG14), elfcheck identical, 8/8 QEMU; image's smbd 3.6.25 served a file over SMB1 under QEMU. Signing needs the owner's key
+- [x] NG18, NG19, NG20: kernel backports, OpenSSL 3.5.10, conntrack helpers as modules, TCP/IP and BlueBorne fixes (released in ng20-r5.2.9, 2026-12-06)
+- [x] NG21, NG22, NG23: KNOB, about 200 kernel commits, openvpn 2.7.10, bridge netfilter off on nodes (released in ng23-r5.2.9, 2026-12-11)
+- [x] NG24: dropbear 2026.95, curl 8.24.0, dbus/libid3tag and 4 kernel backports (released as ng24-r5.2.9, 2026-12-11)
 - [x] Release workflow runs the QEMU smoke tests (2026-12-04)
 - [ ] Not planned: Merlin Wi-Fi survey, VPN status pages (per-device traffic: NG16)
 
@@ -118,13 +121,13 @@ For each package: diff the SWRT version against the Merlin version, take Merlin'
 | AiMesh incompatible with newer ASUS nodes | Test against your other nodes. AiMesh protocol code is closed source in ASUS GPL |
 | One-person upstream (SWRT) disappears | Your fork stands alone after Phase 2 |
 
-## Next actions (2026-12-06)
+## Next actions (2026-12-31)
 
-Phases 0–3 and 6 are done (releases ng1 to ng17-r5.2.9); the work now goes one NG version at a time (see [HANDOFF](HANDOFF.md) and [LOG](LOG.md)).
+Phases 0–3 and 6 are done (releases ng1 to ng24-r5.2.9). The user stopped the NG series after NG24; no NG25 is planned (see [HANDOFF](HANDOFF.md) and [LOG](LOG.md)).
 
-1. NG20 permanent and released as ng20-r5.2.9 (2026-12-06); the 6 h capture finishes around 00:20.
-2. NG21: KNOB and the remaining kernel Bluetooth records (bluetoothd itself can't be rebuilt: ASUS's BLE-setup code is missing from the GPL tree), remaining kernel network and USB/filesystem records, openvpn/samba/dnsmasq.
-3. Owner: create the release signing key ([SIGNING](SIGNING.md)); WPA3 test build with a WPA3 device.
-4. Copy `backup/` off this Mac.
+1. Watch for another Wi-Fi firmware crash like the one on 2026-12-26 that hung the node ([HANDOFF](HANDOFF.md)). Proposed, not decided: reboot the node automatically when the Wi-Fi recovery fails.
+2. Owner: create the release signing key ([SIGNING](SIGNING.md)); WPA3 test build with a WPA3 device; decide whether to remove Bluetooth entirely.
+3. Copy `backup/` off this Mac.
+4. Turn off SSH on the main router when the firmware work is done.
 
 Earlier next actions (2026-11-29) are done: 5 GHz fix and second trial, soak and bank commit, Phase 3 packages, first public release.
