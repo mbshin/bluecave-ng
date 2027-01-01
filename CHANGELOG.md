@@ -2,12 +2,12 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
-## NG25 (`bluecave-ng25` @ `082583f4e`; permanent on the author's unit since 2027-01-01, not released yet)
+## [ng25-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng25-r5.2.9) — 2027-01-01 — NG25 (`bluecave-ng25` @ `082583f4e`)
 
 - **Fix: the Health page could crash the Wi-Fi firmware** (ng17 to ng24). Its 5-minute sampler read the Wi-Fi chip temperature; if a radio was being restarted at that moment, the vendor firmware crashed. The author's unit stalled on 2026-12-26 after two such crashes and dropped off the network several times until it was rebooted on 12-31. Health and System Information no longer read it; the CPU temperature stays
 - **Wi-Fi guard**: if the driver fails to recover the Wi-Fi firmware, the router reboots itself, at most once an hour. `ng_wifi_guard=0` turns it off. Detection tested on the log of the 2026-12-26 failure; the reboot has not been triggered on the device
 
-Tested: 6 h clean (72 samples), then permanent; loader check identical to NG24, 8/8 QEMU tests
+Tested: 6 h clean (72 samples), then permanent; loader check identical to NG24, 8/8 QEMU tests; release image = trialled one per imgdiff (0 unexplained). The CVE report lists 72 open entries outside the kernel (14 for ng24, same package versions); the new ones are not reviewed yet
 
 ## [ng24-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) — 2026-12-11 — NG24 (`bluecave-ng24` @ `6623799f3`)
 

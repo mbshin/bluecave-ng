@@ -19,10 +19,10 @@ Custom, maintained firmware for the end-of-life **ASUS Blue Cave** (Intel GRX350
 
 | Item | State |
 |---|---|
-| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng17` (released as ng17-r5.2.9) → `bluecave-ng18` → `bluecave-ng19` → `bluecave-ng20` (released as ng20-r5.2.9) → `bluecave-ng21` → `bluecave-ng22` → `bluecave-ng23` (released as ng23-r5.2.9) → `bluecave-ng24` (released as ng24-r5.2.9) → **`bluecave-ng25`** (permanent on the device, not released) |
+| Fork | <https://github.com/mbshin/bluecave-asuswrt>, one branch per version: `bluecave-ng-ossl35` (NG1) → `bluecave-ng2` … `bluecave-ng17` (released as ng17-r5.2.9) → `bluecave-ng18` → `bluecave-ng19` → `bluecave-ng20` (released as ng20-r5.2.9) → `bluecave-ng21` → `bluecave-ng22` → `bluecave-ng23` (released as ng23-r5.2.9) → `bluecave-ng24` (released as ng24-r5.2.9) → **`bluecave-ng25`** (released as ng25-r5.2.9, permanent on the device) |
 | Builds | Green on GitHub Actions (~40 min) and on the LAN box zeus01 (~15 min full, 4–5 min incremental) |
 | Device | **NG25** permanent on bank B since 2027-01-01; **NG24** on bank A as the fallback. NG24 stalled on 2026-12-26 and was unstable until a reboot on 12-31, see [HANDOFF](HANDOFF.md) |
-| Releases | Public: ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [ng23-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22), **[ng24-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (Latest)** |
+| Releases | Public: ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [ng23-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22), [ng24-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9), **[ng25-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng25-r5.2.9) (Latest)** |
 | Image checks | `scripts/elfcheck.py` (loader check vs a known image), `scripts/qemu-smoke/` (openvpn, dnsmasq, curl, miniupnpd, lldpd, avahi, wireguard-tools; 8 tests, all pass on NG24; also run by the release workflow); CVE report with kernel records sorted by built files ([CI-CHECKS](CI-CHECKS.md)) |
 | Step 1 review | [REVIEW-STEP1.md](REVIEW-STEP1.md), with a status table of its conditions |
 | Router access | SSH LAN-only on **port 2022** (EBG15 setting, synced to the node), key `~/.ssh/bluecave_rsa` |

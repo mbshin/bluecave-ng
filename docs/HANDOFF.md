@@ -1,4 +1,4 @@
-# Handoff — 2027-01-01 (NG25 permanent, not released)
+# Handoff — 2027-01-01 (NG25 permanent and released)
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
@@ -7,16 +7,13 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
 - **Running NG25 permanently** since 2027-01-01 09:16: bank B = `BLUECAVE_NG25_R5.2.9-g082583f` (`update_chk=2`); **bank A = NG24** `BLUECAVE_NG24_R5.2.9-g6623799` (fallback: `uboot_env --set --name update_chk --value 0`, reboot; then set `health_enable=0`, NG24 has the sampler bug). Find the node by MAC (`private/NETWORK.md`).
 - **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → `bluecave-ng8` @ `e02e27921b` (WireGuard, DNSFilter, Merlin hooks, Other Settings) → `bluecave-ng9` @ `2764c764ef` (WireGuard page) → **`bluecave-ng10` @ `a9eacb4509`** (safe update check) → `bluecave-ng11` @ `85479fabe3` (WireGuard QR codes) → … → `bluecave-ng24` @ `6623799f3` → **`bluecave-ng25` @ `082583f4e`** (current; NG12–NG25 in [CHANGELOG](../CHANGELOG.md)). Kernel edits are done on zeus01 (macOS case-folding).
-- **Releases:** ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [`ng23-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22) and **[`ng24-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (Latest, 2026-12-11)**. The release workflow runs the 8 QEMU tests.
+- **Releases:** ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [`ng23-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22), [`ng24-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) and **[`ng25-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng25-r5.2.9) (Latest, 2027-01-01)**. The release workflow runs the 8 QEMU tests.
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
 ## Next session first
 
-1. **Finish the `ng25-r5.2.9` release.** The user approved publishing it if the checks pass. Release run [53061071954](https://github.com/mbshin/bluecave-ng/actions/runs/53061071954) was still building at 2027-01-01 09:35; it ends as a **private draft**, and nothing publishes it automatically.
-   - Check: run succeeded, 8/8 QEMU tests (`qemu-smoke.txt`), `elfcheck.txt`, nothing new in `cve-report.txt`, `imgdiff.txt` against ng24 explained.
-   - Compare the draft image with the one on the device (`out/zeus01/082583f4ed/`, sha256 `2ccef4bc…`) using `scripts/imgdiff.py` (needs `unsquashfs`; run it in an Alpine container).
-   - Notes: `private/ng25-release-notes.md` (local); fill in `@IMAGE@` and `@SHA@`. Publish as Latest, then change "not released yet" in README, CHANGELOG, PLAN, docs/README and here.
+1. **Review the new CVE entries.** `out/ng25-release/cve-report.txt` (2027-01-01) lists 72 open outside the kernel (14 on 2026-12-10, same package versions) and 183 kernel records (162 without file data: refresh `data/kernel-cve-files.json` first). Start with what an AiMesh node exposes: dropbear CVE-2026-159627, openssl CVE-2026-72896, hostapd/wpa_supplicant, avahi CVE-2026-152646, kernel CVE-2026-157839 and CVE-2026-157840. Then waivers or fixes for NG26.
 2. **Offline alert:** the user still has to switch it on for the Blue Cave in their home monitoring. After that, delete the unused Mac alert in `~/Library/Application Support/bluecave-alert/` (tested, never installed).
 3. **Watch NG25:** did the short drops stop? If not, suspect the power adapter or the cable.
 4. **Ideas, not decided (NG26):** reboot after a long CPU stall, test the guard's reboot on the device, find out why the APs restart so often, fix the "five days" comment in `rc/wifi_guard.c`.
@@ -31,7 +28,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Official firmware:** its one recovery (2026-11-29) had a different request (`0x442`) and assert (7/10/121), so it is not the same fault.
 - **Why it didn't recover by itself:** not known. No panic was logged, so `panic=1` didn't apply; the log stopped while the node was still partly alive.
 - **Workaround:** `nvram set health_enable=0; nvram commit; service restart_health` (or *Tools → Health*); survives a reboot.
-- **NG25** (`bluecave-ng25` @ `082583f4ed`): trial 26 clean (6 h, 72 samples, no crash, stall or reboot; 14.5 h up at commit), **permanent on bank B** since 2027-01-01 09:16. **Not released yet**: approved, release build running (see *Next session first*). Not tested: the guard's reboot, and a radio restart at the exact moment of a sample.
+- **NG25** (`bluecave-ng25` @ `082583f4ed`): trial 26 clean (6 h, 72 samples, no crash, stall or reboot; 14.5 h up at commit), **permanent on bank B** since 2027-01-01 09:16. **Released as ng25-r5.2.9** (sha256 `06cff65b…`, run 53061071954). Not tested: the guard's reboot, and a radio restart at the exact moment of a sample.
 - **What NG25 changes:** no Wi-Fi temperature reads in `health.c`; guard the stock `gTemperature` call in `httpd/sysinfo.c` (System Information page); reboot the node when the Wi-Fi recovery fails, as a backup. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
 - **SSH:** port **2022**. Open one connection at a time: several at once are reset by the brute-force protection.
 
@@ -89,13 +86,13 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG25 on bank B (permanent), NG24 on bank A (fallback) | Finish the ng25 release (see *Next session first*) |
+| Device | NG25 on bank B (permanent), NG24 on bank A (fallback) | Review the new CVE entries (see *Next session first*) |
 | 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
 | OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.95 + `rc/ssh.c` | ✅ Since NG1 (2026.95 in NG24) | none |
 | Web UI on the node | ✅ *AiMesh router detect* is normal (official shows it too) | none |
 | Builds (CI + zeus01) | ✅ Green | none |
-| Release | ✅ `ng1`–`ng4`, `ng7`, `ng8`, `ng10`, `ng11`, `ng12`, `ng14`, `ng17`, `ng20`, `ng23`, `ng24-r5.2.9` (Latest) public | none |
+| Release | ✅ `ng1`–`ng4`, `ng7`, `ng8`, `ng10`, `ng11`, `ng12`, `ng14`, `ng17`, `ng20`, `ng23`, `ng24`, `ng25-r5.2.9` (Latest) public | none |
 | dnsmasq / curl / zlib / miniupnpd / openvpn / sqlite / busybox | ✅ NG2–NG4 | none |
 | Kernel, hostapd/wpa_supplicant, lldpd, avahi security fixes | ✅ NG5–NG7 | none |
 | NG8: WireGuard, DNSFilter, Merlin hooks, Other Settings | ✅ Released ng8-r5.2.9, permanent on the device | Handshake / router-mode tests with the user |
