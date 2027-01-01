@@ -252,3 +252,5 @@
 | 00:45 | **NG25 trial 26 finished: 6 h clean** (72 samples, `backup/trial26-20261231`): no reboot, oops, stall or Wi-Fi recovery, `eth1` up throughout, `wlc` 3/2, free 353–359 MB, average load 5.8, up to 3/2 clients |
 | 09:16 | **NG25 permanent** (user: "Permanent, then ask"): `update_chk` 0 → 2 on bank B (read back 2) after 14.5 h up; NG24 on bank A is the fallback |
 | 09:35 | **Correction:** the node was not down from 12-26 09:14 to 12-31. Only its own log stopped; home monitoring shows it mostly reachable, with three drops (12-26 07:22–10:52 and 12:42–13:42, 12-31 13:12–13:32, each ±10 min) and 13 single missed scans. README, CHANGELOG and HANDOFF corrected. The comment in `rc/wifi_guard.c` on `bluecave-ng25` still says it was down for five days; fix in the next version |
+| 09:18 | **ng25-r5.2.9 release run** 53061071954 started (user: "publish", if the checks pass); still building at 09:35 when the session ended. Draft only until someone checks and publishes it |
+| 09:35 | Node check: NG25, `update_chk=2`, 14 h 54 min up, no oops, segfault, stall or Wi-Fi recovery. Test scratch on the build box removed |

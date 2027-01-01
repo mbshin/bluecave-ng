@@ -11,6 +11,17 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
 
+## Next session first
+
+1. **Finish the `ng25-r5.2.9` release.** The user approved publishing it if the checks pass. Release run [53061071954](https://github.com/mbshin/bluecave-ng/actions/runs/53061071954) was still building at 2027-01-01 09:35; it ends as a **private draft**, and nothing publishes it automatically.
+   - Check: run succeeded, 8/8 QEMU tests (`qemu-smoke.txt`), `elfcheck.txt`, nothing new in `cve-report.txt`, `imgdiff.txt` against ng24 explained.
+   - Compare the draft image with the one on the device (`out/zeus01/082583f4ed/`, sha256 `2ccef4bc…`) using `scripts/imgdiff.py` (needs `unsquashfs`; run it in an Alpine container).
+   - Notes: `private/ng25-release-notes.md` (local); fill in `@IMAGE@` and `@SHA@`. Publish as Latest, then change "not released yet" in README, CHANGELOG, PLAN, docs/README and here.
+2. **Offline alert:** the user still has to switch it on for the Blue Cave in their home monitoring. After that, delete the unused Mac alert in `~/Library/Application Support/bluecave-alert/` (tested, never installed).
+3. **Watch NG25:** did the short drops stop? If not, suspect the power adapter or the cable.
+4. **Ideas, not decided (NG26):** reboot after a long CPU stall, test the guard's reboot on the device, find out why the APs restart so often, fix the "five days" comment in `rc/wifi_guard.c`.
+5. **Owner:** copy `backup/` off this Mac (encrypted: it holds passwords), create the release signing key.
+
 ## Outage 2026-12-26 to 12-31: Wi-Fi firmware crash
 
 - **What the log shows:** the reboot at Sat 03:00 on 12-26 was the weekly reboot schedule (`reboot_schedule=00000010300`), not a fault. After it, the vendor Wi-Fi firmware crashed (`APP_FATAL`) at 06:55, 07:05 and 07:09; from the third crash the system stalled (RCU stalls, no watchdog heartbeat, log lines held back for up to 90 min), and reloading the Wi-Fi firmware failed twice (`HW_LOAD_FIRMWARE failed(-2)`). Last log line: 09:14:03. The node's own log stops there until the boot on 12-31 ~17:36 (the user rebooted it). **Correction 2027-01-01: it was not down for those five days.** Home monitoring (a LAN scan about every 10 min) shows three real drops: 12-26 07:22–10:52 (matches the crashes and stalls above) and 12:42–13:42, and 12-31 13:12–13:32, when its web page also hung. 13 single missed scans in between may not be real outages. "Reachable" only means it answered the scan, not that Wi-Fi worked. Watch whether the gaps stop with NG25.
@@ -20,7 +31,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 - **Official firmware:** its one recovery (2026-11-29) had a different request (`0x442`) and assert (7/10/121), so it is not the same fault.
 - **Why it didn't recover by itself:** not known. No panic was logged, so `panic=1` didn't apply; the log stopped while the node was still partly alive.
 - **Workaround:** `nvram set health_enable=0; nvram commit; service restart_health` (or *Tools → Health*); survives a reboot.
-- **NG25** (`bluecave-ng25` @ `082583f4ed`): trial 26 clean (6 h, 72 samples, no crash, stall or reboot; 14.5 h up at commit), **permanent on bank B** since 2027-01-01 09:16. **Not released yet**: needs the user's choice. Not tested: the guard's reboot, and a radio restart at the exact moment of a sample.
+- **NG25** (`bluecave-ng25` @ `082583f4ed`): trial 26 clean (6 h, 72 samples, no crash, stall or reboot; 14.5 h up at commit), **permanent on bank B** since 2027-01-01 09:16. **Not released yet**: approved, release build running (see *Next session first*). Not tested: the guard's reboot, and a radio restart at the exact moment of a sample.
 - **What NG25 changes:** no Wi-Fi temperature reads in `health.c`; guard the stock `gTemperature` call in `httpd/sysinfo.c` (System Information page); reboot the node when the Wi-Fi recovery fails, as a backup. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
 - **SSH:** port **2022**. Open one connection at a time: several at once are reset by the brute-force protection.
 
@@ -78,7 +89,7 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG25 on bank B (permanent), NG24 on bank A (fallback) | Release NG25 on the user's choice |
+| Device | NG25 on bank B (permanent), NG24 on bank A (fallback) | Finish the ng25 release (see *Next session first*) |
 | 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
 | OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.95 + `rc/ssh.c` | ✅ Since NG1 (2026.95 in NG24) | none |
