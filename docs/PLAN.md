@@ -125,7 +125,7 @@ For each package: diff the SWRT version against the Merlin version, take Merlin'
 
 Phases 0–3 and 6 are done (releases ng1 to ng24-r5.2.9). The user had stopped the NG series after NG24; NG25 was started on 2026-12-31 to fix the crash below (see [HANDOFF](HANDOFF.md) and [LOG](LOG.md)).
 
-1. **NG25:** fix the Wi-Fi firmware crash triggered by the Health sampler's temperature reads (NG15, released since ng17; hung the node on 2026-12-26), guard the same call in the System Information page, and reboot the node when the Wi-Fi recovery fails ([HANDOFF](HANDOFF.md)).
+1. **NG25** (permanent on the device since 2027-01-01; release on the user's choice): fix the Wi-Fi firmware crash triggered by the Health sampler's temperature reads (NG15, released since ng17; hung the node on 2026-12-26), guard the same call in the System Information page, and reboot the node when the Wi-Fi recovery fails ([HANDOFF](HANDOFF.md)).
 2. Owner: create the release signing key ([SIGNING](SIGNING.md)); WPA3 test build with a WPA3 device; decide whether to remove Bluetooth entirely.
 3. Copy `backup/` off this Mac.
 4. Turn off SSH on the main router when the firmware work is done.

@@ -241,3 +241,13 @@
 | 17:42 | Logs saved to `backup/outage-20261231/` (gitignored). Same recovery event found once on official firmware (2026-11-29) and once in the trial 22/23 captures, both recovered. No settings changed |
 | after | Docs brought up to date (NG20–NG22 references → NG24 / ng24-r5.2.9) |
 | later | **Cause found, earlier note corrected:** the crashes at 06:55 and 07:05 were triggered by the Health sampler (NG15, `rc/health.c`) asking a stopped radio for its temperature; same assert on 12-07 04:20:00. The official-firmware event of 2026-11-29 is a different assert. Known issue and workaround (`health_enable=0`) added to the README. **NG25 started** (user: "go") |
+| 17:49 | Health sampler turned off on the node running NG24 (`health_enable=0`, user's choice) until NG25 |
+| 18:08 | **NG25 full build OK**: `bluecave-ng25` @ `082583f4ed` (no Wi-Fi temperature reads in Health and System Information; `wifi_guard` reboots when the Wi-Fi firmware recovery fails), sha256 `2ccef4bc…`; loader check identical to NG24, 8/8 QEMU, imgdiff: only the changed files and build IDs. The guard's detection matches the 12-26 log and none of 24 earlier captures; the reboot itself is untested |
+| 18:40 | **NG25 trial 26** (user: "Trial NG25 now"): NG25 written to bank B (replaces NG23), one-shot boot OK; NG24 on bank A is the fallback (any reboot returns to it, including the scheduled one on Sat 2027-01-02 03:00). Sampler back on, radio temperature fields empty. 6 h capture `backup/trial26-20261231` |
+
+## 2027-01-01
+
+| Time (KST) | What |
+|---|---|
+| 00:45 | **NG25 trial 26 finished: 6 h clean** (72 samples, `backup/trial26-20261231`): no reboot, oops, stall or Wi-Fi recovery, `eth1` up throughout, `wlc` 3/2, free 353–359 MB, average load 5.8, up to 3/2 clients |
+| 09:16 | **NG25 permanent** (user: "Permanent, then ask"): `update_chk` 0 → 2 on bank B (read back 2) after 14.5 h up; NG24 on bank A is the fallback |

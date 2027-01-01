@@ -8,13 +8,13 @@ ASUS stopped updating the Blue Cave in 2021 (last release `3.0.0.4.384.46630`). 
 
 ## Releases
 
-> **Known issue in ng17-r5.2.9 to ng24-r5.2.9:** the Health page's 5-minute sampler reads the Wi-Fi chip temperature. If a radio is being restarted at that moment, the vendor Wi-Fi firmware crashes. It usually recovers, but the author's unit hung on 2026-12-26 after two such crashes and needed a power cycle. **Workaround:** turn the sampler off in *Tools → Health*, or over SSH: `nvram set health_enable=0; nvram commit; service restart_health`. This survives a reboot. A fix is planned for NG25. Details: [HANDOFF](docs/HANDOFF.md).
+> **Known issue in ng17-r5.2.9 to ng24-r5.2.9:** the Health page's 5-minute sampler reads the Wi-Fi chip temperature. If a radio is being restarted at that moment, the vendor Wi-Fi firmware crashes. It usually recovers, but the author's unit hung on 2026-12-26 after two such crashes and needed a power cycle. **Workaround:** turn the sampler off in *Tools → Health*, or over SSH: `nvram set health_enable=0; nvram commit; service restart_health`. This survives a reboot. NG25 fixes it (running on the author's unit, not released yet). Details: [HANDOFF](docs/HANDOFF.md).
 
 Download from [Releases](https://github.com/mbshin/bluecave-ng/releases). Each release has the `.trx`, `SHA256SUMS`, the static loader check, the QEMU test log and the build log.
 
 | Release | Contents | Tested (author's unit: AiMesh node, wired backhaul) |
 |---|---|---|
-| [**ng24-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (latest) | ng23 + **NG24**: dropbear 2026.95, curl 8.24.0, dbus and libid3tag security fixes, 4 kernel backports | 1 h clean; permanent on the author's unit since 2026-12-11. Hung on 2026-12-26: see the known issue above |
+| [**ng24-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (latest) | ng23 + **NG24**: dropbear 2026.95, curl 8.24.0, dbus and libid3tag security fixes, 4 kernel backports | 1 h clean; on the author's unit 2026-12-11 to 2026-12-31. Hung on 2026-12-26: see the known issue above |
 | [**ng23-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) | ng20 + **NG21**: Bluetooth KNOB mitigation, 101 kernel commits, openvpn 2.7.10; **NG22**: 101 kernel commits, bridge netfilter off in AP/node modes; **NG23**: last kernel records with a safe 3.10 fix | NG21 1 h 30 min clean; NG22 6 h clean; NG23 48 min clean; release image compared file by file with the trialled one |
 | [**ng20-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng20-r5.2.9) | ng17 + **NG18**: 32 kernel backports, OpenSSL 3.5.10, dbus 1.14, Bluetooth off after setup, uClibc resolver fixes, minidlna 1.3.3 and media libraries, sqlite 3.54.1, dnsmasq master; **NG19**: conntrack helpers as modules, hostapd/wpa_supplicant and busybox tar fixes, smartdns from source with certificate checks; **NG20**: 23 kernel backports (TCP/IP, BlueBorne and other L2CAP) | NG18 1 h 5 min clean; NG20 1 h 50 min clean, then permanent |
 | [**ng17-r5.2.9**](https://github.com/mbshin/bluecave-ng/releases/tag/ng17-r5.2.9) | ng14 + **NG15**: settings backup/restore, Health page, DNS ad-blocking, samba 3.6, WireGuard client IPv6 and port forwards; **NG16**: SSH and kernel hardening, softcenter and AiCloud removed, samba page, per-device traffic; **NG17**: expat 2.11, curl 8.23, busybox/libevent/lldpd/samba fixes, router's own DNS via dnsmasq, no Time Machine, media server off by default, avahi fix | NG17 permanent on the author's unit (3 h 37 min clean before commit); image compared file by file with the trialled one. Router-mode and USB features tested off-device only |
@@ -69,7 +69,7 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **Kernel security fixes** (3.10.105–108 stable, SegmentSmack, FragmentSmack, FragAttacks) | ✅ NG5 (kernel stays 3.10.104 for the vendor blobs) |
 | **hostapd / wpa_supplicant** CVE-2018-14526, CVE-2019-16275 | ✅ NG6 |
 | **lldpd** and **avahi** upstream security fixes (backported onto ASUS's 0.9.8 / 0.7) | ✅ NG7 |
-| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG24 permanent since 2026-12-11** (bank A); bank B holds NG23 as the fallback |
+| Device trials | ✅ Every release trial-booted on the author's unit (AiMesh node, wired backhaul). **NG25 permanent since 2027-01-01** (bank B); bank A holds NG24 as the fallback |
 | **WireGuard server, DNSFilter, Merlin user hooks, Other Settings page** | ✅ NG8, for router-mode users (off by default) |
 | **WireGuard web page** (clients, generated keys, downloadable configs) | ✅ NG9, released in ng10 |
 | **Safe update check** (this project's releases, verified TLS) and web UI firmware upgrade disabled | ✅ NG10 |
@@ -93,7 +93,8 @@ Not tested in any release: router mode, USB, VPN server, upgrading through the w
 | **NG21**: KNOB and kernel Bluetooth records, remaining kernel network and USB/filesystem records, openvpn 2.7.10 | ✅ Released in ng23 |
 | **NG22**: 101 kernel commits (CIFS client, IPv6, USB, filesystems), bridge netfilter off in AP/node modes | ✅ Trial 6 h clean; released in ng23 |
 | **NG23**: last open kernel records with a safe 3.10 fix | ✅ Release ng23-r5.2.9 (includes NG21, NG22) |
-| **NG24**: dropbear 2026.95, curl 8.24.0, dbus, libid3tag and kernel fixes | ✅ Permanent on the author's unit; release ng24-r5.2.9 |
+| **NG24**: dropbear 2026.95, curl 8.24.0, dbus, libid3tag and kernel fixes | ✅ Release ng24-r5.2.9 |
+| **NG25**: Health page no longer crashes the Wi-Fi firmware; automatic reboot when the Wi-Fi recovery fails | ✅ Permanent on the author's unit; not released yet |
 | BlueZ bluetoothd (13 open CVEs) | ⛔ Can't be rebuilt: ASUS's BLE-setup service code (`profiles/aqis/bleencrypt`) is not in the GPL tree, only in the prebuilt binary. Mitigation: Bluetooth off once set up (NG18) |
 | Release CI: file-by-file image comparison, SBOM and OSV CVE report ([CI-CHECKS](docs/CI-CHECKS.md)) | ✅ In the release workflow |
 | Merlin Wi-Fi survey and VPN status pages | Not planned (need backends this tree doesn't have). Per-device traffic: NG16 (Tools → Traffic); ASUS's Traffic Analyzer (BWDPI) is also in the build |

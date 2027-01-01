@@ -1,12 +1,12 @@
-# Handoff — 2026-12-31 (outage and reboot; firmware round finished 2026-12-11)
+# Handoff — 2027-01-01 (NG25 permanent, not released)
 
 Snapshot for whoever picks this up next (human or agent). Read this first, then [PLAN.md](PLAN.md) and [LOG.md](LOG.md).
 
 ## TL;DR
 
 - **Device:** one ASUS Blue Cave, a leaf AiMesh node under an ExpertWiFi EBG15, **wired to EBG15 `eth1`** (its uplink port). Backhaul priority on the EBG15: **Ethernet first**.
-- **Running NG24 permanently** since 2026-12-11 04:54: bank A = `BLUECAVE_NG24_R5.2.9-g6623799` (`update_chk=0`); **bank B = NG23** `BLUECAVE_NG23_R5.2.9-g965ac19` (fallback: `uboot_env --set --name update_chk --value 2`, reboot). Find the node by MAC (`private/NETWORK.md`).
-- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → `bluecave-ng8` @ `e02e27921b` (WireGuard, DNSFilter, Merlin hooks, Other Settings) → `bluecave-ng9` @ `2764c764ef` (WireGuard page) → **`bluecave-ng10` @ `a9eacb4509`** (safe update check) → `bluecave-ng11` @ `85479fabe3` (WireGuard QR codes) → … → **`bluecave-ng24` @ `6623799f3`** (current; NG12–NG24 in [CHANGELOG](../CHANGELOG.md)). Kernel edits are done on zeus01 (macOS case-folding).
+- **Running NG25 permanently** since 2027-01-01 09:16: bank B = `BLUECAVE_NG25_R5.2.9-g082583f` (`update_chk=2`); **bank A = NG24** `BLUECAVE_NG24_R5.2.9-g6623799` (fallback: `uboot_env --set --name update_chk --value 0`, reboot; then set `health_enable=0`, NG24 has the sampler bug). Find the node by MAC (`private/NETWORK.md`).
+- **Firmware source:** `mbshin/bluecave-asuswrt`, one branch per version, each built on the previous one: `bluecave-ng-ossl35` (NG1: OpenSSL 3.5.9 + 1.0 shim, dropbear 2026.94, 5 GHz RE fix) → `bluecave-ng2` (dnsmasq 2.93) → `bluecave-ng3` (curl, zlib, miniupnpd) → `bluecave-ng4` (openvpn 2.7.9, sqlite, busybox) → `bluecave-ng5` (kernel fixes) → `bluecave-ng6` (hostapd/wpa_supplicant fixes) → `bluecave-ng7` @ `1c8077d837` (lldpd + avahi fixes) → `bluecave-ng8` @ `e02e27921b` (WireGuard, DNSFilter, Merlin hooks, Other Settings) → `bluecave-ng9` @ `2764c764ef` (WireGuard page) → **`bluecave-ng10` @ `a9eacb4509`** (safe update check) → `bluecave-ng11` @ `85479fabe3` (WireGuard QR codes) → … → `bluecave-ng24` @ `6623799f3` → **`bluecave-ng25` @ `082583f4e`** (current; NG12–NG25 in [CHANGELOG](../CHANGELOG.md)). Kernel edits are done on zeus01 (macOS case-folding).
 - **Releases:** ng1–ng4, ng7, ng8, ng10, ng11, ng12, ng14, ng17, ng20, [`ng23-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng23-r5.2.9) (includes NG21, NG22) and **[`ng24-r5.2.9`](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) (Latest, 2026-12-11)**. The release workflow runs the 8 QEMU tests.
 - **Builds:** zeus01 via `scripts/remote-build.sh <branch|sha>` (incremental ~4–5 min; `--full` ~17 min for anything flashed or released; elfcheck diff); GitHub **Release firmware (draft)** (~40 min, needs a branch or full SHA). QEMU tests in `scripts/qemu-smoke/`.
 - **Trials:** `scripts/trial-boot.sh` (either bank, dry run first) + `scripts/trial-capture.sh` (6 h capture under `backup/`).
@@ -14,13 +14,14 @@ Snapshot for whoever picks this up next (human or agent). Read this first, then 
 ## Outage 2026-12-26 to 12-31: Wi-Fi firmware crash
 
 - **What the log shows:** the reboot at Sat 03:00 on 12-26 was the weekly reboot schedule (`reboot_schedule=00000010300`), not a fault. After it, the vendor Wi-Fi firmware crashed (`APP_FATAL`) at 06:55, 07:05 and 07:09; from the third crash the system stalled (RCU stalls, no watchdog heartbeat, log lines held back for up to 90 min), and reloading the Wi-Fi firmware failed twice (`HW_LOAD_FIRMWARE failed(-2)`). Last log line: 09:14:03. Nothing more until the user power-cycled it on 12-31 ~17:36.
-- **Now:** NG24 on bank A (`update_chk=0`), `eth1` up, `wlc` 2/3, no new recovery events in the first 6 min.
+- **After the reboot on 12-31:** NG24 came back normally; replaced by NG25 (below).
 - **Cause (corrected; an earlier version of this page said "probably not an NG regression"): most likely our own Health sampler**, added in NG15 (`596683d7f3`, released since ng17). `health_sample` runs `iwpriv <radio> gTemperature` every 5 min (`rc/health.c` `radio_temp()`). The crashes at 06:55:00 (wlan0 stopped 3 s before) and 07:05:01 (wlan2 stopped 29 s before) both start with that request timing out (message `0x42C`, assert group 29 / file 23 / line 1435). The same request and assert occur at 12-07 04:20:00 in the trial 22 capture (recovered).
 - **Not proven:** that those two crashes led to the full hang. One CPU stalled about 20 s after the second recovery, and the third crash (07:09:57) has a different assert (48/0/139). **Unknown:** why the node's APs were stopped and started so often that morning (often about every 10 min).
 - **Official firmware:** its one recovery (2026-11-29) had a different request (`0x442`) and assert (7/10/121), so it is not the same fault.
 - **Why it stayed down:** a hang, not a panic, so `panic=1` didn't reboot it.
 - **Workaround:** `nvram set health_enable=0; nvram commit; service restart_health` (or *Tools → Health*); survives a reboot.
-- **NG25 plan:** no Wi-Fi temperature reads in `health.c`; guard the stock `gTemperature` call in `httpd/sysinfo.c` (System Information page); reboot the node when the Wi-Fi recovery fails, as a backup. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
+- **NG25** (`bluecave-ng25` @ `082583f4ed`): trial 26 clean (6 h, 72 samples, no crash, stall or reboot; 14.5 h up at commit), **permanent on bank B** since 2027-01-01 09:16. **Not released yet**: needs the user's choice. Not tested: the guard's reboot, and a radio restart at the exact moment of a sample.
+- **What NG25 changes:** no Wi-Fi temperature reads in `health.c`; guard the stock `gTemperature` call in `httpd/sysinfo.c` (System Information page); reboot the node when the Wi-Fi recovery fails, as a backup. Logs: `backup/outage-20261231/` (gitignored). The next scheduled reboot is Sat 2027-01-02 03:00.
 - **SSH:** port **2022**. Open one connection at a time: several at once are reset by the brute-force protection.
 
 ## State (2026-12-11): round finished
@@ -77,7 +78,7 @@ The user chose to stop after NG24 ("ng23 + NG24, then stop"; no NG25 planned). N
 
 | Workstream | State | Next action |
 |---|---|---|
-| Device | NG24 on bank A (permanent), NG23 on bank B (fallback) | NG25: remove the Health sampler's Wi-Fi temperature reads (see the outage above) |
+| Device | NG25 on bank B (permanent), NG24 on bank A (fallback) | Release NG25 on the user's choice |
 | 5 GHz on RE node | ✅ Fix `9168c9d4e7`, verified on the device (trials 2–10) | none |
 | OpenSSL 3.5 | ✅ Since NG1, on the device | Watch VPN / Let's Encrypt / DDNS / DPI paths (blob struct access unproven) |
 | dropbear 2026.95 + `rc/ssh.c` | ✅ Since NG1 (2026.95 in NG24) | none |

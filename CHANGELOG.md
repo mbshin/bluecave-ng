@@ -2,6 +2,13 @@
 
 Firmware changes are in [mbshin/bluecave-asuswrt @ `bluecave-ng`](https://github.com/mbshin/bluecave-asuswrt/tree/bluecave-ng). They're measured against the base **SWRT 5.2.9** (`993adeb230`, ASUS 384 GPL, kernel 3.10.104).
 
+## NG25 (`bluecave-ng25` @ `082583f4e`; permanent on the author's unit since 2027-01-01, not released yet)
+
+- **Fix: the Health page could crash the Wi-Fi firmware** (ng17 to ng24). Its 5-minute sampler read the Wi-Fi chip temperature; if a radio was being restarted at that moment, the vendor firmware crashed. The author's unit hung on 2026-12-26 after two such crashes. Health and System Information no longer read it; the CPU temperature stays
+- **Wi-Fi guard**: if the driver fails to recover the Wi-Fi firmware, the router reboots itself, at most once an hour. `ng_wifi_guard=0` turns it off. Detection tested on the log of the 2026-12-26 hang; the reboot has not been triggered on the device
+
+Tested: 6 h clean (72 samples), then permanent; loader check identical to NG24, 8/8 QEMU tests
+
 ## [ng24-r5.2.9](https://github.com/mbshin/bluecave-ng/releases/tag/ng24-r5.2.9) — 2026-12-11 — NG24 (`bluecave-ng24` @ `6623799f3`)
 
 - **dropbear 2026.94 → 2026.95**: CVE-2026-146431 (ECDSA signing timing leak: a host or user ECDSA key could be recovered over the network from about 1–2k signatures on 32-bit), plus the other 2026.95 fixes (authorized_keys permission check regression, `permitopen`/`restrict` now also cover unix stream forwards, scp setuid/escaping fixes, `getusershell()` overflow, channel and ECC point validation). Existing host keys are kept; new ECDSA host keys are P-384
